@@ -1,0 +1,85 @@
+/* One token set per example. shadcn components read these. */
+
+/* A · Reading Room: ivory page, green-black ink, deep green accent */
+.theme-a {
+  --font-ui: var(--font-public-sans);
+  --font-scripture: var(--font-newsreader);
+  --background: oklch(0.975 0.008 100);
+  --foreground: oklch(0.24 0.025 160);
+  --card: oklch(0.995 0.004 100);
+  --card-foreground: var(--foreground);
+  --primary: oklch(0.38 0.075 162);
+  --primary-foreground: oklch(0.98 0.008 100);
+  --muted: oklch(0.945 0.012 110);
+  --muted-foreground: oklch(0.46 0.025 155);
+  --border: oklch(0.86 0.018 120);
+  --input: oklch(0.72 0.025 130);
+  --ring: oklch(0.5 0.1 162);
+  --mark: oklch(0.9 0.06 150);
+}
+
+/* B · Study Desk: cool white desk, navy ink, yellow highlighter */
+.theme-b {
+  --font-ui: var(--font-schibsted);
+  --font-scripture: var(--font-source-serif);
+  --background: oklch(0.965 0.006 250);
+  --foreground: oklch(0.23 0.045 262);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.3 0.085 262);
+  --primary-foreground: oklch(0.98 0.005 250);
+  --muted: oklch(0.945 0.012 250);
+  --muted-foreground: oklch(0.47 0.035 260);
+  --border: oklch(0.885 0.014 252);
+  --input: oklch(0.62 0.03 255);
+  --ring: oklch(0.52 0.13 262);
+  --destructive: oklch(0.5 0.19 27);
+  --mark: oklch(0.92 0.15 100);
+}
+
+/* C · Canon Atlas: night blue, parchment text, brass markers */
+.theme-c {
+  color-scheme: dark;
+  --font-ui: var(--font-plex-condensed);
+  --font-scripture: var(--font-spectral);
+  --background: oklch(0.19 0.035 255);
+  --foreground: oklch(0.93 0.018 90);
+  --card: oklch(0.235 0.038 255);
+  --card-foreground: var(--foreground);
+  --primary: oklch(0.8 0.115 82);
+  --primary-foreground: oklch(0.2 0.035 255);
+  --muted: oklch(0.27 0.035 255);
+  --muted-foreground: oklch(0.76 0.025 240);
+  --border: oklch(0.36 0.035 252);
+  --input: oklch(0.5 0.04 250);
+  --ring: oklch(0.8 0.115 82);
+  --mark: oklch(0.38 0.07 80);
+}
+
+.example {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-ui), sans-serif;
+  flex: 1;
+}
+
+.scripture {
+  font-family: var(--font-scripture), serif;
+}
+
+.example :is(a, button) {
+  touch-action: manipulation;
+}
+
+/* Native scrollbars and controls follow the dark example. */
+html:has(.theme-c) {
+  color-scheme: dark;
+}
+
+/* Study Desk focus: one solid outline on every control. */
+.theme-b :is(a, button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
