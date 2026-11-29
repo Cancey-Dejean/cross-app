@@ -1,0 +1,18 @@
+---
+name: variant-keys
+type: registry:lib
+title: "Variant Keys"
+description: "Returns typed option names from a variant configuration."
+files:
+  - path: variant-keys.ts
+    type: registry:lib
+---
+
+Derive Storybook controls and other option lists from the same configuration that defines the variants. The returned strings retain the inferred key types and follow the configuration’s key order.
+
+```ts
+import { getVariantKeys } from "@/lib/variant-keys";
+
+const tones = { default: "text-foreground", muted: "text-muted-foreground" };
+const toneOptions = getVariantKeys(tones);
+```
