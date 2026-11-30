@@ -18,25 +18,10 @@
   --mark: oklch(0.9 0.06 150);
 }
 
-/* B · Study Desk: cool white desk, navy ink, yellow highlighter */
+/* B · Study Desk (approved): colors come from src/app/globals.css */
 .theme-b {
   --font-ui: var(--font-schibsted);
   --font-scripture: var(--font-source-serif);
-  --background: oklch(0.965 0.006 250);
-  --foreground: oklch(0.23 0.045 262);
-  --card: oklch(1 0 0);
-  --card-foreground: var(--foreground);
-  --popover: oklch(1 0 0);
-  --popover-foreground: var(--foreground);
-  --primary: oklch(0.3 0.085 262);
-  --primary-foreground: oklch(0.98 0.005 250);
-  --muted: oklch(0.945 0.012 250);
-  --muted-foreground: oklch(0.47 0.035 260);
-  --border: oklch(0.885 0.014 252);
-  --input: oklch(0.62 0.03 255);
-  --ring: oklch(0.52 0.13 262);
-  --destructive: oklch(0.5 0.19 27);
-  --mark: oklch(0.92 0.15 100);
 }
 
 /* C · Canon Atlas: night blue, parchment text, brass markers */
@@ -78,12 +63,6 @@ html:has(.theme-c) {
   color-scheme: dark;
 }
 
-/* Study Desk focus: one solid outline on every control. */
-.theme-b :is(a, button):focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-
 /* React Flow follows the system color scheme; this design is light only. */
 .theme-b .react-flow {
   color-scheme: light;
@@ -94,13 +73,5 @@ html:has(.theme-c) {
   .theme-b .react-flow__controls-button {
     width: 2.75rem;
     height: 2.75rem;
-  }
-}
-
-/* No sliding or fading when the reader asks for less motion. */
-@media (prefers-reduced-motion: reduce) {
-  [data-slot="sheet-content"],
-  [data-slot="sheet-overlay"] {
-    transition: none !important;
   }
 }

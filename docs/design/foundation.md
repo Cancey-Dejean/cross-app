@@ -1,6 +1,6 @@
 # Visual foundation: Study Desk
 
-P0.3 ([issue 13](https://github.com/Cancey-Dejean/cross-app/issues/13)). This is the build reference for look and layout. The working values are in the `.theme-b` block of `src/app/designs/designs.css`; Phase 1 moves them into the app's global styles.
+P0.3 ([issue 13](https://github.com/Cancey-Dejean/cross-app/issues/13)). This is the build reference for look and layout. The working colors and fonts are in `src/app/globals.css`, which the prototypes share.
 
 ## Choice
 
