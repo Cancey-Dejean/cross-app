@@ -52,7 +52,7 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 
 | Issue | Needed by |
 |---|---|
-| KJV sample files are public while the UK rights question is open | Now: owner's decision |
+| KJV samples remain public in Git history and the `design/phase-0` branch, and on `main` until the Phase 1 merge | Owner's decision |
 | License decisions, including KJV in the UK | Before any Phase 2 import |
 | Which countries the app serves (affects KJV) | Before any Phase 2 import |
 | Attribution placement and wording; reader and comparison still show a placeholder | Phase 2 |

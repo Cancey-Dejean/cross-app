@@ -9,7 +9,7 @@ const examples = [
   { id: "search", name: "Search (P0.4)" },
   { id: "explore", name: "Graph (P0.6)", path: "explore/MRK.7.19" },
   { id: "reader", name: "Reader (P0.5)", path: "bible/bsb/mark/7" },
-  { id: "compare", name: "Compare (P0.5)", path: "compare/mark/7?verses=14-18&translations=bsb,kjv,web" },
+  { id: "compare", name: "Compare (P0.5)", path: "compare/mark/7?verses=14-18&translations=bsb,web" },
 ] as const;
 
 /** Review chrome around an example. It is not part of any design. */

@@ -11,10 +11,12 @@ P0.7 ([issue 17](https://github.com/Cancey-Dejean/cross-app/issues/17)), 2026-11
 | Visual foundation | — | [foundation.md](foundation.md) |
 | Search landing and results | `/designs/search` | [search.md](search.md) |
 | Chapter reader | `/designs/bible/bsb/mark/7` | [reader-compare.md](reader-compare.md) |
-| Translation comparison | `/designs/compare/mark/7?verses=14-18&translations=bsb,kjv,web` | [reader-compare.md](reader-compare.md) |
+| Translation comparison | `/designs/compare/mark/7?verses=14-18&translations=bsb,web` | [reader-compare.md](reader-compare.md) |
 | Cross-reference graph | `/designs/explore/MRK.7.19` | [graph.md](graph.md) |
 
 Examples A and C and the first B prototype are history, not build references.
+
+The review used three translations. The KJV samples were removed in Phase 1, so the comparison link above now shows two.
 
 ## Consistency and Mobbin references
 

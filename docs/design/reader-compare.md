@@ -1,9 +1,11 @@
 # Chapter reader and comparison
 
+**Changed in Phase 1:** the King James Version samples were removed while its rights are unresolved, so the prototypes now show BSB and WEB only. The descriptions below that name the KJV record the design as approved with three translations. The layout still has to support more than two.
+
 P0.5 ([issue 15](https://github.com/Cancey-Dejean/cross-app/issues/15)). Study Desk, following [the visual foundation](foundation.md). With `pnpm dev`:
 
 - Reader: `/designs/bible/bsb/mark/7`
-- Comparison: `/designs/compare/mark/7?verses=14-18&translations=bsb,kjv,web`
+- Comparison: `/designs/compare/mark/7?verses=14-18&translations=bsb,web`
 
 These mirror the plan's `/bible/…` and `/compare/…` routes, with `/designs` in front.
 

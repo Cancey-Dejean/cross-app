@@ -25,8 +25,6 @@ function toText(parts: unknown[]) {
     })
     .filter(Boolean)
     .join(" ")
-    // The KJV source marks paragraphs with a pilcrow; it is not verse text.
-    .replace(/¶/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }

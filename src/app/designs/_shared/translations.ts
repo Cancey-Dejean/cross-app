@@ -3,11 +3,6 @@ import bsbDeut from "../_data/bsb/DEU-14.json";
 import bsbLev from "../_data/bsb/LEV-11.json";
 import bsbMark from "../_data/bsb/MRK-7.json";
 import bsbRom from "../_data/bsb/ROM-14.json";
-import kjvActs from "../_data/kjv/ACT-10.json";
-import kjvDeut from "../_data/kjv/DEU-14.json";
-import kjvLev from "../_data/kjv/LEV-11.json";
-import kjvMark from "../_data/kjv/MRK-7.json";
-import kjvRom from "../_data/kjv/ROM-14.json";
 import webActs from "../_data/web/ACT-10.json";
 import webDeut from "../_data/web/DEU-14.json";
 import webLev from "../_data/web/LEV-11.json";
@@ -17,7 +12,6 @@ import { toChapter } from "./scripture";
 
 export const translations = {
   bsb: { code: "BSB", name: "Berean Standard Bible" },
-  kjv: { code: "KJV", name: "King James Version" },
   web: { code: "WEB", name: "World English Bible" },
 } as const;
 
@@ -34,7 +28,6 @@ export const books = [
 
 const raw = {
   bsb: [bsbLev, bsbDeut, bsbMark, bsbActs, bsbRom],
-  kjv: [kjvLev, kjvDeut, kjvMark, kjvActs, kjvRom],
   web: [webLev, webDeut, webMark, webActs, webRom],
 };
 

@@ -21,7 +21,7 @@ Sources: [docs](https://bible.helloao.org/docs/), [translations reference](https
 
 ## Source format
 
-Checked against the 20 committed sample files in `src/app/designs/_data/` (five chapters each of BSB, KJV, WEB and cross-references) and the API docs. These chapters are a small part of the Bible, so the importer (Phase 2) must validate every payload.
+Checked against the 20 sample files then committed in `src/app/designs/_data/` (five chapters each of BSB, KJV, WEB and cross-references; the KJV files have since been removed) and the API docs. These chapters are a small part of the Bible, so the importer (Phase 2) must validate every payload.
 
 | Item | Format |
 |---|---|
@@ -99,7 +99,7 @@ Sources: [OpenBible.info](https://www.openbible.info/labs/cross-references/), [C
 
 The samples were committed before this review. The repository was private when first checked during Phase 1 and **was public later the same day** (checked 2026-11-29). The BSB and WEB findings above support keeping those files. The cross-reference samples need the attribution already in `src/app/designs/_data/README.md`.
 
-**Open:** the KJV samples in `src/app/designs/_data/kjv/` are now publicly visible while the UK question above is unanswered. They were committed in Phase 0, so they are also in `main` and its history. This review does not establish whether publishing them is allowed. The owner has not decided what to do. Removing the files would not remove them from Git history.
+**KJV samples removed.** On 2026-11-29, after the repository became public, the owner chose to remove the current KJV sample files. The change is made on the Phase 1 branch, so `main` keeps showing them until it is merged. They remain in Git history, including earlier commits and the `design/phase-0` branch, and copies may already exist elsewhere. History was not rewritten. This is not a rights decision: the UK question is still open.
 
 ## Convex limits
 
