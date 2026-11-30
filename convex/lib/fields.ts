@@ -71,6 +71,8 @@ export const segment = v.union(
   }),
   v.object({ type: v.literal("lineBreak"), paragraph: v.optional(v.string()) }),
   v.object({ type: v.literal("footnote"), noteId: v.number() }),
+  /** A heading printed inside a verse. Not part of the verse text. */
+  v.object({ type: v.literal("heading"), text: v.string() }),
 );
 
 const provenance = v.object({
@@ -111,7 +113,11 @@ export const chapterContent = {
   blocks: v.array(
     v.union(
       v.object({ type: v.literal("heading"), text: v.string() }),
-      v.object({ type: v.literal("subtitle"), text: v.string() }),
+      v.object({
+        type: v.literal("subtitle"),
+        text: v.string(),
+        noteIds: v.optional(v.array(v.number())),
+      }),
       v.object({
         type: v.literal("lineBreak"),
         paragraph: v.optional(v.string()),
@@ -126,6 +132,12 @@ export const chapterContent = {
       text: v.string(),
       verse: v.number(),
     }),
+  ),
+  /** Numbered verses the source gives only a footnote: no verse text exists. */
+  wordlessVerses: v.optional(
+    v.array(
+      v.object({ sourceReference: v.string(), noteIds: v.array(v.number()) }),
+    ),
   ),
   contentHash: v.string(),
   provenance,

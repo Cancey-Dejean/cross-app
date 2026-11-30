@@ -10,7 +10,8 @@ import { joinParts, type Segment } from "../../../convex/lib/ingest/parse";
 export type ChapterData = NonNullable<FunctionReturnType<typeof api.reader.chapter>>;
 
 export type Line = {
-  kind: "title" | "text";
+  /** `title` and `heading` lines are not part of the verse's text. */
+  kind: "title" | "heading" | "text";
   /** Poetry indent level from the source. */
   poem?: number;
   /** The source asked for a break before this line. */
@@ -47,6 +48,11 @@ export function linesOf(segments: Segment[]): Line[] {
     if (part.type === "footnote") continue;
     if (part.type === "lineBreak") {
       broken = true;
+      continue;
+    }
+    if (part.type === "heading") {
+      lines.push({ kind: "heading", breakBefore: broken, text: part.text });
+      broken = false;
       continue;
     }
     const kind = part.descriptive ? "title" : "text";

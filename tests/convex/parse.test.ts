@@ -106,7 +106,7 @@ describe("invalid payloads", () => {
 
   test.each<[string, (payload: Payload) => unknown, string]>([
     ["an unknown block", (p) => p.chapter.content.push({ type: "table" }), "unknown type"],
-    ["an unknown verse part", (p) => firstVerse(p).content!.push({ heading: "x" }), "unknown field"],
+    ["an unknown verse part", (p) => firstVerse(p).content!.push({ table: "x" }), "unknown field"],
     ["a repeated verse number", (p) => (firstVerse(p).number = 99), "out of order"],
     ["a footnote that does not exist", (p) => firstVerse(p).content!.push({ noteId: 999999 }), "missing footnote"],
     ["a wrong verse count", (p) => (p.numberOfVerses = 37), "numberOfVerses"],

@@ -154,6 +154,38 @@ describe("resumable import", () => {
     expect(second.verseTexts).toEqual(first.verseTexts);
   });
 
+  test("only a running run can be abandoned", async () => {
+    fakeSource();
+    const t = testBackend();
+    const insert = (status: "running" | "completed" | "completedWithFailures" | "failed") =>
+      t.run((ctx) =>
+        ctx.db.insert("importRuns", {
+          translationCode: "BSB",
+          status,
+          chapters: [{ bookKey: "PSA", number: 3 }],
+          nextIndex: 0,
+          imported: 0,
+          unchanged: 0,
+          failed: 0,
+          startedAt: 0,
+          updatedAt: 0,
+        }),
+      );
+    const abandon = (runId: Awaited<ReturnType<typeof insert>>) =>
+      t.mutation(internal.fullImport.abandon, { runId, reason: "made-up reason" });
+    for (const status of ["completed", "completedWithFailures", "failed"] as const) {
+      const runId = await insert(status);
+      await expect(abandon(runId)).rejects.toThrow(`Run is ${status}`);
+      expect(await t.run((ctx) => ctx.db.get(runId))).toMatchObject({ status, updatedAt: 0 });
+    }
+    const running = await insert("running");
+    await abandon(running);
+    expect(await t.run((ctx) => ctx.db.get(running))).toMatchObject({
+      status: "failed",
+      errorSummary: "made-up reason",
+    });
+  });
+
   test("an old checkpoint cannot move a run backwards or count twice", async () => {
     fakeSource();
     const t = testBackend();
