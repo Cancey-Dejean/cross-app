@@ -73,7 +73,7 @@ Screens were designed and checked at 1280px and 375px in their own tasks. Widths
 | Privacy note | “Questions and topics are sent to OpenAI to find passages by meaning.” Consistent with the plan, unverified against code | Verify in Phase 4 |
 | Attribution and rights | Placeholder on reader and comparison; KJV rights can differ by country | License review in Phase 1 |
 | Rate-limit wait and “direct” label | `[wait time]` placeholder; “direct” only means the sample text names pigs | Define in Phase 4 |
-| `skills/` instructions | Some assume TanStack routes, a component registry and Vite+, which this project does not use | Update or remove before Phase 1 |
+| `skills/` instructions | Some assumed TanStack routes, a component registry and Vite+ | Resolved in Phase 1: 7 folders removed and 5 skills updated |
 | Not designed | Embeddings admin dashboard, accounts and study tools, dark mode | Designed with their phases, or later |
 
 ## Approval

@@ -29,11 +29,13 @@ Skip it only when:
 Mobbin research → load frontend-design → three examples → live /designs route → web-design-guidelines review → stop → user approves one → implement that example
 ```
 
-Before approval, make changes only under `src/routes/designs/` for the review route. The router may regenerate `src/routeTree.gen.ts`. Wait for approval before changing production routes, shared styles, registry items, published previews, or stories.
+Before approval, make changes only under `src/app/designs/` for the review route. Wait for approval before changing production routes, shared styles (`src/app/globals.css`), or shared components (`src/components/`).
+
+Screens already approved are listed in `docs/design/review.md`.
 
 ## 1. Research with Mobbin
 
-Discover schemas with `GetDynamicTools` on namespace `plugin-mobbin-mobbin` before calling. If the namespace needs auth, call `mcp_auth`, then retry.
+Use the Mobbin MCP server. Check each tool's live schema before calling it. If the server needs authentication, tell the user and wait.
 
 | Design                    | Tool              |
 | ------------------------- | ----------------- |
@@ -54,7 +56,7 @@ If a search is empty or off-target, change the query and search again. If Mobbin
 
 ## 2. Create three examples
 
-Before generating any examples, load and read the `frontend-design` skill from the agent's skill catalog. If the catalog does not list it, read [frontend-design](</Users/canceydejean/.agents/skills/frontend-design/SKILL.md>).
+Before generating any examples, load and read the `frontend-design` skill from the agent's skill catalog. If the catalog does not list it, say so and ask how to continue.
 
 Use `frontend-design` to give each example a deliberate visual direction. Define who it serves, what they need to do, the visual tone, and one distinctive design choice. Carry those choices into the visual prototype in step 3 through typography, color, composition, and motion where appropriate. Use the Mobbin references for proven interaction patterns and the project's existing components, tokens, and typography for visual fidelity.
 
@@ -78,17 +80,18 @@ Repeat for Example B and Example C.
 
 The user chooses from what they can see, not from text. Before asking for a choice, render all three examples as one visual prototype.
 
-- **Where:** create a TanStack file route at `src/routes/designs/<design-slug>.tsx` that opens at `/designs/<design-slug>`. Load the project's router skill before creating it. Keep the review route available in development only and out of public navigation, the sitemap, and production prerendering. Never edit the generated route tree by hand.
+- **Where:** create a Next.js App Router page at `src/app/designs/<design-slug>/page.dev.tsx` that opens at `/designs/<design-slug>` under `pnpm dev`. `next.config.ts` treats `*.dev.tsx` as pages only in development, so production builds leave them out. Keep review routes out of public navigation and the sitemap. Read the Next.js guide in `node_modules/next/dist/docs/` first (see `AGENTS.md`).
 - **Compare:** show A, B, and C on the same route with a clearly labeled way to switch between them. Give each selected example enough space to render at its intended size.
-- **Fidelity:** import and render the actual components and blocks from `registry/items/`. Read their source first and use the project's theme tokens, typography, and assets. Compose existing items before adding route-local markup. Keep any missing pieces local to the review route and identify them when sharing it.
+- **Fidelity:** import and render the actual components in `src/components/`. Read their source first and use the theme tokens, typography, and assets described in `docs/design/foundation.md`. Compose existing components before adding route-local markup. Keep any missing pieces local to the review route and identify them when sharing it.
 - **Real size:** a page is a full-width, responsive page (about 1280–1440 px wide) that still works at phone width. A component is shown at its real size, in the states that matter (default, hover or focus, empty, error).
 - **Clickable when interaction is the point:** if an example's difference is how something behaves (a menu, a stepper, a filter, a flow across screens), make it work in the prototype: real buttons and links, state that changes, links between screens.
 - **Honest content:** bracketed placeholders like `[Product screenshot]` or `[Feature one]` for anything the user will supply. No lorem ipsum, invented stats, or copy pretending to be final.
-- **Traceable:** note under each example which registry items it would use, so the prototype maps to the implementation.
+- **Traceable:** note under each example which components it would use, so the prototype maps to the implementation.
+- **Real scripture only:** never write or paraphrase scripture or cross-references. Use the sample files in `src/app/designs/_data/` and keep their source notes.
 
 ### Review the prototype before sharing
 
-Load and read `web-design-guidelines` from the agent's skill catalog. If the catalog does not list it, read [web-design-guidelines](</Users/canceydejean/.agents/skills/web-design-guidelines/SKILL.md>).
+Load and read `web-design-guidelines` from the agent's skill catalog. If the catalog does not list it, say so and ask how to continue.
 
 Follow the skill's instructions to fetch the latest guidelines for each review. Review the route files and all three rendered examples. Start the dev server, open the route in a browser, and verify that each example can be selected and that its key interactions work. Check desktop and phone widths. Use the project's Safari MCP skill for Safari or WebKit verification. Fix findings within the review route and recheck the affected examples before sharing. Report any remaining findings or review limitations.
 
@@ -123,7 +126,7 @@ Stop if you are about to:
 - Present three Mobbin screenshots as the three examples.
 - Offer one layout plus two minor variants.
 - Ask the user to choose from text sketches or ASCII layouts alone.
-- Put review files outside `src/routes/designs/` or expose them in production.
+- Put review files outside `src/app/designs/` or expose them in production.
 - Prototype with a generic look instead of this project's styling.
 - Research and code in the same step.
 
@@ -134,7 +137,7 @@ Stop if you are about to:
 | "The user said to build it"     | Building starts after they pick an example.                    |
 | "I already know this pattern"   | Mobbin research still comes first.                             |
 | "The text description is clear" | The user chooses from a visual prototype.                      |
-| "An image is enough"            | The user approves a working route built with registry items.   |
+| "An image is enough"            | The user approves a working route built with project components. |
 | "A rough sketch is enough"      | The prototype uses the project's real styling and sizes.       |
 | "Three themes is three options" | Examples differ in structure or interaction.                   |
 | "I'll research while coding"    | Research comes before the review route. Approval comes before implementation. |

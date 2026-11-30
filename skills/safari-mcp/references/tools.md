@@ -43,7 +43,7 @@ return getComputedStyle(el).display;
 
 `frameId` runs inside an iframe UID from page content.
 
-If `$uid` throws `Can't find variable: $uid` (seen through Cursor's MCP wrapper), fall back to `document.querySelector` / the element's `href` / `aria-label`. Do not invent snapshot refs.
+If `$uid` throws `Can't find variable: $uid` (seen through some MCP wrappers), fall back to `document.querySelector` / the element's `href` / `aria-label`. Do not invent snapshot refs.
 
 ## Session gotchas
 

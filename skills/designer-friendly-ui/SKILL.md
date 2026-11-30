@@ -13,68 +13,53 @@ description: >-
 
 The people who maintain this UI may be designers, not programmers. Write every file so a designer can open it, find the thing they see on screen, and change it safely. When the UI recreates a live site or reference, every value comes from that source.
 
-Related skills: `single-responsibility-components` (how parts are split), `writing-story-files` (stories), `button-usage` (buttons), `safari-mcp` (Safari/WebKit checks).
+Related skills: `single-responsibility-components` (how parts are split), `approving-design-examples` (new designs), `safari-mcp` (Safari/WebKit checks).
 
 ## Design Workflow
 
-Do not invoke or apply `approving-design-examples` when using this skill. Do not require Mobbin research, three alternative designs, a `/designs` review route, or approval of an example before implementation. When the user supplies a reference site, screenshot, or recording, implement that reference directly using the inspection and comparison workflow below. Ask for clarification only when information needed to implement the requested UI is missing.
+When the user supplies a reference site, screenshot, or recording and asks you to copy it, implement that reference directly using the inspection and comparison workflow below. In that case only, skip the `approving-design-examples` gate. Any other new or changed design goes through that gate. Ask for clarification only when information needed to implement the requested UI is missing.
 
-## Toolchain: Vite+
+## Toolchain
 
-The project uses Vite+, a unified toolchain on top of Vite, Rolldown, Vitest, tsdown, Oxlint, Oxfmt and Vite Task, run through one CLI called `vp`. Vite+ is not the same as Vite: it calls Vite through `vp dev` and `vp build`. Docs are local at `node_modules/vite-plus/docs` and online at https://viteplus.dev/guide/. Run `vp help`, or `vp <command> --help` for a single command.
-
-- **Built-ins vs scripts.** `vp <name>` runs a built-in command. `vp run <name>` runs a `package.json` script or a `vite.config.ts` task. Scripts can't override built-ins, so `vp dev` and `vp run dev` may differ. Check `package.json` and `vite.config.ts` first, and use `vp run <name>` when the project defines that script or task.
-- **Versions.** `vp toolchain` shows the active tools and how they relate; add a tool name to narrow it (`vp toolchain vite`). `vp why <package>` explains why a package is installed.
-- **Dependencies.** `vp install` installs, `vp add <pkg>` adds a package, `vp remove <pkg>` removes one.
-- **Dev servers and Storybook.** Start them through the project's launch configuration (`.claude/launch.json`) rather than guessing a command.
-
-Checklist:
-
-- [ ] Run `vp install` after pulling changes and before starting work.
-- [ ] Run `vp check` (format, lint, type check) and `vp test` on what you changed. Scope them to files or folders: `vp check path/to/file.tsx`, `vp test run path/to/file.test.ts`.
-- [ ] Look for `vite.config.ts` tasks or `package.json` scripts needed for validation and run them with `vp run <name>`.
-- [ ] If setup, runtime or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
+The project uses Next.js, Tailwind CSS v4 and pnpm. `package.json` lists the scripts, and `.claude/launch.json` starts the dev server. Read `AGENTS.md` before writing Next.js code.
 
 ## How To Build
 
 - **React and TypeScript.** Every section or component is a React function component in TypeScript.
-- **Tailwind v4 for all styling.** Use utility classes, merged with `cn()` (import it from `"cn"` in registry items). Reach for the component's own CSS file (below) only for what utilities can't express, and don't use `style` objects for styling.
-- **Exact values when matching a reference.** Write the measured value as an arbitrary value, such as `h-[44px]`, `tracking-[-0.01em]`, `duration-[240ms]` or `ease-[cubic-bezier(0.4,0,0.6,1)]`. Never round to the nearest Tailwind token. When you build a design-system component with no reference, use the theme's tokens instead (`text-14`, `rounded-md`, `bg-primary`).
-- **Component-specific styles go in the component's own CSS file**, never in the global stylesheet. Keep the global stylesheet for the shared theme only.
-  - Create a colocated `<name>.css` next to the component, import it from the component (`import "./<name>.css";`), and list it in `_registry.mdx` `files` with its own target beside the component, such as `target: components/ui/<name>/<name>.css` (the same layout as Button's `files`). No item in this repo has a component CSS file yet, so check the emitted import with `vp test run src/lib/registry/published-imports.test.ts -t "<name>"` and a fresh install. The shared theme stylesheet is `registry/items/files/styles/theme.css`.
+- **Tailwind v4 for all styling.** Use utility classes, merged with `cn()` from `@/lib/utils`. Reach for the component's own CSS file (below) only for what utilities can't express, and don't use `style` objects for styling.
+- **Exact values when matching a reference.** Write the measured value as an arbitrary value, such as `h-[44px]`, `tracking-[-0.01em]`, `duration-[240ms]` or `ease-[cubic-bezier(0.4,0,0.6,1)]`. Never round to the nearest Tailwind token. When you build a design-system component with no reference, use the theme's tokens instead (`text-sm`, `rounded-md`, `bg-primary`; see `docs/design/foundation.md`).
+- **Component-specific styles go in the component's own CSS file**, never in the global stylesheet. Keep `src/app/globals.css` for the shared theme only.
+  - Create a colocated `<name>.css` next to the component and import it from the component (`import "./<name>.css";`).
   - Put what Tailwind can't express there as plain CSS: `@keyframes` (used with `animate-[shine_3s_linear_infinite]`), the component's color variables, and rare selectors utilities can't reach.
   - Prefix every class, variable and keyframe with the component name (`--nav-panel`, `@keyframes nav-dropdown-open`) so it can't clash with other components.
   - Don't use `@theme`, `@utility` or `@custom-variant` in a component CSS file. They only work in the main Tailwind stylesheet.
 - **Runtime values**, such as a measured height, go in a CSS variable through `style` and are read with `h-(--dropdown-height)`.
 
-Use the project's existing file structure and naming for components and blocks (see Component File Naming in the `shadcn-registry` skill and `single-responsibility-components`).
+Use the project's existing file structure and naming for components (see `single-responsibility-components`).
 
 ### Designer-Friendly Code
 
 - **One visible thing per part.** Name each part after what a designer sees, not how it works: `NavDropdown`, `NavDropdownColumn`, `NavMenuButton`.
 - **Behaviour stays out of the parts.** State and timing live in a hook and reach the parts through props or context. Parts only decide how things look in each state.
-- **Looks go in `cva` variants.** Follow the shape in `components/button/variants.ts` and the Component Variants section of `registry/docs/registry.mdx`: a base for the normal look, and one named variant per state (`open`, `menuOpen`, `size`, `frosted`) with what changes. The part only calls it: `className={cn(dropdownVariants({ open, switching }), className)}`. Keep class strings and `isOpen && "…"` conditions out of the JSX.
+- **Looks go in `cva` variants.** Follow the shape in `src/components/ui/button.tsx`: a base for the normal look, and one named variant per state (`open`, `menuOpen`, `size`, `frosted`) with what changes. The part only calls it: `className={cn(dropdownVariants({ open, switching }), className)}`. Keep class strings and `isOpen && "…"` conditions out of the JSX.
 - **Order variants from general to specific.** When two states can be on together, `cn()` keeps the later class, so list them in the order they should win (for example `closing`, then `open`, then `switching`).
 - **Prefer passing state into a piece's variants** over nested selectors like `group-data-[open]/item:`. When a component already shares state through a `data-*` attribute on its root (the pattern in `single-responsibility-components`), keep those group selectors inside the variants file, not in the JSX.
 - **Breakpoints as words.** Use the theme's named breakpoints (`md:`, `lg:`, `max-lg:`) instead of scattering `max-[833px]:` through the markup. When a reference needs a breakpoint the theme lacks, add one shared `--breakpoint-<name>` line to `@theme` (for example `--breakpoint-desktop: 834px` gives `desktop:` and `max-desktop:`). Breakpoints are the one thing that must live in the theme, because Tailwind only reads them there.
 - **Comment each group of classes** in one plain sentence that says what it does on screen, for example `// Grows from the bar to the full dropdown height`.
-- **Colors are named variables, never raw values in the markup.** Use the shared theme tokens (`bg-primary`, `text-muted-foreground`) when one fits. For a color only this component uses, define it in the component's `<name>.css`, with the light value under `:root` and the dark value under `.dark`, and read it with Tailwind's variable syntax: `bg-(--nav-panel)`, `text-(--nav-text-muted)`. Changing a color becomes a one-line edit, and dark mode works without `dark:` classes. If a `theme` prop forces light or dark, set a `data-<name>-theme` attribute and match it in the same CSS file.
+- **Colors are named variables, never raw values in the markup.** Use the shared theme tokens (`bg-primary`, `text-muted-foreground`) when one fits. For a color only this component uses, define it in the component's `<name>.css` and read it with Tailwind's variable syntax: `bg-(--nav-panel)`, `text-(--nav-text-muted)`. Changing a color becomes a one-line edit. The app is light only; dark mode is not designed yet.
 - **Timings a designer may tweak go at the top of the hook** as named constants, with the source in a comment: `const HOVER_DELAY_MS = 120; // live site: 120ms hover intent`.
 - **No clever abstractions.** Prefer a little repetition over a helper someone has to look up. Give every prop a one-line JSDoc comment.
-- **Stories document every state.** Follow `writing-story-files`: a `meta` with `args`, `argTypes` described in plain words, `tags: ["autodocs"]`, and one story per state or variant a designer would want to check (Default, Dark, Mobile, Open).
 
 ## Keep Reference Assets Local
 
-Download the images, videos, and font files used by the implementation into this project's `public/` directory. The finished UI must load these resources locally rather than hotlinking the reference site's CDN or importing a remote font stylesheet.
+Ask the user before downloading files, and check that the license allows using them. Download the images, videos, and font files used by the implementation into this project's `public/` directory. The finished UI must load these resources locally rather than hotlinking the reference site's CDN or importing a remote font stylesheet.
 
 - **Reuse files first.** Search `public/` for an existing copy and reuse its path. Keep shared fonts in one place rather than downloading a copy for every component.
 - **Find the original sources.** Inspect `src`, `currentSrc`, `srcset`, `<source>`, video posters, CSS background and mask URLs, `@font-face`, and network requests. Download the underlying files; a remote URL, browser cache entry, or `blob:` URL is not a local asset. Screenshots and recordings used for comparison do not replace the original artwork.
 - **Download the responsive variants.** Keep every composition, density, format, theme variant, poster, and start/end or static fallback frame that the implementation uses. Inspect mobile, tablet, and desktop sources; do not assume the file loaded at one width works at all widths. Preserve the original media's aspect ratio, transparency, and encoding unless a conversion is required and verified against the reference.
 - **Use clear public paths.** Follow existing naming when present. For new assets, use `public/images/<component-name>/`, `public/videos/<component-name>/`, and `public/fonts/<font-family>/`, with descriptive filenames that distinguish variants, weights, and styles. Browser URLs omit `public`: `/images/<component-name>/hero-small.jpg`, for example.
-- **Wire every reference locally.** Update component props, shared asset data, previews, stories, `srcset` and `<source>` entries, posters, CSS backgrounds/masks, and font declarations to use local paths. Register downloaded fonts with local `@font-face` sources and the correct family, weight, and style, reusing the existing shared font stylesheet where appropriate. Keep origin URLs in source comments or existing documentation for traceability, not as runtime asset dependencies.
+- **Wire every reference locally.** Update component props, shared asset data, `srcset` and `<source>` entries, posters, CSS backgrounds/masks, and font declarations to use local paths. Register downloaded fonts with local `@font-face` sources and the correct family, weight, and style, reusing the existing shared font stylesheet where appropriate. Keep origin URLs in source comments or existing documentation for traceability, not as runtime asset dependencies.
 - **Verify the actual files.** Check successful downloads contain valid image, video, or font data rather than an HTML error page. Confirm image dimensions, video dimensions/duration/playback, and the loaded font face and weight. Check the local page's network requests at the supported widths: the implemented section's media and fonts must resolve locally without failed requests or CDN fallbacks.
-- **Document registry media separately.** Registry JSON publishes source text, not binary assets. Keep media in `public/`, document which public files consumers must copy and their expected paths in `_registry.mdx`, and keep previews and stories using the same local asset definitions.
-
 If an original file cannot be downloaded, report the specific missing resource and its effect on fidelity. Continue the unaffected work; do not silently substitute a different asset or leave a remote dependency while claiming the resources are local.
 
 ## How To Match A Live Site
@@ -90,7 +75,7 @@ Every value comes from the live site or the reference you were given. Never use 
 2. **Download the assets before wiring the UI.** Follow [Keep Reference Assets Local](#keep-reference-assets-local), including responsive media and the font weights used by the section.
 3. **Fill gaps with computed values.** Where the source is unclear (values set by JS, minified timelines), read `getComputedStyle` and `getBoundingClientRect` on the live page at 375, 768, 1440 and 1920px wide.
 4. **Use recordings and screenshots** you were given to confirm the order, timing and feel of the motion. They are references only and never ship.
-5. **Build, then compare side by side** with the live site at the same widths and scroll positions, in the dev server and in Storybook.
+5. **Build, then compare side by side** with the live site at the same widths and scroll positions, in the dev server.
 
 If the live page looks different from the references (an age gate, missing video, content blocked for automated browsers), say so instead of trusting what you see.
 
