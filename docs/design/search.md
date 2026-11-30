@@ -23,7 +23,7 @@ In the prototype, the empty hash stands for `/` and `#search?q=…` for `/search
 
 ## Result row
 
-Reference, translation, exact verse text (first three lines; the whole passage is in the reader), **Read in context**, **Compare** and **Cross-references**. Keyword and exact-reference results also show their match type in words. No scores and no generated text. Compare and Cross-references only say which task designs them (P0.5, P0.6). No cross-reference count is shown because there is no data yet.
+Reference, translation, exact verse text (first three lines; the whole passage is in the reader), **Read in context**, **Compare** and **Cross-references**. Keyword and exact-reference results also show their match type in words. No scores and no generated text. Compare opens [the comparison](reader-compare.md) and Cross-references opens [the graph](graph.md). No cross-reference count is shown because there is no data yet.
 
 ## Decided
 

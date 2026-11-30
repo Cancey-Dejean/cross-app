@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -70,7 +69,6 @@ function Landing({ params }: { params: Params }) {
 
 function Results({ params, query }: { params: Params; query: string }) {
   const wide = useWide();
-  const [later, setLater] = useState("");
   const outcome = outcomeFor(query, params.demo);
   const all = outcome.kind === "results" ? outcome.passages : [];
   const mode = outcome.kind === "results" ? outcome.mode : null;
@@ -117,7 +115,6 @@ function Results({ params, query }: { params: Params; query: string }) {
             <h1 className="text-lg font-semibold text-balance break-words">{query}</h1>
             {all.length > 0 && mode !== "reference" && <Filters params={params} books={books} />}
             <p role="status" className="text-sm text-muted-foreground empty:hidden">{status}</p>
-            <p role="status" className="text-sm font-medium empty:hidden">{later}</p>
           </div>
 
           {mode === "keyword" && <KeywordOnlyBanner params={params} />}
@@ -148,7 +145,6 @@ function Results({ params, query }: { params: Params; query: string }) {
                       params={params}
                       selected={active?.id === passage.id}
                       matchLabel={mode === "keyword" ? "Keyword match" : mode === "reference" ? "Exact reference" : undefined}
-                      onLater={setLater}
                     />
                   ))}
                 </ul>

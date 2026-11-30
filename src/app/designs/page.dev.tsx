@@ -57,6 +57,8 @@ export default function DesignsIndex() {
         <Link href="/designs/bible/bsb/mark/7" className="font-semibold underline underline-offset-4">Chapter reader (P0.5)</Link>
         {" · "}
         <Link href="/designs/compare/mark/7?verses=14-18&translations=bsb,kjv,web" className="font-semibold underline underline-offset-4">Comparison (P0.5)</Link>
+        {" · "}
+        <Link href="/designs/explore/MRK.7.19" className="font-semibold underline underline-offset-4">Cross-reference graph (P0.6)</Link>
       </p>
       <ul className="flex flex-col divide-y divide-border border-y border-border">
         {examples.map((example) => (

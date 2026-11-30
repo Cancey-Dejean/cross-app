@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { reference, versesOf, type Passage } from "../_shared/scripture";
+import { chapters, reference, versesOf, type Passage } from "../_shared/scripture";
 import { compareHref } from "../_shared/translations";
 import { href, type Params } from "./state";
 
@@ -13,15 +13,12 @@ export function ResultRow({
   params,
   selected,
   matchLabel,
-  onLater,
 }: {
   passage: Passage;
   params: Params;
   selected: boolean;
   /** Said in words, never by color alone. */
   matchLabel?: string;
-  /** For actions whose screens belong to a later design task. */
-  onLater: (message: string) => void;
 }) {
   const name = reference(passage);
   const open = href({ ...params, p: passage.id, read: "1" });
@@ -58,9 +55,9 @@ export function ResultRow({
         <a href={compareHref(passage.bookId, passage.from, passage.to)} className={action}>
           Compare<span className="sr-only">: {name}</span>
         </a>
-        <button type="button" className={action} onClick={() => onLater("Cross-references are designed in P0.6.")}>
+        <a href={`/designs/explore/${passage.bookId}.${chapters[passage.bookId].number}.${passage.from}`} className={action}>
           Cross-references<span className="sr-only">: {name}</span>
-        </button>
+        </a>
       </div>
     </li>
   );

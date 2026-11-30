@@ -83,3 +83,16 @@ html:has(.theme-c) {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+
+/* React Flow follows the system color scheme; this design is light only. */
+.theme-b .react-flow {
+  color-scheme: light;
+}
+
+/* Full-size zoom buttons on narrow screens. */
+@media (width < 64rem) {
+  .theme-b .react-flow__controls-button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
