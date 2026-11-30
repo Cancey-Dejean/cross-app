@@ -61,7 +61,7 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] Approved translations imported into the cloud development deployment (2026-11-30, approved by the owner; [results](sources-and-limits.md))
 - [x] A full re-run on the cloud development deployment changes no scripture records: 2,378 unchanged, no chapter writes, identical tables
 - [x] Usage from the cloud function logs recorded
-- [ ] Dashboard database storage and I/O recorded
+- [x] Dashboard database storage and I/O recorded, as totals for all of the team's projects (screenshot shared 2026-11-30; [figures](sources-and-limits.md)). Cross App's own share is unknown
 - [ ] Owner has reviewed the [verses found in only one translation](sources-and-limits.md)
 
 ### P2.5 Chapter reader (#27)
@@ -99,7 +99,8 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | Footnotes are stored but not shown (not designed) | Undecided |
 | Reader database reads may use up the free monthly allowance | Phase 8 |
 | Scripture is estimated at 165–300 MB of the free 0.5 GB, before any embeddings | Phase 3 |
-| Dashboard storage and I/O are not recorded; check that the team's total storage fits the Free plan's 0.5 GB | Before the plan changes (reset on 2026-12-01) |
+| The team's database I/O was 22.29 GB for 2026-11-01 to 2026-12-01, far over the Free plan's 1 GB a month; which projects used it is unknown. Going over may make writes or function calls fail | Before the plan changes (reset on 2026-12-01) |
+| The team's database storage was 201.97 MB, leaving about 298 MB of the Free plan's 0.5 GB, less than the 382 MB estimate for BSB verse vectors | Phase 3, before any vectors |
 | The WEB's note for Romans 16:25–27 describes verse numbers only; a WEB footnote says some texts number Romans 14:24–26 that way. No mapping links them | Review of the verse list |
 | Real Safari not tested (not done in Phase 1) | Each UI phase |
 | Screen readers not tested (VoiceOver) | Each UI phase and Phase 8 |
