@@ -22,16 +22,16 @@ test("the home page has no automated accessibility violations", async ({
   expect((await axe(page).analyze()).violations).toEqual([]);
 });
 
-// Shows that a clean result above means the rules actually ran.
+// Shows that a clean result above means the rules actually ran. It uses a static
+// page: React can remove an element added to an app page while it is starting.
 test("the accessibility check catches a missing image name", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.evaluate(() => {
-    document.querySelector("main")?.append(document.createElement("img"));
-  });
+  await page.setContent(
+    '<html lang="en"><title>Probe</title><main><h1>Probe</h1><img></main></html>',
+  );
   const ids = (await axe(page).analyze()).violations.map((v) => v.id);
-  expect(ids).toContain("image-alt");
+  expect(ids).toEqual(["image-alt"]);
 });
 
 test("the page uses the interface font from this app", async ({ page }) => {
