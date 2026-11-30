@@ -184,11 +184,13 @@ export const resume = internalMutation({
   },
 });
 
-/** Stops a run, so another can be started. */
+/** Stops an unfinished run, so another can be started. */
 export const abandon = internalMutation({
   args: { runId: v.id("importRuns"), reason: v.string() },
   handler: async (ctx, { runId, reason }) => {
-    await requireDoc(ctx, runId);
+    const run = await requireDoc(ctx, runId);
+    // A finished run keeps its own result.
+    if (run.status !== "running") throw new Error(`Run is ${run.status}`);
     await ctx.db.patch(runId, {
       status: "failed",
       errorSummary: reason,

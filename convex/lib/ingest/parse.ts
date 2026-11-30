@@ -19,11 +19,14 @@ export type Segment =
       descriptive?: boolean;
     }
   | { type: "lineBreak"; paragraph?: string }
-  | { type: "footnote"; noteId: number };
+  | { type: "footnote"; noteId: number }
+  /** A heading the source prints inside a verse. Not part of the verse text. */
+  | { type: "heading"; text: string };
 
 export type Block =
   | { type: "heading"; text: string }
-  | { type: "subtitle"; text: string }
+  /** `noteIds`: footnotes the source puts on the title. */
+  | { type: "subtitle"; text: string; noteIds?: number[] }
   | { type: "lineBreak"; paragraph?: string }
   | { type: "verse"; sourceReference: string };
 
@@ -41,6 +44,11 @@ export type ParsedChapter = {
   }[];
   blocks: Block[];
   footnotes: { noteId: number; caller: string; text: string; verse: number }[];
+  /**
+   * Numbered verses the source gives only a footnote. They have no verse text.
+   * Left out when there are none, so other chapters' hashes do not change.
+   */
+  wordlessVerses?: { sourceReference: string; noteIds: number[] }[];
 };
 
 export class PayloadError extends Error {
@@ -114,6 +122,10 @@ function segment(part: unknown, path: string): Segment {
     if (value.lineBreak !== true) fail(`${path}.lineBreak is not true`);
     return lineBreak(value.paragraph, `${path}.paragraph`);
   }
+  if ("heading" in value) {
+    onlyKeys(value, ["heading"], path);
+    return { type: "heading", text: text(value.heading, `${path}.heading`) };
+  }
   onlyKeys(value, ["text", "poem", "wordsOfJesus", "descriptive"], path);
   const wordsOfJesus = optionalFlag(value.wordsOfJesus, `${path}.wordsOfJesus`);
   const descriptive = optionalFlag(value.descriptive, `${path}.descriptive`);
@@ -152,11 +164,31 @@ export function verseTextOf(segments: Segment[]) {
   );
 }
 
-/** Heading and subtitle contents have only been seen as plain strings. */
+/** Heading contents have only been seen as plain strings. */
 function titleText(content: unknown, path: string) {
   return joinParts(
     list(content, path).map((part, i) => text(part, `${path}[${i}]`)),
   );
+}
+
+/** A subtitle may also refer to footnotes. */
+function subtitleBlock(content: unknown, path: string): Block {
+  const words: unknown[] = [];
+  const noteIds: number[] = [];
+  list(content, path).forEach((part, i) => {
+    if (typeof part === "object" && part !== null && "noteId" in part) {
+      onlyKeys(part as Json, ["noteId"], `${path}[${i}]`);
+      const { noteId } = part as Json;
+      if (!Number.isInteger(noteId)) fail(`${path}[${i}].noteId is not a number`);
+      noteIds.push(noteId as number);
+    } else words.push(part);
+  });
+  if (noteIds.length && !words.length) fail(`${path} has no words`);
+  return {
+    type: "subtitle",
+    text: titleText(words, path),
+    ...(noteIds.length ? { noteIds } : {}),
+  };
 }
 
 export function parseChapter(payload: unknown): ParsedChapter {
@@ -175,19 +207,30 @@ export function parseChapter(payload: unknown): ParsedChapter {
   const number = positive(chapter.number, "chapter.number");
   const verses: ParsedChapter["verses"] = [];
   const blocks: Block[] = [];
+  const wordless: NonNullable<ParsedChapter["wordlessVerses"]> = [];
+  const titleNoteIds = new Set<number>();
+  let previousVerse = 0;
 
   list(chapter.content, "chapter.content").forEach((raw, i) => {
     const path = `chapter.content[${i}]`;
     const block = object(raw, path);
     switch (block.type) {
       case "heading":
-      case "hebrew_subtitle":
         onlyKeys(block, ["type", "content"], path);
         blocks.push({
-          type: block.type === "heading" ? "heading" : "subtitle",
+          type: "heading",
           text: titleText(block.content, `${path}.content`),
         });
         break;
+      case "hebrew_subtitle": {
+        onlyKeys(block, ["type", "content"], path);
+        const title = subtitleBlock(block.content, `${path}.content`);
+        if (title.type === "subtitle") {
+          for (const noteId of title.noteIds ?? []) titleNoteIds.add(noteId);
+        }
+        blocks.push(title);
+        break;
+      }
       case "line_break":
         onlyKeys(block, ["type", "paragraph"], path);
         blocks.push(lineBreak(block.paragraph, `${path}.paragraph`));
@@ -195,15 +238,26 @@ export function parseChapter(payload: unknown): ParsedChapter {
       case "verse": {
         onlyKeys(block, ["type", "number", "content"], path);
         const verse = positive(block.number, `${path}.number`);
-        if (verse <= (verses.at(-1)?.number ?? 0)) {
+        if (verse <= previousVerse) {
           fail(`verse ${verse} is repeated or out of order`);
         }
+        previousVerse = verse;
         const segments = list(block.content, `${path}.content`).map((part, j) =>
           segment(part, `${path}.content[${j}]`),
         );
         const sourceReference = `${bookKey}.${number}.${verse}`;
         const words = verseTextOf(segments);
-        if (!words) fail(`${sourceReference} has no verse text`);
+        if (!words) {
+          // Allowed only when there is nothing here but footnote references.
+          const noteIds = segments.flatMap((s) =>
+            s.type === "footnote" ? [s.noteId] : [],
+          );
+          if (!noteIds.length || noteIds.length !== segments.length) {
+            fail(`${sourceReference} has no verse text`);
+          }
+          wordless.push({ sourceReference, noteIds });
+          break;
+        }
         verses.push({ number: verse, sourceReference, text: words, segments });
         blocks.push({ type: "verse", sourceReference });
         break;
@@ -214,9 +268,11 @@ export function parseChapter(payload: unknown): ParsedChapter {
   });
 
   if (!verses.length) fail("the chapter has no verses");
-  if (root.numberOfVerses !== verses.length) {
+  // The source's count includes verses that are only a footnote.
+  const counted = verses.length + wordless.length;
+  if (root.numberOfVerses !== counted) {
     fail(
-      `numberOfVerses is ${root.numberOfVerses}, but ${verses.length} verses were found`,
+      `numberOfVerses is ${root.numberOfVerses}, but ${counted} verses were found`,
     );
   }
 
@@ -226,19 +282,32 @@ export function parseChapter(payload: unknown): ParsedChapter {
     onlyKeys(note, ["noteId", "caller", "text", "reference"], path);
     if (!Number.isInteger(note.noteId)) fail(`${path}.noteId is not a number`);
     const reference = object(note.reference, `${path}.reference`);
+    // The source numbers a footnote on a title as verse 0.
+    const onTitle =
+      reference.verse === 0 && titleNoteIds.has(note.noteId as number);
     return {
       noteId: note.noteId as number,
       caller: typeof note.caller === "string" ? note.caller : "",
       text: text(note.text, `${path}.text`),
-      verse: positive(reference.verse, `${path}.reference.verse`),
+      verse: onTitle ? 0 : positive(reference.verse, `${path}.reference.verse`),
     };
   });
 
   const noteIds = new Set(footnotes.map((note) => note.noteId));
-  for (const verse of verses) {
-    for (const part of verse.segments) {
-      if (part.type === "footnote" && !noteIds.has(part.noteId)) {
-        fail(`${verse.sourceReference} refers to missing footnote ${part.noteId}`);
+  const references = [
+    ...verses.map((verse) => ({
+      from: verse.sourceReference,
+      noteIds: verse.segments.flatMap((s) =>
+        s.type === "footnote" ? [s.noteId] : [],
+      ),
+    })),
+    ...wordless.map((v) => ({ from: v.sourceReference, noteIds: v.noteIds })),
+    { from: "a title", noteIds: [...titleNoteIds] },
+  ];
+  for (const reference of references) {
+    for (const noteId of reference.noteIds) {
+      if (!noteIds.has(noteId)) {
+        fail(`${reference.from} refers to missing footnote ${noteId}`);
       }
     }
   }
@@ -252,5 +321,6 @@ export function parseChapter(payload: unknown): ParsedChapter {
     verses,
     blocks,
     footnotes,
+    ...(wordless.length ? { wordlessVerses: wordless } : {}),
   };
 }

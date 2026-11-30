@@ -34,6 +34,19 @@ export function Verse({
         <span key={n} id={`verse-${n}`} className={verseAnchor} />
       ))}
       {item.lines.map((line, index) => {
+        // Drawn like a section heading. A real h2 is not allowed inside a span.
+        if (line.kind === "heading") {
+          return (
+            <span
+              key={index}
+              role="heading"
+              aria-level={2}
+              className="mt-6 mb-2 block font-sans text-sm font-semibold text-muted-foreground"
+            >
+              {line.text}
+            </span>
+          );
+        }
         if (line.kind === "title") {
           return (
             <span key={index} className="mb-2 block italic">

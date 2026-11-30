@@ -36,7 +36,17 @@ Checked against the 20 sample files then committed in `src/app/designs/_data/` (
 
 **Found in Phase 2** (12 fixture chapters): `line_break` blocks may carry a `paragraph` marker; verse parts may be marked `descriptive` (BSB Psalm 3:1, a title inside the verse); WEB gives the same title as a `hebrew_subtitle` block; some verse parts begin with closing punctuation, so joining must not always add a space.
 
-The `books.json` listing has not been fetched. The importer's checks for it follow the API docs and are tested only with synthetic listings.
+**Found in the full local rehearsal** (BSB and `ENGWEBP`, 2026-11-30):
+- Each `books.json` listed the same 66 books and 1,189 chapters, numbered from 1, with no book marked apocryphal. Verse totals were 31,086 (BSB) and 31,103 (WEB), matching the API metadata above.
+- The live responses for the 12 fixture chapters were byte-for-byte the same as the committed files.
+- The parser first rejected 13 chapters for three formats: a heading inside a verse (BSB Song of Songs 1, 5, 6, 7 and 8; the API docs list this one), a footnote on a Hebrew subtitle, numbered verse 0 (WEB Psalms 46, 90 and 145), and a numbered verse holding only a footnote reference (WEB Luke 17:36; Acts 8:37, 15:34 and 24:7; Romans 16:25). The rules added for them are in [ADR 0008](decisions/0008-ingestion-and-reader.md).
+- With those rules, all 2,378 chapters were stored: 31,086 BSB verse texts, and 31,098 WEB verse texts plus the 5 footnote-only verses. In all 66 books of each translation, these counts match `books.json`.
+- No combined verse or other canon was seen.
+
+**Verses with text in only one translation** (18, from `reports:unmatchedVerses`; for the owner's review). Matching numbers do not show that two verses have the same content, and the report cannot find differences between verses that share a number. No mapping exception has been added.
+- BSB only: Romans 16:25–27.
+- WEB only: Matthew 17:21, 18:11, 23:14; Mark 7:16, 9:44, 9:46, 11:26, 15:28; Luke 23:17; John 5:4; Acts 28:29; Romans 14:24–26, 16:24.
+- Not in the report, because neither translation has text for them: Luke 17:36; Acts 8:37, 15:34, 24:7 (each footnote-only in WEB).
 
 Not verified: whether a cross-reference range can cross a chapter boundary (`endVerse` is a single number in the samples), and how combined verses or alternate canons appear.
 
@@ -123,15 +133,41 @@ Sources: [limits](https://docs.convex.dev/production/state/limits), [vector sear
 | One transaction | 16 MiB read, 16 MiB written, 32,000 documents scanned, 16,000 written, 4,096 index ranges; 1 second of user code in queries and mutations |
 | Unique indexes | No such feature is described. Enforce uniqueness in mutations |
 
+**Read again on 2026-11-30**, from the [limits](https://docs.convex.dev/production/state/limits) and [local deployments](https://docs.convex.dev/cli/local-deployments) pages:
+- Limits apply per team unless stated otherwise, so other projects in the team may use the same allowance. Local deployments' function calls and database bandwidth do not count. We infer that cloud development deployments do; the pages do not say so directly.
+- Database storage includes rows and indexes: "Each index is priced as another copy of the table." Whether this includes the two built-in indexes, system fields or old revisions is not stated.
+- Database I/O is document and index data moved between functions and the database. How index writes, repeated reads and identical replacements are counted is not stated.
+- Generating or restoring a backup uses database bandwidth and data egress (1 GB a month on the free plan). The export page says an export works by taking a backup.
+- The 4,096 "index ranges read" per transaction counts calls to `db.get` and `db.query`.
+- When the monthly allowance resets is not recorded here. Check it in the dashboard.
+
 The docs disagree in two places. Text term length is given as 32 bytes on one page and 32 characters on another. Search indexes per table are given as 4 on the limits page, while the text search page mentions only the 32-index total. Design for the stricter value.
 
 Free plan, per month where it applies: 0.5 GB database storage, 0.5 GB search storage **shared by text and vector indexes**, 1 GB database I/O, 3,000 search query-GB, 1,000,000 function calls, 20 GB-hours of action compute. After limits are reached, new writes may fail.
 
-**Phase 2 measurement.** The 12 fixture chapters on a local backend (386 translation verses) came to about 967 bytes per translation verse (text, mapping and chapter layout) plus 231 bytes per canonical verse, as exported JSON. Scaled to the API's 31,086 BSB and 31,103 WEB verses, and assuming about 31,100 canonical verses, that is **about 67 MB**. This is a rough estimate: it excludes indexes and Convex's own overhead, and six chapters may not be typical.
+**Phase 2 measurements, local backend, 2026-11-30.** An anonymous local backend (`precompiled-2026-11-21-cf39368`) importing both full translations from the real API. The byte counts come from the backend's function logs and exports. **They are not cloud billing figures.** Nothing beyond the 12 fixture chapters has been loaded into the cloud, and cloud storage and usage have not been measured.
 
-Reading uses the free plan's database I/O too. We estimate on the order of 100 KB read per uncached chapter view with both translations, from record sizes; actual usage and Convex's query caching were not measured.
+| Measure | Result |
+|---|---|
+| Scripture tables as exported JSON, both translations | 66.8 MB |
+| First import, database reads and writes, with run tracking | About 385 MB. 383 MB in the first run, which rejected 13 chapters, plus about 1.6 MB to add them |
+| Index rows written in the first run | About 638,000 |
+| Re-run with no changes | 50.7 MB: 39.5 MB read and 11.1 MB written. Run tracking was 44.4 MB of it |
+| One full pass of `reports:unmatchedVerses` (63 pages) | 62.6 MB read |
+| Function calls in one pass of both translations | About 3,300 |
+| Largest `ingestion:chapter` transaction | 687 KB and 2,645 documents read; at most 531 documents and 295 KB written; up to 222 ms of user code. These peaks may come from different chapters |
+| Time to import one translation (first run) | Under 90 seconds. Not a guide to cloud speed |
+| `reader:chapter`, uncached | Psalm 119: 359 KB. Romans 8: 88 KB. John 3: 81 KB |
+| `reader:navigation`, 66 books | 28 KB |
 
-**Capacity risk for Phase 3.** One vector per BSB verse is about 31,086 × 1,536 numbers. At 8 bytes each (the schema type is 64-bit), that is about 382 MB before passage chunks or the text index. This is our estimate: the docs read do not say how vector storage is measured. A full corpus may not fit the free plan. Measure with a small batch before the full run.
+- **Writes:** unchanged chapters wrote no documents. During the second translation's import, replacing book, chapter and verse records with identical values did not count as writes in the local figures.
+- **Re-run:** a full second import with unchanged source reported all 2,378 chapters unchanged. All 2,378 `ingestion:chapter` calls logged no writes, and the 8 scripture tables were identical between exports (rows sorted). Only `importRuns` changed.
+- **Storage estimate:** counting each of our indexes as another copy of its table gives about 165 MB; counting the two built-in indexes as well gives about 300 MB. This is our arithmetic from the export, and excludes any other overhead.
+- **Cloud I/O estimate:** one import, one re-run, one unmatched report and checks of verse counts and chapter hashes come to about 0.55 GB of the free 1 GB a month. It is higher if index rows are billed on top of these bytes, or if the team uses the allowance for anything else.
+- **Reader:** a John 3 chapter query plus the menus read about 108 KB, or roughly 9,000 such pairs per 1 GB with no other use. Actual page views, and Convex's query caching, were not measured.
+- Whether the local backend enforces the same limits as the cloud was not checked.
+
+**Capacity risk for Phase 3.** One vector per BSB verse is about 31,086 × 1,536 numbers. At 8 bytes each (the schema type is 64-bit), that is about 382 MB before passage chunks or the text index. This is our estimate: the docs read do not say how vector storage is measured. The scripture tables alone are estimated at 165–300 MB of that 0.5 GB (above), if vectors count toward database storage. A full corpus may not fit the free plan. Measure with a small batch before the full run.
 
 ### Development without an account
 

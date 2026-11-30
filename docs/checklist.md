@@ -52,11 +52,21 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] Retries, bounded concurrency, checkpoints, failure log, hashes and provenance, tested with a mocked source
 - [x] Loading the fixture twice on a local backend changes nothing
 - [x] Fixture loaded twice on the cloud development deployment: 12 imported, then 12 unchanged, with identical records in 8 tables (2026-11-30, approved by the owner)
-- [ ] `fullImport` run against the real API
-- [ ] Approved translations imported (needs the owner's approval after the fixture)
+- [x] `fullImport` run against the real API, on a local backend only (2026-11-30, approved by the owner)
+- [x] Both full translations rehearsed locally: 13 chapters were rejected; after the three new rules in [ADR 0008](decisions/0008-ingestion-and-reader.md), all 2,378 were stored and verse counts matched `books.json` ([results](sources-and-limits.md))
+- [x] A full local re-run changed no scripture records: 2,378 unchanged, no chapter writes, identical tables, no duplicate keys
+- [x] A run stalled by killing the local backend finished with `fullImport:resume` (with the parser as it was before the new rules)
+- [x] `fullImport:abandon` refuses a finished run (unit test; abandoning a running run is also tested only in the in-memory mock)
+- [ ] New parser rules committed, passed by CI and merged
+- [ ] Approved translations imported into the cloud development deployment (needs the owner's approval)
+- [ ] A full re-run on the cloud development deployment changes nothing
+- [ ] Cloud storage and usage measured and recorded
+- [ ] Owner has reviewed the [verses found in only one translation](sources-and-limits.md)
 
 ### P2.5 Chapter reader (#27)
 - [x] Direct loads, refresh and browser history work with anchors (Chromium and WebKit builds in Playwright)
+- [x] Browser tests pass with the new parser rules (72 of 72, local, 2026-11-30)
+- [ ] A heading inside a verse checked in a browser (the fixtures have none)
 - [ ] Real Safari
 - [ ] VoiceOver
 
@@ -80,11 +90,14 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | Cross-reference credit wording; the comparison prototype still shows a placeholder | Phases 5 and 6 |
 | Meaning of the cross-reference `score` | Phase 6 |
 | Cross-chapter cross-reference ranges | Phase 6 |
-| No real combined verse or alternate canon seen; review the unmatched-verse report | After the full import |
+| No combined verse or alternate canon seen in either full translation; the owner's review of the unmatched-verse report is pending | Before #26 is closed |
+| Four numbers that are footnote-only in WEB have no text in either translation: the reader skips them, and a link to one says the chapter has no such verse | Undecided |
+| The approved design does not cover a heading inside a verse; it is drawn like a section heading | Next UI review |
 | Unknown reader addresses answer 200 with the not-found page | Phase 8 |
 | Footnotes are stored but not shown (not designed) | Undecided |
 | Reader database reads may use up the free monthly allowance | Phase 8 |
-| Convex storage may exceed the free plan with a full corpus | Phase 3 |
+| Scripture is estimated at 165–300 MB of the free 0.5 GB, before any embeddings | Phase 3 |
+| A first cloud import with checks is estimated at about 0.55 GB of the free 1 GB of monthly I/O; billing is unmeasured | Before the cloud import |
 | Real Safari not tested (not done in Phase 1) | Each UI phase |
 | Screen readers not tested (VoiceOver) | Each UI phase and Phase 8 |
 | Search panel focus on the first Tab cycle | Phase 4 |

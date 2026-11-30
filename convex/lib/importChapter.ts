@@ -161,6 +161,9 @@ export async function importChapter(
     bookName: chapter.bookName,
     blocks: chapter.blocks,
     footnotes: chapter.footnotes,
+    ...(chapter.wordlessVerses
+      ? { wordlessVerses: chapter.wordlessVerses }
+      : {}),
     contentHash,
     provenance,
   });
