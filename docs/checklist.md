@@ -10,7 +10,7 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 
 ### P1.1 Sources, licenses and limits (#18)
 - [x] Source format, licenses, Convex limits and OpenAI configuration researched ([report](sources-and-limits.md))
-- [ ] Owner's license decisions recorded in [ADR 0005](decisions/0005-source-allowlist.md)
+- [x] Owner's license decisions recorded in [ADR 0005](decisions/0005-source-allowlist.md): BSB, WEB and cross-references approved; KJV disabled
 
 ### P1.2 Checklist and decision records (#19)
 - [x] Checklist and decision records written
@@ -53,8 +53,8 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | Issue | Needed by |
 |---|---|
 | KJV samples remain public in Git history and the `design/phase-0` branch, and on `main` until the Phase 1 merge | Owner's decision |
-| License decisions, including KJV in the UK | Before any Phase 2 import |
-| Which countries the app serves (affects KJV) | Before any Phase 2 import |
+| KJV UK rights unverified; the KJV stays disabled | Before the KJV is ever enabled |
+| Which countries the app serves (affects KJV) | Before the KJV is ever enabled |
 | Attribution placement and wording; reader and comparison still show a placeholder | Phase 2 |
 | Meaning of the cross-reference `score` | Phase 6 |
 | Cross-chapter ranges, combined verses and alternate canons | Phase 2 |

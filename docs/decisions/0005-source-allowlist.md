@@ -1,18 +1,18 @@
 # 0005: Source license allowlist
 
-Status: **Proposed.** The project owner has not decided. Nothing may be imported until a row says Approved.
+Status: **Accepted.** The project owner approved the recommendations below and chose to keep the KJV disabled, 2026-11-29. Only a source marked Approved may be imported.
 
-Evidence: [sources and limits](../sources-and-limits.md), read 2026-11-29.
+Evidence: [sources and limits](../sources-and-limits.md), read 2026-11-29. It records what could not be verified.
 
-| Source | Recommendation | Conditions | Owner's decision |
-|---|---|---|---|
-| BSB | Approve, including embeddings | Credit it anyway; keep the Berean name only on unchanged text | Pending |
-| WEB (`ENGWEBP`) | Approve | Show text unchanged under the WEB name | Pending |
-| KJV (`eng_kjv`) | Keep disabled until the UK question is settled | Ask Cambridge University Press & Assessment, or have the owner accept the risk or restrict UK access | Pending |
-| OpenBible.info cross-references | Approve | CC BY 4.0 attribution and change notice; never copy the site's ESV text | Pending |
-| Anything else | Not approved | Needs its own review | — |
+| Source | Owner's decision | Conditions |
+|---|---|---|
+| BSB | **Approved**, including embeddings | Credit it anyway; keep the Berean name only on unchanged text |
+| WEB (`ENGWEBP`) | **Approved**, including embeddings | Show text unchanged under the WEB name |
+| KJV (`eng_kjv`) | **Not approved: keep disabled** | The UK rights question is open. Revisit only after an answer from Cambridge University Press & Assessment, or a new owner decision to accept the risk or restrict UK access |
+| OpenBible.info cross-references | **Approved** | CC BY 4.0 attribution and change notice; never copy the site's ESV text. This approval does not cover embedding it |
+| Anything else | Not approved | Needs its own review |
 
-The embeddings recommendation for BSB rests on our reading of its public-domain terms; no source read mentions embeddings.
+No source read mentions embeddings. Approving them for BSB and WEB accepts our reading of their public-domain terms. This is an owner decision, not legal advice.
 
 ## Rules
 
