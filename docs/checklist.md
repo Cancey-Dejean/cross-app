@@ -29,7 +29,7 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] Vitest, Playwright and axe checks pass locally
 - [x] Test that `/designs` is missing from production
 - [x] CI workflow written
-- [ ] CI passes on GitHub (also the first run on Node 24; local runs used Node 26)
+- [x] CI passes on GitHub, using the Node version in `.nvmrc` (24); local runs used Node 26 ([pull request 59](https://github.com/Cancey-Dejean/cross-app/pull/59), 2026-11-29)
 
 ### P1.5 Convex schema (#22)
 - [x] Tables and indexes from plan section 6, without the optional topic tables
@@ -52,13 +52,14 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 
 | Issue | Needed by |
 |---|---|
+| KJV sample files are public while the UK rights question is open | Now: owner's decision |
 | License decisions, including KJV in the UK | Before any Phase 2 import |
 | Which countries the app serves (affects KJV) | Before any Phase 2 import |
 | Attribution placement and wording; reader and comparison still show a placeholder | Phase 2 |
 | Meaning of the cross-reference `score` | Phase 6 |
 | Cross-chapter ranges, combined verses and alternate canons | Phase 2 |
 | Convex storage may exceed the free plan with a full corpus | Phase 3 |
-| Real Safari not tested | Phase 1 setup, then each UI phase |
+| Real Safari not tested (not done in Phase 1) | Each UI phase |
 | Screen readers not tested (VoiceOver) | Each UI phase and Phase 8 |
 | Search panel focus on the first Tab cycle | Phase 4 |
 | Privacy note about OpenAI not yet verified against code | Phase 4 |

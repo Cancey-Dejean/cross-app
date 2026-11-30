@@ -97,7 +97,9 @@ Sources: [OpenBible.info](https://www.openbible.info/labs/cross-references/), [C
 
 ### The committed sample files
 
-The samples were committed before this review. The repository was private on 2026-11-29. The BSB and WEB findings above support keeping those files. The cross-reference samples need the attribution already in `src/app/designs/_data/README.md`. The KJV samples carry the open UK question; revisit them before the repository becomes public.
+The samples were committed before this review. The repository was private when first checked during Phase 1 and **was public later the same day** (checked 2026-11-29). The BSB and WEB findings above support keeping those files. The cross-reference samples need the attribution already in `src/app/designs/_data/README.md`.
+
+**Open:** the KJV samples in `src/app/designs/_data/kjv/` are now publicly visible while the UK question above is unanswered. They were committed in Phase 0, so they are also in `main` and its history. This review does not establish whether publishing them is allowed. The owner has not decided what to do. Removing the files would not remove them from Git history.
 
 ## Convex limits
 
@@ -150,7 +152,9 @@ No OpenAI call is made in Phase 1. The privacy note about sending questions to O
 
 ## CI limits
 
-Source: [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions). For private repositories, the page states included compute as money: US$12 a month on GitHub Free and US$18 on Pro, with Linux 2-core runners at US$0.006 a minute (about 2,000 and 3,000 minutes by our arithmetic). The account's plan was not checked. Use Linux runners; macOS runners cost about ten times as much.
+Source: [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions). The page states that standard hosted runners are free for public repositories, which this one now is. While it was private, the first CI job did not start; GitHub reported failed payments or a spending limit. After the repository became public, rerunning it passed.
+
+For private repositories, the page states included compute as money: US$12 a month on GitHub Free and US$18 on Pro, with Linux 2-core runners at US$0.006 a minute (about 2,000 and 3,000 minutes by our arithmetic). The account's plan was not checked. Use Linux runners; macOS runners cost about ten times as much.
 
 ## Still unverified
 
