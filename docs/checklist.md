@@ -57,16 +57,18 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] A full local re-run changed no scripture records: 2,378 unchanged, no chapter writes, identical tables, no duplicate keys
 - [x] A run stalled by killing the local backend finished with `fullImport:resume` (with the parser as it was before the new rules)
 - [x] `fullImport:abandon` refuses a finished run (unit test; abandoning a running run is also tested only in the in-memory mock)
-- [ ] New parser rules committed, passed by CI and merged
-- [ ] Approved translations imported into the cloud development deployment (needs the owner's approval)
-- [ ] A full re-run on the cloud development deployment changes nothing
-- [ ] Cloud storage and usage measured and recorded
+- [x] New parser rules committed, passed by CI and merged ([pull request 62](https://github.com/Cancey-Dejean/cross-app/pull/62); CI passed on `main` at `a4163d0`)
+- [x] Approved translations imported into the cloud development deployment (2026-11-30, approved by the owner; [results](sources-and-limits.md))
+- [x] A full re-run on the cloud development deployment changes no scripture records: 2,378 unchanged, no chapter writes, identical tables
+- [x] Usage from the cloud function logs recorded
+- [ ] Dashboard database storage and I/O recorded
 - [ ] Owner has reviewed the [verses found in only one translation](sources-and-limits.md)
 
 ### P2.5 Chapter reader (#27)
 - [x] Direct loads, refresh and browser history work with anchors (Chromium and WebKit builds in Playwright)
 - [x] Browser tests pass with the new parser rules (72 of 72, local, 2026-11-30)
-- [ ] A heading inside a verse checked in a browser (the fixtures have none)
+- [x] A heading inside a verse checked in a browser, with the cloud data (appearance, heading level, 375 px width)
+- [x] Verse links and several chapters checked with the full cloud data ([results](sources-and-limits.md))
 - [ ] Real Safari
 - [ ] VoiceOver
 
@@ -97,7 +99,8 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | Footnotes are stored but not shown (not designed) | Undecided |
 | Reader database reads may use up the free monthly allowance | Phase 8 |
 | Scripture is estimated at 165–300 MB of the free 0.5 GB, before any embeddings | Phase 3 |
-| A first cloud import with checks is estimated at about 0.55 GB of the free 1 GB of monthly I/O; billing is unmeasured | Before the cloud import |
+| Dashboard storage and I/O are not recorded; check that the team's total storage fits the Free plan's 0.5 GB | Before the plan changes (reset on 2026-12-01) |
+| The WEB's note for Romans 16:25–27 describes verse numbers only; a WEB footnote says some texts number Romans 14:24–26 that way. No mapping links them | Review of the verse list |
 | Real Safari not tested (not done in Phase 1) | Each UI phase |
 | Screen readers not tested (VoiceOver) | Each UI phase and Phase 8 |
 | Search panel focus on the first Tab cycle | Phase 4 |

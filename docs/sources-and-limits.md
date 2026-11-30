@@ -145,7 +145,7 @@ The docs disagree in two places. Text term length is given as 32 bytes on one pa
 
 Free plan, per month where it applies: 0.5 GB database storage, 0.5 GB search storage **shared by text and vector indexes**, 1 GB database I/O, 3,000 search query-GB, 1,000,000 function calls, 20 GB-hours of action compute. After limits are reached, new writes may fail.
 
-**Phase 2 measurements, local backend, 2026-11-30.** An anonymous local backend (`precompiled-2026-11-21-cf39368`) importing both full translations from the real API. The byte counts come from the backend's function logs and exports. **They are not cloud billing figures.** Nothing beyond the 12 fixture chapters has been loaded into the cloud, and cloud storage and usage have not been measured.
+**Phase 2 measurements, local backend, 2026-11-30.** An anonymous local backend (`precompiled-2026-11-21-cf39368`) importing both full translations from the real API. The byte counts come from the backend's function logs and exports. **They are not cloud billing figures.** The cloud import that followed is recorded below.
 
 | Measure | Result |
 |---|---|
@@ -166,6 +166,32 @@ Free plan, per month where it applies: 0.5 GB database storage, 0.5 GB search st
 - **Cloud I/O estimate:** one import, one re-run, one unmatched report and checks of verse counts and chapter hashes come to about 0.55 GB of the free 1 GB a month. It is higher if index rows are billed on top of these bytes, or if the team uses the allowance for anything else.
 - **Reader:** a John 3 chapter query plus the menus read about 108 KB, or roughly 9,000 such pairs per 1 GB with no other use. Actual page views, and Convex's query caching, were not measured.
 - Whether the local backend enforces the same limits as the cloud was not checked.
+
+**Cloud import, 2026-11-30.** Both translations were imported into the cloud development deployment with the code at `a4163d0`, approved by the owner: Romans first as a test, then each full translation.
+
+| Check | Result |
+|---|---|
+| Romans test | 15 chapters imported and 1 unchanged in each translation. All 32 chapter hashes matched the local rehearsal, and the Romans 14 records already loaded did not change |
+| Full import | Each translation: 1,168 imported, 21 unchanged, 0 failed. About 7 minutes each |
+| Against the local rehearsal | All 8 scripture tables had the same content, ignoring database IDs, creation and retrieval times, and approval details |
+| Completeness | 1,189 chapters each. 31,086 BSB verse texts; 31,098 WEB verse texts plus 5 footnote-only verses. All 66 book counts match `books.json`. No duplicate logical keys |
+| Earlier fixture records | The 12 chapter records and 386 verse texts were identical to the export taken before the import |
+| Full re-run | All 2,378 chapters unchanged. All 2,378 `ingestion:chapter` calls were logged with no writes. The 8 scripture tables were identical between exports (rows sorted); only `importRuns` changed |
+| Verses in only one translation | The 18 listed above |
+
+Usage reported by the cloud deployment's function logs (database reads plus writes):
+
+| Work | Read | Written | Function calls logged for import functions |
+|---|---|---|---|
+| Import, including the Romans test | 272.0 MB | 110.5 MB | 3,324 |
+| Full re-run | 39.5 MB | 11.1 MB | 3,276 |
+
+- The first import logged about 637,000 index rows written.
+- **These are not the dashboard's billing totals.** They leave out the three database exports (the scripture tables are 66.8 MB as JSON), the check queries and the reader checks.
+- **Not yet recorded:** the database storage and database I/O shown in the dashboard. The 165–300 MB storage figure above is still an estimate.
+- **Plan:** the owner reports that the team is on the Professional plan, which changes to the Free plan at the reset on 2026-12-01. The reset time and time zone are not known. The [pricing page](https://www.convex.dev/pricing), read on 2026-11-30, lists 50 GB of database storage and 50 GB of monthly database I/O for Professional. The pages read did not say when a downgrade takes effect, or how it treats data or usage over the Free limits.
+
+**Reader against the cloud data** (local `next dev`, the app's preview browser, 2026-11-30): a direct load, a reload, and back and forward kept the targeted verse (Mark 7); Psalm 119:176 and Revelation 22:21 were targeted; headings inside verses in Song of Songs 1 were drawn like section headings with heading level 2, and Song of Songs 5 had no sideways scrolling at 375 px; the WEB Psalm 46 title showed; WEB Romans 16 showed one note for verses 25–27 linking to the BSB; WEB Acts 8:37 said the chapter has no such verse; `/bible/kjv/mark/7` returned 404. The one console error seen was that 404, and the server log showed no errors. The earlier fixture chapters keep their earlier retrieval date in the credit line. In two earlier loads, while the preview pane was changing size, the verse in Mark 7 ended up above the view (the first load, then a reload that kept that position); the checks above were made at a fixed 1280 × 800 size. This was not Safari, and no screen reader or automated accessibility check was run on these pages.
 
 **Capacity risk for Phase 3.** One vector per BSB verse is about 31,086 × 1,536 numbers. At 8 bytes each (the schema type is 64-bit), that is about 382 MB before passage chunks or the text index. This is our estimate: the docs read do not say how vector storage is measured. The scripture tables alone are estimated at 165–300 MB of that 0.5 GB (above), if vectors count toward database storage. A full corpus may not fit the free plan. Measure with a small batch before the full run.
 
