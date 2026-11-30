@@ -1,7 +1,7 @@
 "use client";
 
 import { Link2, X } from "lucide-react";
-import { Fragment, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ReaderHeader } from "../_shared/reader-header";
@@ -34,6 +34,8 @@ const anchor = "scroll-mt-52 sm:scroll-mt-36";
 
 export function ChapterReader({ translation, bookId }: { translation: TranslationId; bookId: string }) {
   const target = useTargetVerse();
+  // Set when a verse is chosen by keyboard, so focus can move to its actions.
+  const [keyboardPick, setKeyboardPick] = useState<number | null>(null);
   const chapter = chapterIn(translation, bookId);
   const numbers = allNumbers(bookId);
   const unknown = target !== null && !numbers.includes(target);
@@ -43,7 +45,7 @@ export function ChapterReader({ translation, bookId }: { translation: Translatio
   return (
     <div className="example theme-b flex flex-col bg-card!">
       <ReaderHeader />
-      <div className="sticky top-0 z-20 border-b border-border bg-card px-4 py-2">
+      <section aria-label="Chapter controls" className="sticky top-0 z-20 border-b border-border bg-card px-4 py-2">
         <div className="mx-auto flex max-w-2xl flex-wrap items-center gap-2">
           <label className="flex items-center">
             <span className="sr-only">Chapter</span>
@@ -66,7 +68,7 @@ export function ChapterReader({ translation, bookId }: { translation: Translatio
                 key={id}
                 href={chapterHref(id, bookId, selected ?? undefined)}
                 aria-current={id === translation ? "page" : undefined}
-                aria-label={translations[id].name}
+                aria-label={`${translations[id].code}, ${translations[id].name}`}
                 className={cn(
                   "inline-flex min-h-10 min-w-12 items-center justify-center rounded-md px-2 text-sm font-medium hover:bg-muted lg:min-h-8",
                   id === translation && "bg-primary text-primary-foreground hover:bg-primary",
@@ -83,7 +85,7 @@ export function ChapterReader({ translation, bookId }: { translation: Translatio
             Compare {selected ? `verse ${selected}` : "translations"}
           </a>
         </div>
-      </div>
+      </section>
 
       <main className="mx-auto w-full max-w-2xl px-5 py-8 pb-36">
         <h1 className="text-3xl font-bold">
@@ -145,6 +147,7 @@ export function ChapterReader({ translation, bookId }: { translation: Translatio
                 <span id={`verse-${number}`} className={anchor}>
                   <a
                     href={`#verse-${number}`}
+                    onClick={(event) => setKeyboardPick(event.detail === 0 ? number : null)}
                     aria-label={`Verse ${number}, link`}
                     aria-current={selected === number ? "true" : undefined}
                     className="mr-0.5 inline-block min-w-6 rounded text-center align-super font-(family-name:--font-ui) text-xs leading-6 text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -177,6 +180,12 @@ export function ChapterReader({ translation, bookId }: { translation: Translatio
           label={`${chapter.book} ${chapter.number}:${selected}`}
           compare={compareHref(bookId, selected)}
           missing={selectedMissing}
+          takeFocus={keyboardPick === selected}
+          onClear={() => {
+            // Return to the verse that was selected.
+            document.querySelector<HTMLElement>(`#verse-${selected} a`)?.focus({ preventScroll: true });
+            setKeyboardPick(null);
+          }}
         />
       )}
     </div>
@@ -184,8 +193,24 @@ export function ChapterReader({ translation, bookId }: { translation: Translatio
 }
 
 /** Actions for the targeted verse, within thumb reach on phones. */
-function VerseBar({ label, compare, missing }: { label: string; compare: string; missing: boolean }) {
+function VerseBar({
+  label,
+  compare,
+  missing,
+  takeFocus,
+  onClear,
+}: {
+  label: string;
+  compare: string;
+  missing: boolean;
+  takeFocus: boolean;
+  onClear: () => void;
+}) {
   const [status, setStatus] = useState("");
+  const copy = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (takeFocus) copy.current?.focus({ preventScroll: true });
+  }, [takeFocus]);
   return (
     <section
       aria-label="Selected verse"
@@ -197,6 +222,7 @@ function VerseBar({ label, compare, missing }: { label: string; compare: string;
           {missing && <span className="font-normal text-muted-foreground"> · not in this translation</span>}
         </p>
         <Button
+          ref={copy}
           className="h-11 lg:h-9"
           onClick={() =>
             navigator.clipboard.writeText(window.location.href).then(
@@ -218,6 +244,7 @@ function VerseBar({ label, compare, missing }: { label: string; compare: string;
           onClick={() => {
             history.pushState(null, "", window.location.pathname);
             window.dispatchEvent(new HashChangeEvent("hashchange"));
+            onClear();
           }}
         >
           <X aria-hidden />

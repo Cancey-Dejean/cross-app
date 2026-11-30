@@ -48,11 +48,11 @@ export function Comparison({ bookId }: { bookId: string }) {
     <div className="example theme-b flex flex-col">
       <ReaderHeader>
         <a href={chapterHref(chosen[0], bookId, whole ? undefined : from)} className="inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline">
-          Read chapter
+          Open chapter
         </a>
       </ReaderHeader>
 
-      <div className="border-b border-border bg-card px-4 py-4">
+      <section aria-label="Comparison controls" className="border-b border-border bg-card px-4 py-4">
         <div className="mx-auto flex max-w-6xl flex-col gap-3">
           <h1 className="text-2xl font-bold">
             Compare {name}
@@ -104,7 +104,7 @@ export function Comparison({ bookId }: { bookId: string }) {
             </fieldset>
           </div>
         </div>
-      </div>
+      </section>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16">
         <p role="status" className="py-3 text-sm text-muted-foreground">

@@ -123,7 +123,7 @@ Landing: headline and search beside one real passage from 1024px; stacked below 
 - Focus: a solid 2px `--ring` outline, offset 2px. The search field shows it around the whole field.
 - Controls are at least 24px tall; in the P0.4 screens the search button is 44px, except 36px above results from 1024px. In the P0.4 screens, filters and row actions are 44px below 1024px and 32px above.
 - Selecting a result moves only the reading pane to the verse; the page stays put.
-- Motion is limited to the sheet and small control transitions. The sheet needs a reduced-motion check in P0.7.
+- Motion is limited to the sheet and small control transitions. With reduced motion the sheet does not slide or fade (added in P0.7).
 
 ## Not defined yet
 

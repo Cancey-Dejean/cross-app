@@ -96,3 +96,11 @@ html:has(.theme-c) {
     height: 2.75rem;
   }
 }
+
+/* No sliding or fading when the reader asks for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="sheet-content"],
+  [data-slot="sheet-overlay"] {
+    transition: none !important;
+  }
+}

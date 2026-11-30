@@ -196,7 +196,13 @@ function Results({ params, query }: { params: Params; query: string }) {
                   <SheetDescription>Berean Standard Bible · highlighted: {reference(chosen)}</SheetDescription>
                 </SheetHeader>
                 <a href={chapterHref("bsb", chosen.bookId, chosen.from)} className="inline-flex min-h-11 items-center self-start px-4 text-sm font-medium text-primary underline underline-offset-4">Open chapter</a>
-                <div className="overflow-y-auto px-5 pb-10">
+                {/* Focusable so keyboard users can scroll the chapter. */}
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Chapter text"
+                  className="overflow-y-auto px-5 pb-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                >
                   <ChapterText passage={chosen} className="scripture text-lg leading-9" markClassName="bg-(--mark)" />
                 </div>
               </>
@@ -251,7 +257,7 @@ function ReviewControls({ params }: { params: Params }) {
   };
   const select = "rounded border border-neutral-600 bg-neutral-900 px-1.5 py-1 text-neutral-100";
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-neutral-800 bg-neutral-950 px-4 py-2 font-sans text-xs text-neutral-300">
+    <div data-review className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-neutral-800 bg-neutral-950 px-4 py-2 font-sans text-xs text-neutral-300">
       <label className="flex items-center gap-1.5">
         Show state
         <select

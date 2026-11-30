@@ -44,7 +44,7 @@ export function Explorer({ verseKey }: { verseKey: VerseKey }) {
   return (
     <div className="example theme-b flex flex-col">
       <ReaderHeader />
-      <div className="border-b border-border bg-card px-4 py-3">
+      <section aria-label="Graph controls" className="border-b border-border bg-card px-4 py-3">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <h1 className="mr-auto text-xl font-bold">Cross-references from {items[0].label}</h1>
           <label className="flex items-center gap-2 text-sm">
@@ -88,7 +88,7 @@ export function Explorer({ verseKey }: { verseKey: VerseKey }) {
           Showing {items.length - 1} linked passages. {total} published references start at this verse
           {total > maxDirect ? `; up to ${maxDirect} can be shown here` : ""}.
         </p>
-      </div>
+      </section>
 
       <main className="flex flex-1 flex-col lg:flex-row">
         <div className="min-w-0 flex-1">
@@ -191,7 +191,7 @@ function Details({ item, items, expanded, onExpand }: { item: Item; items: Item[
         </dl>
       )}
       <div className="flex flex-wrap items-center gap-x-4">
-        {inSample && <a className={link} href={chapterHref("bsb", book, from)}>Read in context</a>}
+        {inSample && <a className={link} href={chapterHref("bsb", book, from)}>Open chapter</a>}
         {inSample && <a className={link} href={compareHref(book, from, to || from)}>Compare</a>}
         {parent && sourceKeys.includes(item.key.split("-")[0]) && <a className={link} href={exploreHref(item.key.split("-")[0])}>Start graph here</a>}
         {parent?.from === null && hasMore && !expanded && (
