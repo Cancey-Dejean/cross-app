@@ -1,0 +1,13 @@
+# Architecture decision records
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](0001-stack-and-versions.md) | Stack and version pinning | Accepted |
+| [0002](0002-convex-data-layer.md) | Convex data layer and uniqueness | Accepted |
+| [0003](0003-canonical-verse-identity.md) | Canonical verse identity and mappings | Accepted |
+| [0004](0004-embeddings.md) | Replaceable, versioned embeddings | Accepted |
+| [0005](0005-source-allowlist.md) | Source license allowlist | **Proposed: needs the owner's decision** |
+| [0006](0006-ui-foundation.md) | Study Desk UI and design prototypes | Accepted |
+| [0007](0007-testing-and-ci.md) | Testing and CI | Accepted |
+
+"Accepted" records a choice made in the implementation plan, the approved design or the approved Phase 1 plan. Open questions are in the [checklist](../checklist.md).
