@@ -188,12 +188,30 @@ Usage reported by the cloud deployment's function logs (database reads plus writ
 
 - The first import logged about 637,000 index rows written.
 - **These are not the dashboard's billing totals.** They leave out the three database exports (the scripture tables are 66.8 MB as JSON), the check queries and the reader checks.
-- **Not yet recorded:** the database storage and database I/O shown in the dashboard. The 165–300 MB storage figure above is still an estimate.
-- **Plan:** the owner reports that the team is on the Professional plan, which changes to the Free plan at the reset on 2026-12-01. The reset time and time zone are not known. The [pricing page](https://www.convex.dev/pricing), read on 2026-11-30, lists 50 GB of database storage and 50 GB of monthly database I/O for Professional. The pages read did not say when a downgrade takes effect, or how it treats data or usage over the Free limits.
+- **Dashboard totals** are below. They cover all of the team's projects, so Cross App's own billed storage and I/O are still unknown.
+- **Plan:** the owner reports that the team is on the Professional plan, which changes to the Free plan at the reset on 2026-12-01. The exact reset time is not known; the dashboard shows its dates in UTC. The [pricing page](https://www.convex.dev/pricing), read on 2026-11-30, lists 50 GB of database storage and 50 GB of monthly database I/O for Professional. The pages read did not say when a downgrade takes effect, or how it treats data or usage over the Free limits.
+
+**Team usage on the dashboard.** From a screenshot of the Usage page that the owner shared on 2026-11-30, after the import. It was set to All Projects, for 2026-11-01 to 2026-12-01, with dates in UTC. The time it was taken, and how far the figures lag behind activity, are not known.
+
+| Resource | Used by the team | Included (current plan) | Free plan limit (limits and pricing pages, read 2026-11-30) |
+|---|---|---|---|
+| Database storage | 201.97 MB | 50 GB | 0.5 GB |
+| Database I/O | **22.29 GB** | 50 GB | **1 GB a month** |
+| Function calls | 515K | 25M | 1M a month |
+| Action compute | 0.059 GB-hours | 250 GB-hours | 20 GB-hours a month |
+| Data egress | 69.87 MB | 50 GB | 1 GB a month |
+| File storage | 7.41 MB | 100 GB | 1 GB |
+| Search storage | 78.12 KB | 1 GB | 0.5 GB |
+| Search queries | 0 query-GB | 50K query-GB | 3,000 query-GB a month |
+| Deployments | 14 | 300 | 40 |
+
+- **Database I/O is the main risk on the Free plan.** The team's total is about 22 times the monthly limit. At this period's average, about 0.74 GB a day over 30 days, 1 GB would last less than two days. The Cross App import and re-run logged about 0.43 GB; its exports, check queries and reader checks were not totalled. The screenshot does not show which projects used the rest.
+- **Storage** was within the Free limit, with about 298 MB left. If the total was current, it includes Cross App's data, which would then be under the upper storage estimate of 300 MB above. Because the lag is unknown, this does not settle how storage is measured.
+- If the allowance resets at midnight UTC at the end of the period shown, that is 2026-12-01 00:00 UTC. The screenshot does not show when the plan changes.
 
 **Reader against the cloud data** (local `next dev`, the app's preview browser, 2026-11-30): a direct load, a reload, and back and forward kept the targeted verse (Mark 7); Psalm 119:176 and Revelation 22:21 were targeted; headings inside verses in Song of Songs 1 were drawn like section headings with heading level 2, and Song of Songs 5 had no sideways scrolling at 375 px; the WEB Psalm 46 title showed; WEB Romans 16 showed one note for verses 25–27 linking to the BSB; WEB Acts 8:37 said the chapter has no such verse; `/bible/kjv/mark/7` returned 404. The one console error seen was that 404, and the server log showed no errors. The earlier fixture chapters keep their earlier retrieval date in the credit line. In two earlier loads, while the preview pane was changing size, the verse in Mark 7 ended up above the view (the first load, then a reload that kept that position); the checks above were made at a fixed 1280 × 800 size. This was not Safari, and no screen reader or automated accessibility check was run on these pages.
 
-**Capacity risk for Phase 3.** One vector per BSB verse is about 31,086 × 1,536 numbers. At 8 bytes each (the schema type is 64-bit), that is about 382 MB before passage chunks or the text index. This is our estimate: the docs read do not say how vector storage is measured. The scripture tables alone are estimated at 165–300 MB of that 0.5 GB (above), if vectors count toward database storage. A full corpus may not fit the free plan. Measure with a small batch before the full run.
+**Capacity risk for Phase 3.** One vector per BSB verse is about 31,086 × 1,536 numbers. At 8 bytes each (the schema type is 64-bit), that is about 382 MB before passage chunks or the text index. This is our estimate: the docs read do not say how vector storage is measured. The scripture tables alone are estimated at 165–300 MB of that 0.5 GB (above), if vectors count toward database storage. A full corpus may not fit the free plan. The dashboard total above left about 298 MB of the 0.5 GB, less than the 382 MB estimate, if vectors count as database storage. Measure with a small batch before the full run.
 
 ### Development without an account
 
