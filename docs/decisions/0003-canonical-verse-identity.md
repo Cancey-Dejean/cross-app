@@ -9,6 +9,6 @@ Status: Accepted, 2026-11-29
 - A translation's text is stored under its own source reference and joined to canonical verses through `verseMappings`. Never assume two translations number verses alike: BSB Mark 7 has no verse 16 in the committed samples, while WEB is numbered through it.
 - A missing mapping is shown as missing. Unresolved cross-references are quarantined, never guessed.
 
-## Open
+## Phase 2
 
-The mapping rules for combined verses and alternate canons are defined in Phase 2 against real source data.
+The default and exception rules are in [ADR 0008](0008-ingestion-and-reader.md). Books outside the 66-book canon are rejected. No real combined verse or alternate canon has been seen yet.

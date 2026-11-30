@@ -15,7 +15,7 @@ concurrency:
 env:
   NEXT_TELEMETRY_DISABLED: "1"
 
-# Needs no secrets, live APIs or Convex deployment.
+# Needs no secrets, scripture requests or cloud deployment.
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -35,7 +35,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm exec playwright install --with-deps chromium webkit
-      # Builds for production, then runs the browser and axe checks.
+      # Starts a throwaway local Convex backend (downloaded, no account), loads
+      # the fixture twice, builds for production, then runs browser and axe checks.
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()

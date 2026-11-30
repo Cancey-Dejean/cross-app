@@ -2,7 +2,8 @@
  * Initial data model (plan section 6; docs/decisions/0002 and 0003).
  *
  * Convex indexes are not unique constraints. Write each table only through its
- * upsert in `scriptures.ts` or `embeddingAdmin.ts`.
+ * upsert in `lib/writers.ts`, `ingestion.ts`, `fullImport.ts` or
+ * `embeddingAdmin.ts`.
  */
 import { defineSchema, defineTable } from "convex/server";
 
@@ -22,7 +23,9 @@ export default defineSchema({
     .index("by_key", ["key"])
     .index("by_chapter_and_order", ["chapterId", "order"]),
 
-  translations: defineTable(fields.translation).index("by_code", ["code"]),
+  translations: defineTable(fields.translation)
+    .index("by_code", ["code"])
+    .index("by_slug", ["slug"]),
 
   verseTexts: defineTable(fields.verseText).index(
     "by_translation_and_sourceReference",
@@ -33,6 +36,22 @@ export default defineSchema({
     .index("by_verse_and_order", ["verseId", "order"])
     .index("by_verseText_and_order", ["verseTextId", "order"])
     .index("by_verseText_and_verse", ["verseTextId", "verseId"]),
+
+  chapterContents: defineTable(fields.chapterContent).index(
+    "by_translation_and_chapter",
+    ["translationId", "bookKey", "number"],
+  ),
+
+  translationBooks: defineTable(fields.translationBook).index(
+    "by_translation_and_order",
+    ["translationId", "bookOrder"],
+  ),
+
+  importRuns: defineTable(fields.importRun).index("by_translation", [
+    "translationCode",
+  ]),
+
+  importFailures: defineTable(fields.importFailure).index("by_run", ["runId"]),
 
   passages: defineTable(fields.passage)
     .index("by_translation_and_key", ["translationId", "key"])

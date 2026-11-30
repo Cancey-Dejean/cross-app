@@ -37,9 +37,31 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] Schema pushed to a local deployment without an account
 - [x] Schema deployed to the cloud development deployment of the `cross-ref-app` Convex project (2026-11-29, run by the owner)
 
+## Phase 2: Scripture
+
+### P2.1 License allowlist and translation metadata (#23)
+- [x] Unapproved sources are rejected, with tests
+
+### P2.2 Fixture and parser (#24)
+- [x] The approved fixture (12 chapters) parses and is covered by tests
+
+### P2.3 Identifiers and mappings (#25)
+- [x] Missing numbers, different numbering, unknown books and exception handling tested (combined and alternate cases with synthetic records)
+
+### P2.4 Resilient import (#26)
+- [x] Retries, bounded concurrency, checkpoints, failure log, hashes and provenance, tested with a mocked source
+- [x] Loading the fixture twice on a local backend changes nothing
+- [x] Fixture loaded twice on the cloud development deployment: 12 imported, then 12 unchanged, with identical records in 8 tables (2026-11-30, approved by the owner)
+- [ ] `fullImport` run against the real API
+- [ ] Approved translations imported (needs the owner's approval after the fixture)
+
+### P2.5 Chapter reader (#27)
+- [x] Direct loads, refresh and browser history work with anchors (Chromium and WebKit builds in Playwright)
+- [ ] Real Safari
+- [ ] VoiceOver
+
 ## Later phases
 
-- [ ] **2 Scripture:** importer, canonical mappings, chapter reader. Small approved fixture before a full import
 - [ ] **3 Embeddings:** OpenAI adapter, model registry, resumable indexing
 - [ ] **4 Search:** reference parser, keyword and vector retrieval, fusion, results UI, evaluation baseline
 - [ ] **5 Comparison:** translation switcher, parallel view, context
@@ -55,9 +77,13 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | KJV samples remain public in Git history and the `design/phase-0` branch, and on `main` until the Phase 1 merge | Owner's decision |
 | KJV UK rights unverified; the KJV stays disabled | Before the KJV is ever enabled |
 | Which countries the app serves (affects KJV) | Before the KJV is ever enabled |
-| Attribution placement and wording; reader and comparison still show a placeholder | Phase 2 |
+| Cross-reference credit wording; the comparison prototype still shows a placeholder | Phases 5 and 6 |
 | Meaning of the cross-reference `score` | Phase 6 |
-| Cross-chapter ranges, combined verses and alternate canons | Phase 2 |
+| Cross-chapter cross-reference ranges | Phase 6 |
+| No real combined verse or alternate canon seen; review the unmatched-verse report | After the full import |
+| Unknown reader addresses answer 200 with the not-found page | Phase 8 |
+| Footnotes are stored but not shown (not designed) | Undecided |
+| Reader database reads may use up the free monthly allowance | Phase 8 |
 | Convex storage may exceed the free plan with a full corpus | Phase 3 |
 | Real Safari not tested (not done in Phase 1) | Each UI phase |
 | Screen readers not tested (VoiceOver) | Each UI phase and Phase 8 |

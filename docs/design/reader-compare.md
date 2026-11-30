@@ -17,6 +17,8 @@ These mirror the plan's `/bible/…` and `/compare/…` routes, with `/designs` 
 - A verse number that no translation has shows a message.
 - One reading column at every width.
 
+**In the app (Phase 2):** the reader at `/bible/…` differs from this prototype as listed in [ADR 0008](../decisions/0008-ingestion-and-reader.md#reader).
+
 ## Comparison
 
 - One row per verse number. From 1024px, translations are columns with pinned names; below that, they stack under each verse and are labeled.

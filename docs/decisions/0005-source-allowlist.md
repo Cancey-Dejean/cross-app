@@ -14,6 +14,15 @@ Evidence: [sources and limits](../sources-and-limits.md), read 2026-11-29. It re
 
 No source read mentions embeddings. Approving them for BSB and WEB accepts our reading of their public-domain terms. This is an owner decision, not legal advice.
 
+## Credit wording
+
+Approved 2026-11-29, shown in the reader footer, each followed by "Retrieved through the Free Use Bible API on [date]."
+
+- BSB: "Berean Standard Bible (BSB). Public domain."
+- WEB: "World English Bible (WEB). Public domain. “World English Bible” is a trademark of eBible.org."
+
+Cross-reference wording is not yet approved (Phase 6).
+
 ## Rules
 
 - A translation is imported or enabled only when this table approves it. `translations.enabled` defaults to false, and `translations.rightsReview` records who decided and when.

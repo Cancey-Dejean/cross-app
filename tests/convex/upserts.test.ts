@@ -18,6 +18,8 @@ const book = {
 
 const translation = {
   code: "TEST",
+  slug: "test",
+  shortName: "TEST",
   name: "Test Translation",
   language: "eng",
   license: "test-license",
@@ -269,10 +271,14 @@ test("reject a verse whose chapter belongs to another book", async () => {
   ).rejects.toThrow("another book");
 });
 
-test("every Convex function is internal", async () => {
+test("every function outside reader.ts is internal", async () => {
   const modules = await Promise.all([
     import("../../convex/scriptures"),
     import("../../convex/embeddingAdmin"),
+    import("../../convex/rights"),
+    import("../../convex/ingestion"),
+    import("../../convex/fullImport"),
+    import("../../convex/reports"),
   ]);
   const functions = modules.flatMap((module) => Object.values(module));
   expect(functions.length).toBeGreaterThan(0);
