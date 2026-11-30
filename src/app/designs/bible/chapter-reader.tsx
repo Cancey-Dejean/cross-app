@@ -102,24 +102,35 @@ export function ChapterReader({ translation, bookId }: { translation: Translatio
             const verse = chapter.verses.find((v) => v.number === number);
             const heading = chapter.sections.find((s) => s.verses[0]?.number === number)?.heading;
             if (!verse) {
-              // One note covers a run of missing numbers; each still has its own anchor.
-              const continues = index > 0 && !chapter.verses.some((v) => v.number === numbers[index - 1]);
-              const reason = missingReason(translation, bookId, number);
-              const other = translationIds.find((id) => chapterIn(id, bookId).verses.some((v) => v.number === number))!;
-              if (continues) return <span key={number} id={`verse-${number}`} className={cn("block", anchor)} />;
+              // One note covers a run of missing numbers, and every number in it links to the note.
+              const has = (n: number) => chapter.verses.some((v) => v.number === n);
+              if (index > 0 && !has(numbers[index - 1])) return null;
+              const after = numbers.slice(index).findIndex(has);
+              const run = numbers.slice(index, after === -1 ? undefined : index + after);
+              const wanted = selected !== null && run.includes(selected) ? selected : number;
+              const reason = missingReason(translation, bookId, wanted);
+              const other = translationIds.find((id) => chapterIn(id, bookId).verses.some((v) => v.number === wanted))!;
               return (
                 <aside
                   key={number}
                   id={`verse-${number}`}
                   className={cn(
                     anchor,
-                    "my-4 flex flex-col items-start gap-1 rounded-lg border border-dashed border-input bg-muted p-4 font-(family-name:--font-ui) text-sm leading-6 target:border-solid target:border-primary",
+                    "relative my-4 flex flex-col items-start gap-1 rounded-lg border border-dashed border-input bg-muted p-4 font-(family-name:--font-ui) text-sm leading-6",
+                    run.includes(selected ?? -1) && "border-2 border-solid border-primary",
                   )}
                 >
-                  <strong>{reason.title}</strong>
+                  {run.slice(1).map((n) => (
+                    <span key={n} id={`verse-${n}`} className={cn("absolute top-0", anchor)} />
+                  ))}
+                  <strong>
+                    {run.length > 1
+                      ? `The ${translations[translation].code} has no ${chapter.book} ${chapter.number}:${run[0]}–${run.at(-1)}`
+                      : reason.title}
+                  </strong>
                   <span className="text-muted-foreground">{reason.note}</span>
-                  <a href={chapterHref(other, bookId, number)} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4 lg:min-h-8">
-                    Read verse {number} in the {translations[other].code}
+                  <a href={chapterHref(other, bookId, wanted)} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4 lg:min-h-8">
+                    Read verse {wanted} in the {translations[other].code}
                   </a>
                 </aside>
               );
@@ -181,7 +192,7 @@ function VerseBar({ label, compare, missing }: { label: string; compare: string;
       className="fixed inset-x-0 bottom-0 z-20 border-t border-input bg-card px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-lg"
     >
       <div className="mx-auto flex max-w-2xl flex-wrap items-center gap-2">
-        <p className="mr-auto text-sm font-semibold">
+        <p className="w-full text-sm font-semibold sm:mr-auto sm:w-auto">
           {label}
           {missing && <span className="font-normal text-muted-foreground"> · not in this translation</span>}
         </p>

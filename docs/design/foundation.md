@@ -127,4 +127,4 @@ Landing: headline and search beside one real passage from 1024px; stacked below 
 
 ## Not defined yet
 
-Comparison columns (P0.5); graph nodes and edges (P0.6); dark mode.
+Graph nodes and edges (P0.6); dark mode. Comparison columns are in [reader and comparison](reader-compare.md).
