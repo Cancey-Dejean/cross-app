@@ -9,5 +9,6 @@
 | [0005](0005-source-allowlist.md) | Source license allowlist | Accepted (KJV disabled) |
 | [0006](0006-ui-foundation.md) | Study Desk UI and design prototypes | Accepted |
 | [0007](0007-testing-and-ci.md) | Testing and CI | Accepted |
+| [0008](0008-ingestion-and-reader.md) | Ingestion and the chapter reader | Accepted |
 
 "Accepted" records a choice made in the implementation plan, the approved design or the approved Phase 1 plan. Open questions are in the [checklist](../checklist.md).

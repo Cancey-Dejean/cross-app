@@ -13,8 +13,9 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit && tsc --noEmit -p convex",
     "test": "vitest run",
-    "test:e2e": "playwright test",
-    "convex:dev": "convex dev"
+    "test:e2e": "node scripts/with-local-backend.mjs -- playwright test",
+    "convex:dev": "convex dev",
+    "convex:local-check": "node scripts/with-local-backend.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

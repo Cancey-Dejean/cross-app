@@ -42,6 +42,9 @@ export const rightsReview = v.object({
 /** What a source says about a translation. None of it grants approval. */
 export const translationMetadata = {
   code: v.string(),
+  /** Used in reader addresses, such as `web`. */
+  slug: v.string(),
+  shortName: v.string(),
   name: v.string(),
   language: v.string(),
   license: v.string(),
@@ -63,10 +66,17 @@ export const segment = v.union(
     text: v.string(),
     poem: v.optional(v.number()),
     wordsOfJesus: v.optional(v.boolean()),
+    /** A title printed inside a verse. Not part of the verse text. */
+    descriptive: v.optional(v.boolean()),
   }),
-  v.object({ type: v.literal("lineBreak") }),
+  v.object({ type: v.literal("lineBreak"), paragraph: v.optional(v.string()) }),
   v.object({ type: v.literal("footnote"), noteId: v.number() }),
 );
+
+const provenance = v.object({
+  sourceUrl: v.string(),
+  retrievedAt: v.number(),
+});
 
 export const verseText = {
   translationId: v.id("translations"),
@@ -75,13 +85,10 @@ export const verseText = {
   text: v.string(),
   segments: v.array(segment),
   contentHash: v.string(),
-  provenance: v.object({
-    sourceUrl: v.string(),
-    retrievedAt: v.number(),
-  }),
+  provenance,
 };
 
-// The rules for choosing a mapping type are defined in Phase 2.
+// How a type is chosen: `lib/ingest/versification.ts`.
 export const verseMapping = {
   verseId: v.id("verses"),
   verseTextId: v.id("verseTexts"),
@@ -92,6 +99,71 @@ export const verseMapping = {
     v.literal("alternate"),
   ),
   order: v.number(),
+};
+
+/** A chapter's layout in one translation, kept apart from verse text. */
+export const chapterContent = {
+  translationId: v.id("translations"),
+  bookKey: v.string(),
+  number: v.number(),
+  /** The translation's own name for the book. */
+  bookName: v.string(),
+  blocks: v.array(
+    v.union(
+      v.object({ type: v.literal("heading"), text: v.string() }),
+      v.object({ type: v.literal("subtitle"), text: v.string() }),
+      v.object({
+        type: v.literal("lineBreak"),
+        paragraph: v.optional(v.string()),
+      }),
+      v.object({ type: v.literal("verse"), sourceReference: v.string() }),
+    ),
+  ),
+  footnotes: v.array(
+    v.object({
+      noteId: v.number(),
+      caller: v.string(),
+      text: v.string(),
+      verse: v.number(),
+    }),
+  ),
+  contentHash: v.string(),
+  provenance,
+};
+
+/** Which chapters a translation has, so menus don't load chapter text. */
+export const translationBook = {
+  translationId: v.id("translations"),
+  bookKey: v.string(),
+  bookOrder: v.number(),
+  chapters: v.array(v.number()),
+};
+
+export const importRun = {
+  translationCode: v.string(),
+  status: v.union(
+    v.literal("running"),
+    v.literal("completed"),
+    v.literal("completedWithFailures"),
+    v.literal("failed"),
+  ),
+  chapters: v.array(v.object({ bookKey: v.string(), number: v.number() })),
+  /** Checkpoint: chapters before this index are finished or logged as failed. */
+  nextIndex: v.number(),
+  imported: v.number(),
+  unchanged: v.number(),
+  failed: v.number(),
+  startedAt: v.number(),
+  updatedAt: v.number(),
+  errorSummary: v.optional(v.string()),
+};
+
+export const importFailure = {
+  runId: v.id("importRuns"),
+  chapterKey: v.string(),
+  sourceUrl: v.string(),
+  error: v.string(),
+  at: v.number(),
 };
 
 export const passage = {

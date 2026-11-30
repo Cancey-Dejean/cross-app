@@ -3,6 +3,13 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = 3100;
 const isCI = Boolean(process.env.CI);
 
+// `pnpm test:e2e` provides this from a throwaway local backend. The check stops
+// the tests from ever running against a cloud deployment in `.env.local`.
+const convexUrl = process.env.E2E_CONVEX_URL ?? "";
+if (!convexUrl.startsWith("http://127.0.0.1:")) {
+  throw new Error("Run the browser tests with `pnpm test:e2e`");
+}
+
 // Runs against a production build. Playwright's WebKit is not Safari.
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -21,6 +28,7 @@ export default defineConfig({
   webServer: {
     command: `pnpm build && pnpm start --port ${PORT}`,
     url: `http://localhost:${PORT}`,
+    env: { NEXT_PUBLIC_CONVEX_URL: convexUrl },
     reuseExistingServer: false,
     timeout: 180_000,
   },

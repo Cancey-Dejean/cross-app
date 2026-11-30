@@ -34,6 +34,10 @@ Checked against the 20 sample files then committed in `src/app/designs/_data/` (
 
 **Missing verses are real.** BSB Mark 7 in the samples has no verse 16, while KJV and WEB are numbered through it, and its `numberOfVerses` is 36. Never infer verse numbers from a count or assume translations align. The API metadata also gives different totals: BSB 31,086, KJV 31,102 and WEB 31,103 verses.
 
+**Found in Phase 2** (12 fixture chapters): `line_break` blocks may carry a `paragraph` marker; verse parts may be marked `descriptive` (BSB Psalm 3:1, a title inside the verse); WEB gives the same title as a `hebrew_subtitle` block; some verse parts begin with closing punctuation, so joining must not always add a space.
+
+The `books.json` listing has not been fetched. The importer's checks for it follow the API docs and are tested only with synthetic listings.
+
 Not verified: whether a cross-reference range can cross a chapter boundary (`endVerse` is a single number in the samples), and how combined verses or alternate canons appear.
 
 ## Translations
@@ -122,6 +126,10 @@ Sources: [limits](https://docs.convex.dev/production/state/limits), [vector sear
 The docs disagree in two places. Text term length is given as 32 bytes on one page and 32 characters on another. Search indexes per table are given as 4 on the limits page, while the text search page mentions only the 32-index total. Design for the stricter value.
 
 Free plan, per month where it applies: 0.5 GB database storage, 0.5 GB search storage **shared by text and vector indexes**, 1 GB database I/O, 3,000 search query-GB, 1,000,000 function calls, 20 GB-hours of action compute. After limits are reached, new writes may fail.
+
+**Phase 2 measurement.** The 12 fixture chapters on a local backend (386 translation verses) came to about 967 bytes per translation verse (text, mapping and chapter layout) plus 231 bytes per canonical verse, as exported JSON. Scaled to the API's 31,086 BSB and 31,103 WEB verses, and assuming about 31,100 canonical verses, that is **about 67 MB**. This is a rough estimate: it excludes indexes and Convex's own overhead, and six chapters may not be typical.
+
+Reading uses the free plan's database I/O too. We estimate on the order of 100 KB read per uncached chapter view with both translations, from record sizes; actual usage and Convex's query caching were not measured.
 
 **Capacity risk for Phase 3.** One vector per BSB verse is about 31,086 × 1,536 numbers. At 8 bytes each (the schema type is 64-bit), that is about 382 MB before passage chunks or the text index. This is our estimate: the docs read do not say how vector storage is measured. A full corpus may not fit the free plan. Measure with a small batch before the full run.
 
