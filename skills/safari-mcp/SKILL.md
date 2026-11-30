@@ -5,19 +5,17 @@ description: Use when verifying, auditing, debugging, testing, or optimizing a w
 
 # Safari MCP
 
-Drive Apple's official Safari MCP (`safaridriver --mcp`). Do not substitute Cursor's Chromium browser, Playwright WebKit, or a screenshot of another engine and call it Safari.
+Drive Apple's official Safari MCP (`safaridriver --mcp`). Do not substitute a Chromium browser, Playwright WebKit, or a screenshot of another engine and call it Safari.
 
 Official docs: [Connecting an AI agent to Safari](https://developer.apple.com/documentation/safari-developer-tools/connecting-an-ai-agent-to-safari) · [WebKit announcement](https://webkit.org/blog/18136/introducing-the-safari-mcp-server-for-web-developers/)
 
 ## Fail closed
 
-Safari MCP missing, macOS-only binary missing, or remote automation disabled → **stop**. Print the setup in [references/setup.md](references/setup.md). Do **not** fall back to `cursor-ide-browser` and claim Safari verification.
+Safari MCP missing, macOS-only binary missing, or remote automation disabled → **stop**. Print the setup in [references/setup.md](references/setup.md). Do **not** fall back to a Chromium browser and claim Safari verification.
 
 The MCP session is an **isolated automation profile**: no personal Safari cookies, AutoFill, or history. Do not try to test logged-in third-party accounts in this session.
 
 ## Discover tools at runtime
-
-Cursor: `GetDynamicTools` with pattern `safari` / `safaridriver`, then `GetDynamicTools` for the namespace + tool before `CallDynamicTool`. The namespace is often `user-safari-mcp`.
 
 Claude Code / Codex: tools appear on the `safari-mcp` (or `safari-mcp-stp`) server. Use the live schema; do not invent Chrome-style snapshot refs.
 
@@ -25,10 +23,10 @@ Prefer Apple's `safaridriver --mcp`. Use a community logged-in Safari MCP only i
 
 ## This repo
 
-- Docs app: `vp dev` → `http://localhost:3000/`
-- Storybook: `storybook dev -p 6006` (or `bun run dev`, which starts both)
-- Ignore TanStack Devtools overlay controls in a11y scans
-- Project MCP config: `.cursor/mcp.json` (`safari-mcp` → `/usr/bin/safaridriver --mcp`)
+- App: `pnpm dev` → `http://localhost:3000/` (the `web` entry in `.claude/launch.json`)
+- Design prototypes: `/designs`, in development only
+- Ignore the Next.js development overlay in a11y scans
+- No Safari MCP config is committed; see [references/setup.md](references/setup.md)
 
 Tool catalog and gotchas: [references/tools.md](references/tools.md)
 
@@ -51,7 +49,7 @@ Safari MCP
 - [ ] Findings filed or explicitly none
 ```
 
-1. Find the target URL (running terminal / `vp dev` / project docs). Start the app if needed.
+1. Find the target URL (running terminal / `pnpm dev` / project docs). Start the app if needed.
 2. `create_tab` with the URL or `navigate_to_url`. Then `wait_for_navigation` / `page_info`.
 3. `get_page_content` with `format: "textTree"`, `includeAccessibilityAttributes: true`. Use `region: "entire_page"` when content is below the fold. Interact with **node UIDs** from that output (`page_interactions.node`, `evaluate_javascript` `$uid(N)`).
 4. `screenshot` only when rendering/layout/appearance matters. It returns a **file path**, not inline PNG. Element `node` screenshots are currently a no-op — crop the viewport shot if needed.
@@ -80,7 +78,7 @@ Before opening: `gh issue list --search "<symptom>" --state open` and skip dupli
 
 Issue template and `gh` commands: [references/issues.md](references/issues.md)
 
-Keep only reproducible Safari/WebKit bugs, a11y failures, failed requests, layout breaks, and measured performance issues. Drop HMR chatter, TanStack/Vite overlay internals, extension noise, and speculation.
+Keep only reproducible Safari/WebKit bugs, a11y failures, failed requests, layout breaks, and measured performance issues. Drop HMR chatter, Next.js development overlay internals, extension noise, and speculation.
 
 Every app issue needs Safari evidence (URL, viewport, Safari version, screenshot path, console/network, expected vs actual). No evidence → no issue. No GitHub remote → report in chat only. If 8+ findings, file P0/P1 first and list the rest.
 
@@ -88,7 +86,7 @@ Every app issue needs Safari evidence (URL, viewport, Safari version, screenshot
 
 | Excuse | Reality |
 |---|---|
-| "Cursor browser is close enough" | Different engine. Not Safari. |
+| "The built-in browser is close enough" | Different engine. Not Safari. |
 | "Screenshot looks fine" | Misses console, network, a11y tree, keyboard. |
 | "I'll just fix this alt text while I'm here" | User asked for issues unless they asked to fix. |
 | "Safari MCP isn't loaded, I'll use Chromium" | Fail closed. Set it up. |

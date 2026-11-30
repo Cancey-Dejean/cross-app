@@ -1,0 +1,68 @@
+# Implementation checklist
+
+From the [implementation plan](../plan/bible-search-implementation-plan.md). Check an item only when it has been done and verified. Decisions are in the [decision records](decisions/README.md).
+
+## Phase 0: Design
+
+- [x] Study Desk designs approved ([review](design/review.md))
+
+## Phase 1: Foundation
+
+### P1.1 Sources, licenses and limits (#18)
+- [x] Source format, licenses, Convex limits and OpenAI configuration researched ([report](sources-and-limits.md))
+- [x] Owner's license decisions recorded in [ADR 0005](decisions/0005-source-allowlist.md): BSB, WEB and cross-references approved; KJV disabled
+
+### P1.2 Checklist and decision records (#19)
+- [x] Checklist and decision records written
+- [x] Committed
+
+### P1.3 App and tooling (#20)
+- [x] Direct dependencies pinned, with the lockfile
+- [x] Convex added
+- [x] Environment template (`.env.example`)
+- [x] No secrets committed (pattern scan of the added lines before committing)
+- [x] Study Desk styles in the global stylesheet
+- [x] App runs locally
+
+### P1.4 Testing and CI (#21)
+- [x] Lint and typecheck pass locally
+- [x] Vitest, Playwright and axe checks pass locally
+- [x] Test that `/designs` is missing from production
+- [x] CI workflow written
+- [x] CI passes on GitHub, using the Node version in `.nvmrc` (24); local runs used Node 26 ([pull request 59](https://github.com/Cancey-Dejean/cross-app/pull/59), 2026-11-29)
+
+### P1.5 Convex schema (#22)
+- [x] Tables and indexes from plan section 6, without the optional topic tables
+- [x] Transactional upserts with duplicate tests (in-memory mock)
+- [x] Schema pushed to a local deployment without an account
+- [x] Schema deployed to the cloud development deployment of the `cross-ref-app` Convex project (2026-11-29, run by the owner)
+
+## Later phases
+
+- [ ] **2 Scripture:** importer, canonical mappings, chapter reader. Small approved fixture before a full import
+- [ ] **3 Embeddings:** OpenAI adapter, model registry, resumable indexing
+- [ ] **4 Search:** reference parser, keyword and vector retrieval, fusion, results UI, evaluation baseline
+- [ ] **5 Comparison:** translation switcher, parallel view, context
+- [ ] **6 Relationships:** cross-reference import, related passages, graph
+- [ ] **7 Migration:** backfill, validation, activation and rollback
+- [ ] **8 Production:** deployment, rate limits, monitoring, privacy and licensing documents, runbook
+- [ ] **9 Optional:** accounts, highlights, notes, bookmarks, reading plans
+
+## Unresolved issues
+
+| Issue | Needed by |
+|---|---|
+| KJV samples remain public in Git history and the `design/phase-0` branch, and on `main` until the Phase 1 merge | Owner's decision |
+| KJV UK rights unverified; the KJV stays disabled | Before the KJV is ever enabled |
+| Which countries the app serves (affects KJV) | Before the KJV is ever enabled |
+| Attribution placement and wording; reader and comparison still show a placeholder | Phase 2 |
+| Meaning of the cross-reference `score` | Phase 6 |
+| Cross-chapter ranges, combined verses and alternate canons | Phase 2 |
+| Convex storage may exceed the free plan with a full corpus | Phase 3 |
+| Real Safari not tested (not done in Phase 1) | Each UI phase |
+| Screen readers not tested (VoiceOver) | Each UI phase and Phase 8 |
+| Search panel focus on the first Tab cycle | Phase 4 |
+| Privacy note about OpenAI not yet verified against code | Phase 4 |
+| Rate-limit wait text and what "direct" match means | Phase 4 |
+| Graph nodes are small on phones; no route from reader to graph | Phase 6 |
+| Embeddings dashboard, accounts, study tools and dark mode not designed | With their phases, or later |

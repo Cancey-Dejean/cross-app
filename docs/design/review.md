@@ -11,10 +11,12 @@ P0.7 ([issue 17](https://github.com/Cancey-Dejean/cross-app/issues/17)), 2026-11
 | Visual foundation | — | [foundation.md](foundation.md) |
 | Search landing and results | `/designs/search` | [search.md](search.md) |
 | Chapter reader | `/designs/bible/bsb/mark/7` | [reader-compare.md](reader-compare.md) |
-| Translation comparison | `/designs/compare/mark/7?verses=14-18&translations=bsb,kjv,web` | [reader-compare.md](reader-compare.md) |
+| Translation comparison | `/designs/compare/mark/7?verses=14-18&translations=bsb,web` | [reader-compare.md](reader-compare.md) |
 | Cross-reference graph | `/designs/explore/MRK.7.19` | [graph.md](graph.md) |
 
 Examples A and C and the first B prototype are history, not build references.
+
+The review used three translations. The KJV samples were removed in Phase 1, so the comparison link above now shows two.
 
 ## Consistency and Mobbin references
 
@@ -71,9 +73,9 @@ Screens were designed and checked at 1280px and 375px in their own tasks. Widths
 | Screen readers | Not tested | Test with VoiceOver during each UI phase and in Phase 8 |
 | No route from reader to graph | Only search results link to the graph | Decide in Phase 6 |
 | Privacy note | “Questions and topics are sent to OpenAI to find passages by meaning.” Consistent with the plan, unverified against code | Verify in Phase 4 |
-| Attribution and rights | Placeholder on reader and comparison; KJV rights can differ by country | License review in Phase 1 |
+| Attribution and rights | Placeholder on reader and comparison; KJV rights can differ by country | License review done in Phase 1 ([ADR 0005](../decisions/0005-source-allowlist.md)). Final attribution wording in Phase 2 |
 | Rate-limit wait and “direct” label | `[wait time]` placeholder; “direct” only means the sample text names pigs | Define in Phase 4 |
-| `skills/` instructions | Some assume TanStack routes, a component registry and Vite+, which this project does not use | Update or remove before Phase 1 |
+| `skills/` instructions | Some assumed TanStack routes, a component registry and Vite+ | Resolved in Phase 1: 7 folders removed and 5 skills updated |
 | Not designed | Embeddings admin dashboard, accounts and study tools, dark mode | Designed with their phases, or later |
 
 ## Approval

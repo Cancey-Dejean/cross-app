@@ -1,6 +1,6 @@
 # Safari MCP audits
 
-Run via `evaluate_javascript`. Each snippet is a **function body** (note `return`). Ignore HMR logs, browser-extension noise, and unlabeled controls inside Vite/TanStack Devtools overlays.
+Run via `evaluate_javascript`. Each snippet is a **function body** (note `return`). Ignore HMR logs, browser-extension noise, and unlabeled controls inside the Next.js development overlay.
 
 ## Environment
 
