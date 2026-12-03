@@ -126,6 +126,15 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] When embeddings fail or no model is active, results come from keyword search alone and say why (tested)
 - [ ] Weights tuned on the evaluation set (P4.6)
 
+### P4.4 Search landing and results (#35)
+- [x] `/` and `/search` built from [the approved design](design/search.md): landing, input error, hybrid, keyword-only, exact reference, reference not found, no results, filtered to nothing, show more, loading, failed and rate-limited states ([ADR 0009](decisions/0009-search.md))
+- [x] Results show exact passage text and how each was found; no generated answers and no scores
+- [x] Filters, the open passage and the reading panel kept in the address; Back and forward work (browser tests)
+- [x] Status line announces the count and mode; the results region is busy while searching; errors are alerts; axe finds no violations (browser tests)
+- [x] Only `search:search` and `search:reference` are public (tested)
+- [ ] Compare and Cross-references actions on each result (P5.2, Phase 6)
+- [ ] Search limited per visitor (P4.5)
+
 ## Later phases
 
 - [ ] **5 Comparison:** translation switcher, parallel view, context
@@ -157,7 +166,6 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | Real Safari not tested (not done in Phase 1) | Each UI phase |
 | Screen readers not tested (VoiceOver) | Each UI phase and Phase 8 |
 | Search panel focus on the first Tab cycle | Phase 4 |
-| Privacy note about OpenAI not yet verified against code | Phase 4 |
-| Rate-limit wait text and what "direct" match means | Phase 4 |
+| Rate-limit wait text comes from the limit added in P4.5 | P4.5 |
 | Graph nodes are small on phones; no route from reader to graph | Phase 6 |
 | Embeddings dashboard, accounts, study tools and dark mode not designed | With their phases, or later |

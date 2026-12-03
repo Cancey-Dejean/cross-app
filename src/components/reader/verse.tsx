@@ -9,14 +9,21 @@ type VerseItem = Extract<ReaderItem, { type: "verse" }>;
 export function Verse({
   item,
   selected,
+  numberLink = true,
   onPick,
 }: {
   item: VerseItem;
   selected: boolean;
+  /** The verse number links to the verse. Off where the page is not the reader. */
+  numberLink?: boolean;
   /** `byKeyboard` is true when the link was used without a pointer. */
   onPick: (byKeyboard: boolean) => void;
 }) {
-  const number = (
+  const number = !numberLink ? (
+    <span className="mr-0.5 inline-block min-w-6 text-center align-super font-sans text-xs leading-6 text-muted-foreground">
+      {item.number}
+    </span>
+  ) : (
     <a
       href={`#verse-${item.number}`}
       onClick={(event) => onPick(event.detail === 0)}

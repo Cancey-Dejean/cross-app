@@ -1,6 +1,6 @@
 # 0009: Search
 
-Status: Accepted for P4.1 to P4.3, following plan section 8. Later Phase 4 work adds sections here.
+Status: Accepted for P4.1 to P4.4, following plan section 8. Later Phase 4 work adds sections here.
 
 ## References and queries (P4.1)
 
@@ -32,3 +32,16 @@ Status: Accepted for P4.1 to P4.3, following plan section 8. Later Phase 4 work 
 - Each result says which channels found it: `hybrid`, `keyword` or `semantic`. This is not a measure of certainty. The fused score is kept for evaluation and is never shown.
 - Paging: all results, at most 30, come back at once, and the page shows them a few at a time. Nothing stores the query to serve later pages, which keeps private questions out of the database.
 - Degraded mode: if the query cannot be embedded or no model is active, `mode` is `keyword` and `degradedReason` says which. The results are the keyword candidates in their own order, deduplicated the same way.
+
+## Search pages (P4.4)
+
+- Two public functions, and only these (tested): the action `search:search` for the pages, and the query `search:reference`, which the landing page calls on the server for its featured passage. Every other search function is internal. `search:search` has no limits until P4.5.
+- `search:search` resolves a reference first and ignores the filters for it, since a reference names its own book. Anything else goes through `search:ranked`. The answer is an invalid query, a reference that was not found (with the reason), or results with their mode: `hybrid`, `keyword` or `reference`.
+- A reference is shown from the BSB unless another approved translation has more of its verses: Mark 7:16 comes from the WEB. Each result carries its exact passage text, its translation, the verses to mark and a link to the reader at its first verse. Nothing is generated.
+- Hybrid results are grouped by how they were found. **Direct passages** were found by keyword search, alone or with search by meaning, so they use the searched words. **Related passages** were found by meaning alone. Keyword-only results sit under **Keyword matches**, and a reference under **Reference**.
+- The address holds the whole state: `q`, testament `t`, book `b`, open passage `p`, `read` for the narrow-screen panel, and `all` after Show more. Back and forward move through it. A new search clears the rest, and choosing a filter closes the open passage.
+- Searches run from the browser, not while the page renders, and `/search` is not indexed. A narrow screen opens a passage in a bottom panel; from 1024px the chapter shows beside the results, with the matched verses marked.
+- Announcements: one status line gives the count and mode (“2 passages, keyword only”), the results region is `aria-busy` while searching, and errors are alerts.
+- A rate-limited search shows the wait from a `ConvexError` with `{ code: "rate-limited", retryAfterSeconds }` (`convex/lib/search/errors.ts`). P4.5 throws it.
+- Not yet: Compare and Cross-references on each result. They wait for the comparison (P5.2) and the graph (Phase 6); results link to the chapter instead.
+- The landing page says questions and topics are sent to OpenAI. In the code, only a text query that is not a reference is embedded, and only while a model is active.

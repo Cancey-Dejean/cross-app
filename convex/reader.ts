@@ -6,28 +6,8 @@ import { v } from "convex/values";
 
 import type { Doc } from "./_generated/dataModel";
 import { query, type QueryCtx } from "./_generated/server";
-import { approvedTranslations } from "./lib/ingest/allowlist";
 import { findBook } from "./lib/ingest/books";
-
-function isReadable(translation: Doc<"translations">) {
-  return (
-    translation.enabled &&
-    translation.rightsReview.status === "approved" &&
-    approvedTranslations.some((entry) => entry.code === translation.code)
-  );
-}
-
-async function readableTranslations(ctx: QueryCtx) {
-  const rows = await Promise.all(
-    approvedTranslations.map((entry) =>
-      ctx.db
-        .query("translations")
-        .withIndex("by_code", (q) => q.eq("code", entry.code))
-        .unique(),
-    ),
-  );
-  return rows.filter((row) => row !== null && isReadable(row)) as Doc<"translations">[];
-}
+import { readableTranslations } from "./lib/translations";
 
 function chapterContent(
   ctx: QueryCtx,

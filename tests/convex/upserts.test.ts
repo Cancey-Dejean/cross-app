@@ -194,8 +194,22 @@ test("reject a verse whose chapter belongs to another book", async () => {
   ).rejects.toThrow("another book");
 });
 
-test("every function outside reader.ts is internal", async () => {
+test("search.ts makes public only the search and the reference lookup", async () => {
+  const search = await import("../../convex/search");
+  // Registered functions say what they are; internal ones also say so.
+  const isPublic = (value: unknown) => {
+    const fn = value as Record<string, unknown>;
+    return Boolean(fn.isQuery || fn.isMutation || fn.isAction) && !fn.isInternal;
+  };
+  const publicNames = Object.entries(search)
+    .filter(([, value]) => isPublic(value))
+    .map(([name]) => name);
+  expect(publicNames.sort()).toEqual(["reference", "search"]);
+});
+
+test("every function outside reader.ts and search.ts is internal", async () => {
   const modules = await Promise.all([
+    import("../../convex/searchFilters"),
     import("../../convex/scriptures"),
     import("../../convex/embeddingAdmin"),
     import("../../convex/embeddingSearch"),

@@ -2,7 +2,7 @@
 // fixtures; vectors are made-up unit vectors, and OpenAI is faked.
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { internal } from "../../convex/_generated/api";
+import { api, internal } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { OPENAI_EMBEDDINGS_URL } from "../../convex/lib/embeddings/providers/openai";
 import { keywordText } from "../../convex/lib/search/corpus";
@@ -366,5 +366,92 @@ describe("ranked results", () => {
     await activeModel(t, { "PSA.3.1": 0 });
     const result = await ranked(t, "lord", { bookKey: "PSA", testament: "new" });
     expect(result).toMatchObject({ mode: "hybrid", results: [] });
+  });
+});
+
+describe("the public search", () => {
+  function search(t: Backend, query: string, filters = {}) {
+    return t.action(api.search.search, { query, filters });
+  }
+
+  test("looks up a reference as one labelled result, ignoring filters", async () => {
+    const t = await corpus();
+    const result = await search(t, "Mk 7:6-7", { testament: "old" });
+    expect(result).toMatchObject({ kind: "results", mode: "reference" });
+    if (result.kind !== "results") throw new Error("no results");
+    expect(result.results).toHaveLength(1);
+    const [hit] = result.results;
+    expect(hit).toMatchObject({
+      label: "Mark 7:6–7",
+      matchType: "reference",
+      translation: { slug: "bsb", shortName: "BSB" },
+      chapter: { book: "mark", number: 7, title: "Mark" },
+      marked: { from: 6, to: 7 },
+      href: "/bible/bsb/mark/7#verse-6",
+    });
+    const verses = (await rows(t, "verseTexts")).filter((row) =>
+      ["MRK.7.6", "MRK.7.7"].includes(row.sourceReference),
+    );
+    expect(hit.text).toBe(verses.map((row) => row.text).join(" "));
+  });
+
+  test("shows a verse from the translation that has it", async () => {
+    const t = await corpus();
+    await t.mutation(internal.rights.approve, { code: "ENGWEBP", reviewedBy: "tester" });
+    await t.mutation(internal.ingestion.chapter, fixture("ENGWEBP", "MRK-7"));
+    const result = await search(t, "Mark 7:16");
+    expect(result.kind === "results" && result.results[0].translation.shortName).toBe("WEB");
+  });
+
+  test.each([
+    ["Mark 7:99", "Mark 7:99", "Mark 7 has 37 verses"],
+    ["John 0", null, "start at 1"],
+  ])("says why %s was not found", async (query, label, message) => {
+    const t = await corpus();
+    const result = await search(t, query);
+    expect(result).toMatchObject({ kind: "reference-not-found", label });
+    expect(result.kind === "reference-not-found" && result.message).toContain(message);
+  });
+
+  test("refuses a query that is too short", async () => {
+    const t = await corpus();
+    expect(await search(t, "a")).toEqual({
+      kind: "invalid-query",
+      message: "Type at least 2 characters",
+    });
+  });
+
+  test("returns text results with their exact text and where to read them", async () => {
+    const t = await corpus();
+    const result = await search(t, "lord", { bookKey: "PSA" });
+    expect(result).toMatchObject({ kind: "results", mode: "keyword" });
+    if (result.kind !== "results") throw new Error("no results");
+    expect(result.results.length).toBeGreaterThan(0);
+    for (const hit of result.results) {
+      const passage = (await rows(t, "passages")).find((row) => row.key === hit.key)!;
+      expect(hit).toMatchObject({
+        text: passage.searchText,
+        matchType: "keyword",
+        bookKey: "PSA",
+        href: `/bible/bsb/psalms/3#verse-${hit.marked.from}`,
+      });
+      expect(hit.label).toMatch(/^Psalms 3:\d/);
+    }
+  });
+
+  test("labels hybrid and semantic matches when a model is active", async () => {
+    const t = await corpus();
+    await activeModel(t, { "PSA.3.1": 0 });
+    const result = await search(t, "lord");
+    expect(result).toMatchObject({ kind: "results", mode: "hybrid" });
+    expect(result.kind === "results" && result.results[0]).toMatchObject({
+      key: "PSA.3.1",
+      matchType: "hybrid",
+    });
+  });
+
+  test("the reference lookup says when a query is not a reference", async () => {
+    const t = await corpus();
+    expect(await t.query(api.search.reference, { query: "eating pork" })).toBeNull();
   });
 });
