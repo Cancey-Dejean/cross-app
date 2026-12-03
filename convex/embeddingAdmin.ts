@@ -5,6 +5,7 @@
 import { v } from "convex/values";
 
 import { internalMutation } from "./_generated/server";
+import { assertVector } from "./lib/embeddings/vectors";
 import * as fields from "./lib/fields";
 import { requireDoc } from "./lib/require";
 import { writeUnique } from "./lib/upsert";
@@ -49,14 +50,7 @@ export const upsertEmbedding1536 = internalMutation({
         `Model has ${model.dimensions} dimensions, not ${fields.EMBEDDING_DIMENSIONS}`,
       );
     }
-    if (
-      args.vector.length !== fields.EMBEDDING_DIMENSIONS ||
-      !args.vector.every(Number.isFinite)
-    ) {
-      throw new Error(
-        `Vector must hold ${fields.EMBEDDING_DIMENSIONS} finite numbers`,
-      );
-    }
+    assertVector(args.vector, fields.EMBEDDING_DIMENSIONS);
     const passage = await requireDoc(ctx, args.passageId);
     if (passage.contentHash !== args.contentHash) {
       throw new Error("Vector was made from out-of-date passage content");

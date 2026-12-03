@@ -4,8 +4,8 @@
  */
 import { API_ORIGIN, requireApproved } from "./allowlist";
 import { findBook } from "./books";
+import { fetchBody } from "../http";
 import { PayloadError } from "./parse";
-import { FetchError } from "./retry";
 
 const TIMEOUT_MS = 30_000;
 const MAX_BYTES = 900_000;
@@ -21,27 +21,8 @@ export function chapterUrl(code: string, bookKey: string, chapter: number) {
   return `${API_ORIGIN}/api/${requireApproved(code).code}/${bookKey}/${chapter}.json`;
 }
 
-export async function fetchText(url: string) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  try {
-    const response = await fetch(url, { signal: controller.signal });
-    if (!response.ok) {
-      const retryAfter = Number(response.headers.get("retry-after"));
-      throw new FetchError(
-        `HTTP ${response.status} for ${url}`,
-        response.status === 429 || response.status >= 500,
-        retryAfter > 0 ? retryAfter * 1000 : undefined,
-      );
-    }
-    const body = await response.text();
-    if (body.length > MAX_BYTES) {
-      throw new FetchError(`Response too large for ${url}`, false);
-    }
-    return body;
-  } finally {
-    clearTimeout(timer);
-  }
+export function fetchText(url: string) {
+  return fetchBody(url, {}, { timeoutMs: TIMEOUT_MS, maxBytes: MAX_BYTES });
 }
 
 export type ChapterRef = { bookKey: string; number: number };

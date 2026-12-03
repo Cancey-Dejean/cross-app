@@ -13,7 +13,7 @@ import {
   internalQuery,
 } from "./_generated/server";
 import { requireApproved } from "./lib/ingest/allowlist";
-import { mapSettled, withRetry } from "./lib/ingest/retry";
+import { mapSettled, withRetry } from "./lib/retry";
 import {
   booksUrl,
   chaptersFrom,
