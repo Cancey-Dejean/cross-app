@@ -2,3 +2,5 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
   esbuild: false
+minimumReleaseAgeExclude:
+  - convex@1.51.1
