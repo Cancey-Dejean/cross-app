@@ -58,7 +58,8 @@ export async function seed(t: Backend) {
   };
   const verseTextId = await t.mutation(s.upsertVerseText, verseText);
   const passage = {
-    key: "TST.1.1-TST.1.1",
+    key: "TST.1.1",
+    kind: "verse" as const,
     translationId,
     startVerseKey: "TST.1.1",
     endVerseKey: "TST.1.1",

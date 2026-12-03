@@ -28,6 +28,15 @@ Status: Accepted, 2026-11-29
 - A search request reads the active model once (`embeddingSearch.activeModel`), embeds its query with that model and searches with the same model, so it stays on one model if another is activated meanwhile.
 - `embeddingSearch.nearest` searches a named model, including one that is still `building`, for checks and evaluation (plan section 10, step 5).
 
+## Passages (P3.3)
+
+- Each chapter of each translation gets a `verse` passage for every verse of the translation, and `context` passages of a few verses (`convex/lib/passages/chunk.ts`, `CHUNKING_VERSION` 1). A combined verse is one passage that covers both canonical verses.
+- Context passages never cross a section (the verses between two headings) or a chapter. A section of up to 8 verses is one passage; a single-verse section has none. A longer section is split at the source's paragraph breaks into runs of at most 8. A paragraph longer than 8 is split into evenly spaced windows that overlap by about 2 verses. A run shorter than 3 takes in the verses just before it (or after it, at the start of a section). These sizes are a starting point; the search evaluation in Phase 4 should test them.
+- A key is the translation's own reference: `MRK.7.1` for a verse, `MRK.7.1-MRK.7.8` for a context passage. The same chapter always gives the same keys, so a rebuild updates the same records.
+- `contentHash` is the SHA-256 of the passage text alone. A vector stays valid while its passage's text is unchanged, even if the chunking version or verse mapping changes. A vector whose hash differs from its passage's is out of date; P3.4 redoes it.
+- Importing a chapter rebuilds its passages in the same transaction. `passages:rebuild` does the same for chapters already stored, a few per step, reading only the database. A passage that is no longer built is deleted with its vectors, for every model.
+- Passages are built for every imported translation, because keyword search (Phase 4) searches each translation's passages. Which passages get vectors is decided in P3.4.
+
 ## Risk
 
 A full corpus may exceed the Convex free plan's search storage ([estimate](../sources-and-limits.md#convex-limits)). Measure before the full backfill.

@@ -1,10 +1,9 @@
 /**
- * Writes one source chapter in the caller's transaction: all of it or nothing.
- * Re-running with the same content writes nothing.
+ * Writes one source chapter and its passages in the caller's transaction: all
+ * of it or nothing. Re-running with the same content writes nothing.
  */
 import type { Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
-import { requireApproved } from "./ingest/allowlist";
 import { canonicalOrder, findBook } from "./ingest/books";
 import { sha256 } from "./ingest/hash";
 import { PARSER_VERSION, PayloadError, parseChapter } from "./ingest/parse";
@@ -14,6 +13,8 @@ import {
   reviewedExceptions,
   type MappingException,
 } from "./ingest/versification";
+import { syncChapterPassages } from "./passages/sync";
+import { requireRecordedApproval } from "./translations";
 import * as writers from "./writers";
 
 export type ImportInput = {
@@ -29,7 +30,10 @@ export async function importChapter(
   input: ImportInput,
   exceptions: readonly MappingException[] = reviewedExceptions,
 ) {
-  const approved = requireApproved(input.translationCode);
+  const { approved, translation } = await requireRecordedApproval(
+    ctx,
+    input.translationCode,
+  );
   const chapter = parseChapter(JSON.parse(input.payload));
   if (chapter.translationCode !== approved.code) {
     throw new PayloadError(
@@ -43,15 +47,6 @@ export async function importChapter(
     );
   }
 
-  const translation = await ctx.db
-    .query("translations")
-    .withIndex("by_code", (q) => q.eq("code", approved.code))
-    .unique();
-  if (!translation?.enabled || translation.rightsReview.status !== "approved") {
-    throw new Error(
-      `Translation "${approved.code}" has no recorded approval; run rights:approve`,
-    );
-  }
   const translationId = translation._id;
 
   const mappings = chapter.verses.map((verse) => ({
@@ -167,6 +162,7 @@ export async function importChapter(
     contentHash,
     provenance,
   });
+  await syncChapterPassages(ctx, translationId, chapter.bookKey, chapter.chapter);
   return {
     status: existing ? ("updated" as const) : ("imported" as const),
     verses: chapter.verses.length,

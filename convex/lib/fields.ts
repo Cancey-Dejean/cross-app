@@ -179,8 +179,10 @@ export const importFailure = {
 };
 
 export const passage = {
-  /** Stable, deterministic chunk key. */
+  /** Stable, deterministic chunk key: `lib/passages/chunk.ts`. */
   key: v.string(),
+  /** One verse of the translation, or a short run of them in one chapter. */
+  kind: v.union(v.literal("verse"), v.literal("context")),
   translationId: v.id("translations"),
   startVerseKey: v.string(),
   endVerseKey: v.string(),
