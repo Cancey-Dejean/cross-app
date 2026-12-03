@@ -103,9 +103,16 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] Storage measured with a small batch before the full run (`embeddingJobs:start` with `maxVectors`) ([capacity risk](sources-and-limits.md))
 - [ ] Corpus coverage verified on the cloud data after the full run
 
+## Phase 4: Search
+
+### P4.1 Reference parser and query validation (#32)
+- [x] A query that is only a reference resolves to canonical verses: book names, codes and common abbreviations, single verses, verse and chapter ranges, ranges across chapters, and one-chapter books such as `Jude 3` ([ADR 0009](decisions/0009-search.md))
+- [x] Invalid references say why: numbers that start at 0, ranges that end before they start, a chapter or verse past the end, a verse no translation has, a passage over 200 verses (tested)
+- [x] Queries of 2 to 200 characters; normalization changes only the form and keeps every word, negations included (tested)
+- [ ] Book names and abbreviations reviewed by the owner
+
 ## Later phases
 
-- [ ] **4 Search:** reference parser, keyword and vector retrieval, fusion, results UI, evaluation baseline
 - [ ] **5 Comparison:** translation switcher, parallel view, context
 - [ ] **6 Relationships:** cross-reference import, related passages, graph
 - [ ] **7 Migration:** backfill, validation, activation and rollback
