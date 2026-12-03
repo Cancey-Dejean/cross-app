@@ -198,8 +198,8 @@ importers:
         specifier: 0.5.2
         version: 0.5.2
       convex:
-        specifier: 1.51.0
-        version: 1.51.0(react@19.3.0)
+        specifier: 1.51.1
+        version: 1.51.1(react@19.3.0)
       lucide-react:
         specifier: 1.83.0
         version: 1.83.0(@types/react@19.3.3)(react@19.3.0)
@@ -245,7 +245,7 @@ importers:
         version: 4.14.1
       convex-test:
         specifier: 0.0.75
-        version: 0.0.75(convex@1.51.0(react@19.3.0))
+        version: 0.0.75(convex@1.51.1(react@19.3.0))
       eslint:
         specifier: 9.39.5
         version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
@@ -1667,8 +1667,8 @@ packages:
     peerDependencies:
       convex: ^1.46.0
 
-  convex@1.51.0:
-    resolution: {integrity: sha512-Y5gS+JmT2JBq76S3CrQDrdL/Ijs4ZRKsvz3cu5EmHf/QxW18QrHunb5j9WC6lAbWbWc/gvmqpa5lvXzLXFQVJA==}
+  convex@1.51.1:
+    resolution: {integrity: sha512-LAtNLHcSmLJrzIGi+NieEqeDrRv5APTeNFaNsp7PVY98LM4e5VDZer8JRoGe0mXCcg2oAVOUTsP4QjivKkOiow==}
     engines: {node: '>=22.0.0', npm: '>=7.0.0'}
     hasBin: true
     peerDependencies:
@@ -4800,11 +4800,11 @@ snapshots:
 
   convert-source-map@2.0.0: {}
 
-  convex-test@0.0.75(convex@1.51.0(react@19.3.0)):
+  convex-test@0.0.75(convex@1.51.1(react@19.3.0)):
     dependencies:
-      convex: 1.51.0(react@19.3.0)
+      convex: 1.51.1(react@19.3.0)
 
-  convex@1.51.0(react@19.3.0):
+  convex@1.51.1(react@19.3.0):
     dependencies:
       esbuild: 0.27.0
       prettier: 3.10.1
