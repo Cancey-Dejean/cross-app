@@ -72,9 +72,26 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] Real Safari
 - [ ] VoiceOver
 
+## Phase 3: Embeddings
+
+### P3.1 Provider interface and OpenAI adapter (#28)
+- [x] `EmbeddingProvider` interface, allowlisted factory and OpenAI adapter over HTTPS ([ADR 0004](decisions/0004-embeddings.md))
+- [x] Adapter request, response order, dimension checks, errors and retry flags tested against a fake `fetch`
+- [ ] One real request with the owner's key, confirming the response's `model` value and token count (before the first batch in P3.4)
+
+### P3.2 Model registry and vector index (#29)
+- [ ] Vectors from different models cannot mix in a search
+
+### P3.3 Passage chunking (#30)
+- [ ] Same input gives same chunks and IDs
+
+### P3.4 Resumable embedding jobs (#31)
+- [ ] Storage measured with a small batch before the full run ([capacity risk](sources-and-limits.md))
+- [ ] Corpus coverage verified
+- [ ] Failed jobs resume
+
 ## Later phases
 
-- [ ] **3 Embeddings:** OpenAI adapter, model registry, resumable indexing
 - [ ] **4 Search:** reference parser, keyword and vector retrieval, fusion, results UI, evaluation baseline
 - [ ] **5 Comparison:** translation switcher, parallel view, context
 - [ ] **6 Relationships:** cross-reference import, related passages, graph

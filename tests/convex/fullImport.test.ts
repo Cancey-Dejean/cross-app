@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { internal } from "../../convex/_generated/api";
-import { backoffMs, FetchError, mapSettled, RETRY, withRetry } from "../../convex/lib/ingest/retry";
+import { backoffMs, FetchError, mapSettled, RETRY, withRetry } from "../../convex/lib/retry";
 import { chaptersFrom, chapterUrl } from "../../convex/lib/ingest/source";
 import { fixture } from "./fixtures";
 import { testBackend } from "./setup";
