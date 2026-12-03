@@ -113,7 +113,7 @@ Sources: [OpenBible.info](https://www.openbible.info/labs/cross-references/), [C
 
 The samples were committed before this review. The repository was private when first checked during Phase 1 and **was public later the same day** (checked 2026-11-29). The BSB and WEB findings above support keeping those files. The cross-reference samples need the attribution already in `src/app/designs/_data/README.md`.
 
-**KJV samples removed.** On 2026-11-29, after the repository became public, the owner chose to remove the current KJV sample files. The change is made on the Phase 1 branch, so `main` keeps showing them until it is merged. They remain in Git history, including earlier commits and the `design/phase-0` branch, and copies may already exist elsewhere. History was not rewritten. This is not a rights decision: the UK question is still open.
+**KJV samples removed.** On 2026-11-29, after the repository became public, the owner chose to remove the current KJV sample files. The change was made on the Phase 1 branch, merged in #59, so `main` no longer has them. They remain in Git history, in earlier commits, and copies may already exist elsewhere. The `design/phase-0` branch that also held them was deleted on 2026-12-03. History was not rewritten. This is not a rights decision: the UK question is still open.
 
 ## Convex limits
 
