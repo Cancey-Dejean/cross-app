@@ -37,7 +37,7 @@ export const upsertVerseMapping = internalMutation({
 });
 
 export const upsertPassage = internalMutation({
-  args: fields.passage,
+  args: fields.passageInput,
   handler: writers.upsertPassage,
 });
 

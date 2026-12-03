@@ -1,6 +1,6 @@
 # 0009: Search
 
-Status: Accepted for P4.1, following plan section 8. Later Phase 4 work adds sections here.
+Status: Accepted for P4.1 and P4.2, following plan section 8. Later Phase 4 work adds sections here.
 
 ## References and queries (P4.1)
 
@@ -12,3 +12,14 @@ Status: Accepted for P4.1, following plan section 8. Later Phase 4 work adds sec
 - Queries are 2 to 200 characters, counted as characters a reader sees, and need a letter or a digit. Normalization changes only the form: Unicode form (NFKC), curly quotes and apostrophes, control characters and spacing. No word is dropped, so "not", "no", "never" and "without" stay (`convex/lib/search/query.ts`).
 - Search is built for English. Other languages are neither detected nor refused.
 - Not yet: the curated aliases in plan section 8 (pork, swine, pig) wait for the evaluation in P4.6 to show they help.
+
+## Retrieval (P4.2)
+
+- `search:candidates` (`convex/search.ts`) takes a checked text query and filters, and returns keyword and vector candidates, best first in each. Ranking them together is P4.3. It reads the active model once, so one request never mixes models.
+- Both channels search the BSB passages, verse and context alike (`convex/lib/search/corpus.ts`), so their candidates are the same passage records.
+- 40 candidates per channel by default, inside the plan's 30 to 50; a caller may ask for 1 to 256, the most a Convex vector search returns.
+- Filters: one testament, one book, or both. A book decides its testament, so the Old Testament with Mark finds nothing without searching. An unknown book code is refused.
+- Filters apply inside each index, so a filter never leaves a channel short of candidates. Passages store `bookKey` and `testament` for the full-text index. A Convex vector filter can test one field at a time (only "or" and "equals"), so each vector stores `bookScope` and `testamentScope`, such as `<model>:MRK` and `<model>:new`. Every vector filter names the model this way, and results from another model are still dropped afterwards.
+- The writers set these fields from the passage's verses, and refuse a passage whose verses are in two books. Rows stored before P4.2 get them from `searchFilters:backfill`, or for passages from rebuilding them. The fields stay optional until dev is backfilled.
+- Keyword search reads the first 16 words of the query, the most Convex full-text search uses. The vector channel embeds the whole query, with the same preprocessing version as the passages (`queryText`).
+- If no model is active, or the query cannot be embedded (no key, a provider error), the vector channel reports `unavailable` with the reason and keyword candidates still come back: plan step 10's degraded mode. The warning logged names the error, never the query.
