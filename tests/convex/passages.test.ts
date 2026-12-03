@@ -154,12 +154,18 @@ describe("rebuilding", () => {
         contentHash: "synthetic",
         vector: Array(1536).fill(0),
       });
+      await ctx.db.insert("embeddingRecords", {
+        passageId,
+        modelConfigId,
+        contentHash: "synthetic",
+      });
     });
 
     expect(await rebuild(t)).toMatchObject({ removed: 1 });
     const keys = (await rows(t, "passages")).map((p) => p.key);
     expect(keys).not.toContain("MRK.7.1-MRK.7.2");
     expect(await rows(t, "embeddings_1536")).toEqual([]);
+    expect(await rows(t, "embeddingRecords")).toEqual([]);
   });
 
   test("refuses a translation without a recorded approval", async () => {

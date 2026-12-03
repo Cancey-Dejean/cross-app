@@ -7,10 +7,9 @@ import { v } from "convex/values";
 import { internalMutation, type MutationCtx } from "./_generated/server";
 import { findAllowedModel } from "./lib/embeddings/factory";
 import { requireAllowedModel } from "./lib/embeddings/registry";
-import { assertVector } from "./lib/embeddings/vectors";
+import { writeEmbedding } from "./lib/embeddings/store";
 import * as fields from "./lib/fields";
 import { requireDoc } from "./lib/require";
-import { writeUnique } from "./lib/upsert";
 
 /**
  * Registers an allowlisted model configuration as `building`. The routing key
@@ -51,29 +50,7 @@ export const registerModel = internalMutation({
 
 export const upsertEmbedding1536 = internalMutation({
   args: fields.embedding,
-  handler: async (ctx, args) => {
-    const model = await requireDoc(ctx, args.modelConfigId);
-    if (requireAllowedModel(model).routingKey !== "embeddings_1536") {
-      throw new Error(`Model ${model._id} does not store vectors in embeddings_1536`);
-    }
-    if (model.status === "retired") {
-      throw new Error(`Model ${model._id} is retired`);
-    }
-    assertVector(args.vector, model.dimensions);
-    const passage = await requireDoc(ctx, args.passageId);
-    if (passage.contentHash !== args.contentHash) {
-      throw new Error("Vector was made from out-of-date passage content");
-    }
-    const existing = await ctx.db
-      .query("embeddings_1536")
-      .withIndex("by_passage_and_model", (q) =>
-        q
-          .eq("passageId", args.passageId)
-          .eq("modelConfigId", args.modelConfigId),
-      )
-      .unique();
-    return await writeUnique(ctx, "embeddings_1536", existing, args);
-  },
+  handler: writeEmbedding,
 });
 
 async function getSearchConfig(ctx: MutationCtx) {

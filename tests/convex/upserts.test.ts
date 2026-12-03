@@ -49,6 +49,7 @@ describe("repeat writes", () => {
       "crossReferences",
       "embeddingModels",
       "embeddings_1536",
+      "embeddingRecords",
       "searchConfig",
     ];
     for (const table of tables) {
@@ -198,6 +199,9 @@ test("every function outside reader.ts is internal", async () => {
     import("../../convex/scriptures"),
     import("../../convex/embeddingAdmin"),
     import("../../convex/embeddingSearch"),
+    import("../../convex/embeddingJobs"),
+    import("../../convex/embeddingCoverage"),
+    import("../../convex/passages"),
     import("../../convex/rights"),
     import("../../convex/ingestion"),
     import("../../convex/fullImport"),
