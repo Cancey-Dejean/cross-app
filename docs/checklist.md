@@ -77,13 +77,13 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 ### P3.1 Provider interface and OpenAI adapter (#28)
 - [x] `EmbeddingProvider` interface, allowlisted factory and OpenAI adapter over HTTPS ([ADR 0004](decisions/0004-embeddings.md))
 - [x] Adapter request, response order, dimension checks, errors and retry flags tested against a fake `fetch`
-- [ ] One real request with the owner's key, confirming the response's `model` value and token count (before the first batch in P3.4)
+- [x] Real requests with the owner's key (P3.4 trial, 2026-12-03): replies passed the adapter's checks on `model`, count and order, and reported tokens
 
 ### P3.2 Model registry and vector index (#29)
 - [x] Only allowlisted model configurations can be registered, store vectors or be searched; the routing key comes from the allowlist
 - [x] A model can be activated only when `ready`; the model it replaces is kept for rollback
 - [x] Vectors from different models cannot mix in a search: every search names one model and filters on it, and results from another model are dropped when passages are read (tested; the test fails if the filter is removed)
-- [ ] A way to mark a model `ready`, gated on coverage (P3.4)
+- [x] A way to mark a model `ready`, gated on coverage (`embeddingCoverage:markReady`, P3.4)
 
 ### P3.3 Passage chunking (#30)
 - [x] Same input gives same chunks and IDs: keys come from the translation's references, and the hash from the text alone ([ADR 0004](decisions/0004-embeddings.md))
@@ -92,9 +92,16 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] Passages built for the chapters already in the cloud with `passages:rebuild` (owner's approval: it adds storage, see the [capacity risk](sources-and-limits.md))
 
 ### P3.4 Resumable embedding jobs (#31)
-- [ ] Storage measured with a small batch before the full run ([capacity risk](sources-and-limits.md))
-- [ ] Corpus coverage verified
-- [ ] Failed jobs resume
+- [x] Jobs embed one translation's passages in batches of up to 64, with a checkpoint after each, retries for busy or failing providers, and token counts ([ADR 0004](decisions/0004-embeddings.md))
+- [x] Failed jobs resume from the last checkpoint without resending finished passages (tested against a fake provider)
+- [x] Coverage counts current, out-of-date and missing vectors without reading the vectors; a model is marked `ready` only at full coverage (tested)
+- [x] Owner's decision (2026-12-03): BSB only, both verse and context passages
+- [ ] Storage plan: the estimate for that choice (about 450 MB) is above the free plan's remaining space (about 298 MB)
+- [x] `OPENAI_API_KEY` set on the dev deployment (2026-12-03)
+- [x] BSB passages built on the dev deployment with `passages:rebuild`: 36,519 passages from 1,189 chapters (2026-12-03)
+- [x] Trial batch: 500 vectors, 24,927 tokens, job paused at its limit (2026-12-03)
+- [ ] Storage measured with a small batch before the full run (`embeddingJobs:start` with `maxVectors`) ([capacity risk](sources-and-limits.md))
+- [ ] Corpus coverage verified on the cloud data after the full run
 
 ## Later phases
 

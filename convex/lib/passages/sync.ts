@@ -5,6 +5,7 @@
  */
 import type { Doc, Id } from "../../_generated/dataModel";
 import type { MutationCtx } from "../../_generated/server";
+import { deleteEmbeddingsOf } from "../embeddings/store";
 import * as writers from "../writers";
 import { buildPassages, type Break, type PassageDraft, type Unit } from "./chunk";
 
@@ -61,16 +62,6 @@ function same(row: Doc<"passages">, draft: PassageDraft) {
   );
 }
 
-/** Deletes a passage and every vector made from it, for any model. */
-async function removePassage(ctx: MutationCtx, id: Id<"passages">) {
-  const vectors = await ctx.db
-    .query("embeddings_1536")
-    .withIndex("by_passage_and_model", (q) => q.eq("passageId", id))
-    .collect();
-  for (const vector of vectors) await ctx.db.delete(vector._id);
-  await ctx.db.delete(id);
-}
-
 export async function syncChapterPassages(
   ctx: MutationCtx,
   translationId: Id<"translations">,
@@ -111,7 +102,8 @@ export async function syncChapterPassages(
     counts.written++;
   }
   for (const row of byKey.values()) {
-    await removePassage(ctx, row._id);
+    await deleteEmbeddingsOf(ctx, row._id);
+    await ctx.db.delete(row._id);
     counts.removed++;
   }
   return counts;

@@ -178,11 +178,13 @@ export const importFailure = {
   at: v.number(),
 };
 
+/** One verse of the translation, or a short run of them in one chapter. */
+export const passageKind = v.union(v.literal("verse"), v.literal("context"));
+
 export const passage = {
   /** Stable, deterministic chunk key: `lib/passages/chunk.ts`. */
   key: v.string(),
-  /** One verse of the translation, or a short run of them in one chapter. */
-  kind: v.union(v.literal("verse"), v.literal("context")),
+  kind: passageKind,
   translationId: v.id("translations"),
   startVerseKey: v.string(),
   endVerseKey: v.string(),
@@ -229,8 +231,22 @@ export const embedding = {
   vector: v.array(v.float64()),
 };
 
+/**
+ * A small record of each stored vector, so checking coverage does not read the
+ * vectors themselves. Written and deleted with the vector.
+ */
+export const embeddingRecord = {
+  passageId: v.id("passages"),
+  modelConfigId: v.id("embeddingModels"),
+  /** The passage hash the vector was made from. */
+  contentHash: v.string(),
+};
+
 export const embeddingJob = {
   modelConfigId: v.id("embeddingModels"),
+  translationId: v.id("translations"),
+  /** Which passages get vectors. */
+  kinds: v.array(passageKind),
   status: v.union(
     v.literal("pending"),
     v.literal("running"),
@@ -238,11 +254,20 @@ export const embeddingJob = {
     v.literal("completed"),
     v.literal("failed"),
   ),
+  /** Checkpoint: passages up to and including this key are done. */
   cursor: v.optional(v.string()),
+  /** Passages that needed a vector when the job started. */
   total: v.number(),
+  /** Vectors written. */
   processed: v.number(),
+  /** Steps that failed after their retries. */
   failed: v.number(),
+  /** Times the job was started or resumed. */
   attempts: v.number(),
+  /** Tokens the provider reported, for cost. */
+  tokens: v.number(),
+  /** Pause after this many vectors, for a measured trial batch. */
+  maxVectors: v.optional(v.number()),
   startedAt: v.optional(v.number()),
   updatedAt: v.number(),
   completedAt: v.optional(v.number()),

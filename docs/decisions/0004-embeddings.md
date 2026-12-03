@@ -37,6 +37,18 @@ Status: Accepted, 2026-11-29
 - Importing a chapter rebuilds its passages in the same transaction. `passages:rebuild` does the same for chapters already stored, a few per step, reading only the database. A passage that is no longer built is deleted with its vectors, for every model.
 - Passages are built for every imported translation, because keyword search (Phase 4) searches each translation's passages. Which passages get vectors is decided in P3.4.
 
+## Embedding jobs and coverage (P3.4)
+
+- A job covers one model, one translation and the passage kinds named (`embeddingJobs:start`). It first measures coverage and records how many passages need a vector as its `total`. Only one job per model and translation can be running or paused at a time.
+- Each step reads the next 64 passages after the cursor in key order, skips those that already have a current vector, and sends the rest to the provider in one request, with retries for rate limits and server errors (`withRetry`). One mutation then writes the vectors, adds the reported tokens and moves the cursor. A step that finds the cursor already moved writes nothing, so a repeated step cannot write twice.
+- A step that fails after its retries marks the job `failed` and keeps the cursor. `embeddingJobs:resume` carries on from there. `pause` stops a running job after the step in progress.
+- `maxVectors` pauses a job after that many vectors, so storage can be measured on a small batch first. `resume` with `maxVectors: null` removes the limit.
+- A passage whose text changed while it was being embedded gets no vector from that step. Coverage reports it, and the next job redoes it.
+- Corpus (owner's decision, 2026-12-03): BSB only, both `verse` and `context` passages. Other translations reach search through the canonical verse mapping. Our estimate for this is about 36,000 vectors and 450 MB, above the free plan's remaining space; the trial batch measures the real size first.
+- The text sent for a passage is its `searchText` (`preprocessingVersion` 1, `lib/embeddings/preprocess.ts`).
+- Every vector has a small `embeddingRecords` row (passage, model, hash), written and deleted with it by `lib/embeddings/store.ts`, the only writer of vectors. Coverage and the skip check read these rows. A vector row holds 1,536 numbers, so reading vectors to check coverage would cost about as much database I/O as writing them.
+- `embeddingCoverage:check` counts current, out-of-date and missing vectors for a scope, with a few example keys. `embeddingCoverage:markReady` marks a `building` model `ready` only when every passage in scope has a current vector, and there is at least one. Coverage is measured before the status is set, in separate transactions. Run it once no job for the model is running, and again before activating. Activation also waits on the Phase 4 quality checks.
+
 ## Risk
 
 A full corpus may exceed the Convex free plan's search storage ([estimate](../sources-and-limits.md#convex-limits)). Measure before the full backfill.

@@ -88,6 +88,11 @@ export default defineSchema({
       filterFields: ["modelConfigId"],
     }),
 
+  embeddingRecords: defineTable(fields.embeddingRecord).index(
+    "by_passage_and_model",
+    ["passageId", "modelConfigId"],
+  ),
+
   embeddingJobs: defineTable(fields.embeddingJob)
     .index("by_model", ["modelConfigId"])
     .index("by_status", ["status"]),
