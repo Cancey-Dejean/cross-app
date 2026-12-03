@@ -6,9 +6,15 @@
  */
 import { v } from "convex/values";
 
-import { internal } from "./_generated/api";
+import { api, internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import { type ActionCtx, internalAction, internalQuery } from "./_generated/server";
+import {
+  action,
+  type ActionCtx,
+  internalAction,
+  internalQuery,
+  query,
+} from "./_generated/server";
 import { createProvider } from "./lib/embeddings/factory";
 import { queryText } from "./lib/embeddings/preprocess";
 import { MAX_RESULTS, nearestPassages, type VectorHit } from "./lib/embeddings/registry";
@@ -21,8 +27,11 @@ import {
   searchFilters,
   searchScope,
 } from "./lib/search/filters";
+import { passageHit, referenceHit, type SearchHit } from "./lib/search/hits";
 import { checkQuery } from "./lib/search/query";
 import { type Fused, fuse, RANKING } from "./lib/search/rankFusion";
+import { parseReference } from "./lib/search/reference";
+import { resolveReference } from "./lib/search/resolve";
 import { requireRecordedApproval } from "./lib/translations";
 
 /** Candidates per channel. Plan section 8 suggests starting with 30 to 50. */
@@ -192,40 +201,121 @@ function matchType(ranks: RankedResult["ranks"]): RankedResult["matchType"] {
  * `MAX_RANKED`. All results come back at once, and the page shows them a few
  * at a time, so paging needs no stored copy of the query.
  */
+async function rankText(
+  ctx: ActionCtx,
+  args: { query: string; filters: SearchFilters; limit?: number },
+): Promise<RankedSearch> {
+  const { keyword, vector } = await findCandidates(ctx, args);
+  const fused = fuse({
+    keyword,
+    vector: vector.status === "ok" ? vector.hits.map((hit) => hit.passageId) : [],
+  });
+  const summaries: PassageSummary[] = await ctx.runQuery(
+    internal.search.passageSummaries,
+    { ids: fused.map((entry) => entry.id) },
+  );
+  const byId = new Map(fused.map((entry) => [entry.id, entry]));
+  const results = deduplicate(summaries)
+    .slice(0, MAX_RANKED)
+    .map((item): RankedResult => {
+      const { score, ranks } = byId.get(item.passageId)!;
+      return {
+        passageId: item.passageId,
+        key: item.key,
+        kind: item.kind,
+        startVerseKey: item.startVerseKey,
+        endVerseKey: item.endVerseKey,
+        matchType: matchType(ranks),
+        score,
+        ranks,
+        absorbed: item.absorbed.map((other) => other.key),
+      };
+    });
+  return {
+    mode: vector.status === "ok" ? "hybrid" : "keyword",
+    ...(vector.status === "unavailable" && { degradedReason: vector.reason }),
+    rankingVersion: RANKING.version,
+    results,
+  };
+}
+
 export const ranked = internalAction({
   args: textQueryArgs,
-  handler: async (ctx, args): Promise<RankedSearch> => {
-    const { keyword, vector } = await findCandidates(ctx, args);
-    const fused = fuse({
-      keyword,
-      vector: vector.status === "ok" ? vector.hits.map((hit) => hit.passageId) : [],
-    });
-    const summaries: PassageSummary[] = await ctx.runQuery(
-      internal.search.passageSummaries,
-      { ids: fused.map((entry) => entry.id) },
-    );
-    const byId = new Map(fused.map((entry) => [entry.id, entry]));
-    const results = deduplicate(summaries)
-      .slice(0, MAX_RANKED)
-      .map((item): RankedResult => {
-        const { score, ranks } = byId.get(item.passageId)!;
-        return {
-          passageId: item.passageId,
-          key: item.key,
-          kind: item.kind,
-          startVerseKey: item.startVerseKey,
-          endVerseKey: item.endVerseKey,
-          matchType: matchType(ranks),
-          score,
-          ranks,
-          absorbed: item.absorbed.map((other) => other.key),
-        };
-      });
-    return {
-      mode: vector.status === "ok" ? "hybrid" : "keyword",
-      ...(vector.status === "unavailable" && { degradedReason: vector.reason }),
-      rankingVersion: RANKING.version,
-      results,
+  handler: (ctx, args): Promise<RankedSearch> => rankText(ctx, args),
+});
+
+export type SearchResponse =
+  | { kind: "invalid-query"; message: string }
+  /** `label` is `null` when the numbers themselves are wrong, as in `John 0`. */
+  | { kind: "reference-not-found"; label: string | null; message: string }
+  | {
+      kind: "results";
+      /** `keyword` means vectors were unavailable: say so on the page. */
+      mode: "hybrid" | "keyword" | "reference";
+      results: SearchHit[];
     };
+
+/**
+ * A query that is only a reference, as one result, or why it was not found.
+ * `null` when the query is not a reference. The landing page uses it for its
+ * sample passage.
+ */
+export const reference = query({
+  args: { query: v.string() },
+  handler: async (ctx, args): Promise<SearchResponse | null> => {
+    const check = checkQuery(args.query);
+    if (!check.ok) return { kind: "invalid-query", message: check.message };
+    const parsed = parseReference(check.text);
+    if (!parsed) return null;
+    if (parsed.kind === "invalid") {
+      return { kind: "reference-not-found", label: null, message: parsed.message };
+    }
+    const resolved = await resolveReference(ctx, parsed.reference);
+    if (!resolved.ok) {
+      return { kind: "reference-not-found", label: resolved.label, message: resolved.message };
+    }
+    const hit = await referenceHit(ctx, resolved);
+    if (!hit) {
+      const message = `No translation here has ${resolved.label}`;
+      return { kind: "reference-not-found", label: resolved.label, message };
+    }
+    return { kind: "results", mode: "reference", results: [hit] };
+  },
+});
+
+/** Ranked passages as results, in order. */
+export const hits = internalQuery({
+  args: {
+    items: v.array(
+      v.object({
+        passageId: v.id("passages"),
+        matchType: v.union(v.literal("hybrid"), v.literal("keyword"), v.literal("semantic")),
+      }),
+    ),
+  },
+  handler: async (ctx, { items }): Promise<SearchHit[]> => {
+    const found = await Promise.all(
+      items.map((item) => passageHit(ctx, item.passageId, item.matchType)),
+    );
+    return found.filter((hit) => hit !== null);
+  },
+});
+
+/**
+ * Search: a reference is looked up directly and ignores filters; anything else
+ * is ranked text search. Unprotected until P4.5 adds limits.
+ */
+export const search = action({
+  args: { query: v.string(), filters: searchFilters },
+  handler: async (ctx, { query, filters }): Promise<SearchResponse> => {
+    const asReference: SearchResponse | null = await ctx.runQuery(api.search.reference, {
+      query,
+    });
+    if (asReference) return asReference;
+    const ranked = await rankText(ctx, { query, filters });
+    const results: SearchHit[] = await ctx.runQuery(internal.search.hits, {
+      items: ranked.results.map(({ passageId, matchType }) => ({ passageId, matchType })),
+    });
+    return { kind: "results", mode: ranked.mode, results };
   },
 });

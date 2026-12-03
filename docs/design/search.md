@@ -31,9 +31,13 @@ Reference, translation, exact verse text (first three lines; the whole passage i
 
 ## Decisions to confirm
 
-- **Direct and related:** separate headings, so the difference does not rely on color. In the sample, “direct” only means the text names pigs. The real rule for this label belongs to the search work in Phase 4.
-- **Privacy note:** “Questions and topics are sent to OpenAI to find passages by meaning.” The wording needs checking against how search is built.
 - **Reading pane header:** pinned.
+
+## Decided in P4.4
+
+- **Direct and related (2026-12-03):** direct passages were found by keyword search, alone or with search by meaning, so they use the searched words. Related passages were found by meaning alone. See [ADR 0009](../decisions/0009-search.md).
+- **Privacy note (2026-12-03):** kept as written. Only text queries that are not references are sent to OpenAI, and only while a model is active.
+- **Result actions:** Compare and Cross-references are left out until the comparison (P5.2) and the graph (Phase 6) exist. Each result has **Read in context** and **Open chapter** instead.
 
 ## Mobbin basis
 

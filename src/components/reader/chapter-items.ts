@@ -7,6 +7,8 @@ import type { FunctionReturnType } from "convex/server";
 import type { api } from "../../../convex/_generated/api";
 import { joinParts, type Segment } from "../../../convex/lib/ingest/parse";
 
+export { chapterHref } from "../../../convex/lib/links";
+
 export type ChapterData = NonNullable<FunctionReturnType<typeof api.reader.chapter>>;
 
 export type Line = {
@@ -156,13 +158,4 @@ export function anchorsOf(items: ReaderItem[]) {
           : [],
     ),
   );
-}
-
-export function chapterHref(
-  translation: string,
-  book: string,
-  chapter: number,
-  verse?: number | null,
-) {
-  return `/bible/${translation}/${book}/${chapter}${verse ? `#verse-${verse}` : ""}`;
 }

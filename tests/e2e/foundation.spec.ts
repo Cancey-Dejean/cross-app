@@ -10,8 +10,10 @@ test("the home page loads without errors", async ({ page }) => {
   });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Cross App" }),
+    page.getByRole("heading", { level: 1, name: "Ask a question. Read the passage." }),
   ).toBeVisible();
+  // The featured passage is fetched on the server.
+  await expect(page.getByText("Deuteronomy 14:8")).toBeVisible();
   expect(errors).toEqual([]);
 });
 

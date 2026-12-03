@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 
+import { ChapterBody } from "./chapter-body";
 import { anchorsOf, chapterItems, type ChapterData } from "./chapter-items";
-import { MissingVerses } from "./missing-verses";
 import { useInitialVerseScroll, useTargetVerse } from "./use-target-verse";
-import { Verse } from "./verse";
 import { VerseBar } from "./verse-bar";
 
 /** The chapter's text, with the targeted verse highlighted. */
@@ -30,37 +29,13 @@ export function ChapterText({ data }: { data: ChapterData }) {
           shown from the start.
         </p>
       )}
-      <div className="mt-6 font-scripture text-lg leading-9">
-        {items.map((item) => {
-          switch (item.type) {
-            case "heading":
-              return (
-                <h2 key={item.key} className="mt-6 mb-2 font-sans text-sm font-semibold text-muted-foreground">
-                  {item.text}
-                </h2>
-              );
-            case "subtitle":
-              return (
-                <p key={item.key} className="mb-2 italic">
-                  {item.text}
-                </p>
-              );
-            case "paragraphBreak":
-              return <span key={item.key} className="block h-3" />;
-            case "missing":
-              return <MissingVerses key={item.key} item={item} data={data} target={selected} />;
-            case "verse":
-              return (
-                <Verse
-                  key={item.key}
-                  item={item}
-                  selected={selected !== null && [item.number, ...item.also].includes(selected)}
-                  onPick={(byKeyboard) => setKeyboardPick(byKeyboard ? item.number : null)}
-                />
-              );
-          }
-        })}
-      </div>
+      <ChapterBody
+        data={data}
+        items={items}
+        target={selected}
+        marked={(item) => selected !== null && [item.number, ...item.also].includes(selected)}
+        onPick={(item, byKeyboard) => setKeyboardPick(byKeyboard ? item.number : null)}
+      />
       {selected !== null && (
         <VerseBar
           key={`${data.translation.slug}-${selected}`}

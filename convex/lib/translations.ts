@@ -1,6 +1,10 @@
-/** The stored record of an approved translation, for writers that need one. */
+/**
+ * Stored translation records: the approved ones writers need, and the ones
+ * readers may see.
+ */
+import type { Doc } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
-import { requireApproved } from "./ingest/allowlist";
+import { approvedTranslations, requireApproved } from "./ingest/allowlist";
 
 /**
  * The allowlist entry and stored record of a translation whose approval has
@@ -18,4 +22,28 @@ export async function requireRecordedApproval(ctx: QueryCtx, code: string) {
     );
   }
   return { approved, translation };
+}
+
+function isReadable(translation: Doc<"translations">) {
+  return (
+    translation.enabled &&
+    translation.rightsReview.status === "approved" &&
+    approvedTranslations.some((entry) => entry.code === translation.code)
+  );
+}
+
+/**
+ * Translations shown to readers, in allowlist order: enabled, approved, and
+ * still on the allowlist.
+ */
+export async function readableTranslations(ctx: QueryCtx) {
+  const rows = await Promise.all(
+    approvedTranslations.map((entry) =>
+      ctx.db
+        .query("translations")
+        .withIndex("by_code", (q) => q.eq("code", entry.code))
+        .unique(),
+    ),
+  );
+  return rows.filter((row) => row !== null && isReadable(row)) as Doc<"translations">[];
 }
