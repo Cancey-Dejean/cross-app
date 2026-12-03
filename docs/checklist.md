@@ -86,7 +86,10 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] A way to mark a model `ready`, gated on coverage (P3.4)
 
 ### P3.3 Passage chunking (#30)
-- [ ] Same input gives same chunks and IDs
+- [x] Same input gives same chunks and IDs: keys come from the translation's references, and the hash from the text alone ([ADR 0004](decisions/0004-embeddings.md))
+- [x] A passage per verse, and passages of 3 to 8 verses that stay within a section and follow paragraph breaks (tested on every fixture; the Mark 7 passages are fixed in a test)
+- [x] Importing a chapter rebuilds its passages in the same transaction; re-importing the same content writes nothing
+- [ ] Passages built for the chapters already in the cloud with `passages:rebuild` (owner's approval: it adds storage, see the [capacity risk](sources-and-limits.md))
 
 ### P3.4 Resumable embedding jobs (#31)
 - [ ] Storage measured with a small batch before the full run ([capacity risk](sources-and-limits.md))
