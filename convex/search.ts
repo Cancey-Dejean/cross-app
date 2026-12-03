@@ -1,7 +1,8 @@
 /**
- * Retrieval (plan section 8, steps 3 and 4): keyword and vector candidates for
- * one query, found concurrently and filtered inside each index. Ranking them
- * together is the next step's job. Nothing here logs the query.
+ * Text search (plan section 8, steps 3 to 6 and 10): keyword and vector
+ * candidates found concurrently and filtered inside each index, then ranked
+ * together, deduplicated and bounded. When vectors are unavailable, search
+ * goes on with keyword candidates and says so. Nothing here logs the query.
  */
 import { v } from "convex/values";
 
@@ -12,13 +13,16 @@ import { createProvider } from "./lib/embeddings/factory";
 import { queryText } from "./lib/embeddings/preprocess";
 import { MAX_RESULTS, nearestPassages, type VectorHit } from "./lib/embeddings/registry";
 import { keywordText, SEARCH_TRANSLATION } from "./lib/search/corpus";
+import { deduplicate } from "./lib/search/deduplicate";
 import {
+  type SearchFilters,
   scopeOf,
   type SearchScope,
   searchFilters,
   searchScope,
 } from "./lib/search/filters";
 import { checkQuery } from "./lib/search/query";
+import { type Fused, fuse, RANKING } from "./lib/search/rankFusion";
 import { requireRecordedApproval } from "./lib/translations";
 
 /** Candidates per channel. Plan section 8 suggests starting with 30 to 50. */
@@ -83,36 +87,145 @@ async function vectorCandidates(
   return { status: "ok", modelConfigId: model._id, tokens: embedded.tokens, hits };
 }
 
+const textQueryArgs = {
+  query: v.string(),
+  filters: searchFilters,
+  limit: v.optional(v.number()),
+};
+
 /**
  * Keyword and vector candidates for a text query. Callers check the query and
  * try it as a reference first; this refuses a query `checkQuery` refuses.
  */
+async function findCandidates(
+  ctx: ActionCtx,
+  args: { query: string; filters: SearchFilters; limit?: number },
+): Promise<Candidates> {
+  const check = checkQuery(args.query);
+  if (!check.ok) throw new Error(check.message);
+  const limit = args.limit ?? CANDIDATES_PER_CHANNEL;
+  if (!Number.isInteger(limit) || limit < 1 || limit > MAX_RESULTS) {
+    throw new Error(`Ask for 1 to ${MAX_RESULTS} candidates, not ${limit}`);
+  }
+  const scope = scopeOf(args.filters);
+  // Read once: the whole request stays on this model.
+  const model: Doc<"embeddingModels"> | null = await ctx.runQuery(
+    internal.embeddingSearch.activeModel,
+    {},
+  );
+  const [keyword, vector] = await Promise.all([
+    scope
+      ? ctx.runQuery(internal.search.keyword, { text: check.text, scope, limit })
+      : Promise.resolve([]),
+    vectorCandidates(ctx, model, check.text, scope, limit),
+  ]);
+  return { keyword, vector };
+}
+
+/** Each channel's candidates, unranked: for evaluation and checks. */
 export const candidates = internalAction({
-  args: {
-    query: v.string(),
-    filters: searchFilters,
-    limit: v.optional(v.number()),
-  },
+  args: textQueryArgs,
   // Typed by hand: this file's own functions are in the generated `internal`.
-  handler: async (ctx, args): Promise<Candidates> => {
-    const check = checkQuery(args.query);
-    if (!check.ok) throw new Error(check.message);
-    const limit = args.limit ?? CANDIDATES_PER_CHANNEL;
-    if (!Number.isInteger(limit) || limit < 1 || limit > MAX_RESULTS) {
-      throw new Error(`Ask for 1 to ${MAX_RESULTS} candidates, not ${limit}`);
-    }
-    const scope = scopeOf(args.filters);
-    // Read once: the whole request stays on this model.
-    const model: Doc<"embeddingModels"> | null = await ctx.runQuery(
-      internal.embeddingSearch.activeModel,
-      {},
+  handler: (ctx, args): Promise<Candidates> => findCandidates(ctx, args),
+});
+
+/** The most results one query returns, after deduplication. */
+export const MAX_RANKED = 30;
+
+export type RankedResult = Pick<
+  Doc<"passages">,
+  "key" | "kind" | "startVerseKey" | "endVerseKey"
+> & {
+  passageId: Id<"passages">;
+  /** Which channels found it. Not a measure of certainty. */
+  matchType: "hybrid" | "keyword" | "semantic";
+  /** The fused score, for evaluation only: never shown. */
+  score: number;
+  ranks: Fused<Id<"passages">>["ranks"];
+  /** Keys of lower-ranked passages left out because they overlap this one. */
+  absorbed: string[];
+};
+
+export type RankedSearch = {
+  /** `keyword` when vectors were unavailable: degraded, and said so. */
+  mode: "hybrid" | "keyword";
+  degradedReason?: Extract<VectorChannel, { status: "unavailable" }>["reason"];
+  rankingVersion: string;
+  results: RankedResult[];
+};
+
+type PassageSummary = Pick<
+  RankedResult,
+  "passageId" | "key" | "kind" | "startVerseKey" | "endVerseKey"
+> & { verseIds: Id<"verses">[] };
+
+/** The passages behind ranked ids, in the same order. Missing ones are dropped. */
+export const passageSummaries = internalQuery({
+  args: { ids: v.array(v.id("passages")) },
+  handler: async (ctx, { ids }): Promise<PassageSummary[]> => {
+    const rows = await Promise.all(ids.map((id) => ctx.db.get(id)));
+    return rows.flatMap((row) =>
+      row
+        ? [
+            {
+              passageId: row._id,
+              key: row.key,
+              kind: row.kind,
+              startVerseKey: row.startVerseKey,
+              endVerseKey: row.endVerseKey,
+              verseIds: row.verseIds,
+            },
+          ]
+        : [],
     );
-    const [keyword, vector] = await Promise.all([
-      scope
-        ? ctx.runQuery(internal.search.keyword, { text: check.text, scope, limit })
-        : Promise.resolve([]),
-      vectorCandidates(ctx, model, check.text, scope, limit),
-    ]);
-    return { keyword, vector };
+  },
+});
+
+function matchType(ranks: RankedResult["ranks"]): RankedResult["matchType"] {
+  if (ranks.keyword !== undefined && ranks.vector !== undefined) return "hybrid";
+  return ranks.keyword !== undefined ? "keyword" : "semantic";
+}
+
+/**
+ * A text query's results: both channels ranked together by reciprocal rank
+ * fusion, overlapping passages folded into the better-ranked one, at most
+ * `MAX_RANKED`. All results come back at once, and the page shows them a few
+ * at a time, so paging needs no stored copy of the query.
+ */
+export const ranked = internalAction({
+  args: textQueryArgs,
+  handler: async (ctx, args): Promise<RankedSearch> => {
+    const { keyword, vector } = await findCandidates(ctx, args);
+    const fused = fuse({
+      keyword,
+      vector: vector.status === "ok" ? vector.hits.map((hit) => hit.passageId) : [],
+    });
+    const summaries: PassageSummary[] = await ctx.runQuery(
+      internal.search.passageSummaries,
+      { ids: fused.map((entry) => entry.id) },
+    );
+    const byId = new Map(fused.map((entry) => [entry.id, entry]));
+    const results = deduplicate(summaries)
+      .slice(0, MAX_RANKED)
+      .map((item): RankedResult => {
+        const { score, ranks } = byId.get(item.passageId)!;
+        return {
+          passageId: item.passageId,
+          key: item.key,
+          kind: item.kind,
+          startVerseKey: item.startVerseKey,
+          endVerseKey: item.endVerseKey,
+          matchType: matchType(ranks),
+          score,
+          ranks,
+          absorbed: item.absorbed.map((other) => other.key),
+        };
+      });
+    return {
+      mode: vector.status === "ok" ? "hybrid" : "keyword",
+      ...(vector.status === "unavailable" && { degradedReason: vector.reason }),
+      rankingVersion: RANKING.version,
+      results,
+    };
   },
 });

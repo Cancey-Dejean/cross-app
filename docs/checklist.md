@@ -116,7 +116,15 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] Both channels filter by book or testament inside their index, not afterwards; filters that contradict each other find nothing (tested)
 - [x] Vector candidates come only from the active model, read once per request, with the query embedded under the same preprocessing version
 - [x] When the query cannot be embedded, or no model is active, keyword candidates still come back and the vector channel says why; the query is never logged (tested)
-- [ ] Passages and vectors stored before P4.2 backfilled on dev (`searchFilters:backfill`), then the filter fields made required
+- [x] Passages and vectors stored before P4.2 backfilled on dev (`searchFilters:backfill`, 2026-12-03)
+- [ ] Filter fields made required once every deployment with passages is backfilled
+
+### P4.3 Rank fusion, deduplication and fallback (#34)
+- [x] Keyword and vector candidates ranked together by reciprocal rank fusion, `weight / (60 + rank)`, equal weights to start; ties broken the same way every time ([ADR 0009](decisions/0009-search.md))
+- [x] Overlapping passages, and the same verses in another translation, folded into the better-ranked one by canonical verse (tested)
+- [x] At most 30 results per query, all returned at once; no stored copy of the query for paging
+- [x] When embeddings fail or no model is active, results come from keyword search alone and say why (tested)
+- [ ] Weights tuned on the evaluation set (P4.6)
 
 ## Later phases
 

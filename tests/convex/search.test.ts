@@ -291,3 +291,80 @@ describe("backfill", () => {
     expect((await passage(t, "MRK.7.6")).bookKey).toBe("MRK");
   });
 });
+
+describe("ranked results", () => {
+  function ranked(t: Backend, query: string, filters = {}, limit?: number) {
+    return t.action(internal.search.ranked, { query, filters, limit });
+  }
+
+  /** No two results share a canonical verse. */
+  async function expectNoOverlap(t: Backend, passageIds: Id<"passages">[]) {
+    const all = await rows(t, "passages");
+    const verses = passageIds.flatMap((id) => all.find((row) => row._id === id)!.verseIds);
+    expect(new Set(verses).size).toBe(verses.length);
+  }
+
+  test("rank a passage both channels found first, as hybrid", async () => {
+    const t = await corpus();
+    await activeModel(t, { "PSA.3.1": 0 });
+    const result = await ranked(t, "lord");
+    expect(result).toMatchObject({ mode: "hybrid", rankingVersion: "1" });
+    expect(result.degradedReason).toBeUndefined();
+    expect(result.results[0]).toMatchObject({
+      key: "PSA.3.1",
+      matchType: "hybrid",
+      ranks: { vector: 1 },
+    });
+    // The contextual passage around it is folded in, not shown again.
+    expect(result.results[0].absorbed.some((key) => key.startsWith("PSA.3.1-"))).toBe(true);
+    await expectNoOverlap(t, result.results.map((r) => r.passageId));
+  });
+
+  test("label a passage only the vector channel found as semantic", async () => {
+    const t = await corpus();
+    const withoutWord = (await rows(t, "passages")).find(
+      (row) => row.kind === "verse" && !/lord/i.test(row.searchText),
+    )!;
+    await activeModel(t, { [withoutWord.key]: 0 });
+    const result = await ranked(t, "lord");
+    expect(result.results.find((r) => r.key === withoutWord.key)).toMatchObject({
+      matchType: "semantic",
+    });
+  });
+
+  test("return at most 30, none overlapping", async () => {
+    const t = await corpus();
+    await activeModel(t, { "PSA.3.1": 0 });
+    const result = await ranked(t, "the", {}, 256);
+    expect(result.results).toHaveLength(30);
+    await expectNoOverlap(t, result.results.map((r) => r.passageId));
+  });
+
+  test.each([
+    ["the query cannot be embedded", "embedding-failed", true],
+    ["no model is active", "no-active-model", false],
+  ])("fall back to keyword results when %s, and say so", async (_, reason, withModel) => {
+    const t = await corpus();
+    if (withModel) await activeModel(t, { "PSA.3.1": 0 });
+    vi.stubEnv("OPENAI_API_KEY", "");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const result = await ranked(t, "lord");
+    expect(result).toMatchObject({ mode: "keyword", degradedReason: reason });
+    expect(result.results.length).toBeGreaterThan(0);
+    expect(result.results.every((r) => r.matchType === "keyword")).toBe(true);
+    await expectNoOverlap(t, result.results.map((r) => r.passageId));
+
+    // Keyword order, with overlapping passages folded in.
+    const { keyword } = await candidates(t, "lord");
+    const positions = result.results.map((r) => keyword.indexOf(r.passageId));
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
+  test("filters that contradict each other give no results", async () => {
+    const t = await corpus();
+    await activeModel(t, { "PSA.3.1": 0 });
+    const result = await ranked(t, "lord", { bookKey: "PSA", testament: "new" });
+    expect(result).toMatchObject({ mode: "hybrid", results: [] });
+  });
+});

@@ -1,6 +1,6 @@
 # 0009: Search
 
-Status: Accepted for P4.1 and P4.2, following plan section 8. Later Phase 4 work adds sections here.
+Status: Accepted for P4.1 to P4.3, following plan section 8. Later Phase 4 work adds sections here.
 
 ## References and queries (P4.1)
 
@@ -23,3 +23,12 @@ Status: Accepted for P4.1 and P4.2, following plan section 8. Later Phase 4 work
 - The writers set these fields from the passage's verses, and refuse a passage whose verses are in two books. Rows stored before P4.2 get them from `searchFilters:backfill`, or for passages from rebuilding them. The fields stay optional until dev is backfilled.
 - Keyword search reads the first 16 words of the query, the most Convex full-text search uses. The vector channel embeds the whole query, with the same preprocessing version as the passages (`queryText`).
 - If no model is active, or the query cannot be embedded (no key, a provider error), the vector channel reports `unavailable` with the reason and keyword candidates still come back: plan step 10's degraded mode. The warning logged names the error, never the query.
+
+## Ranking, deduplication and fallback (P4.3)
+
+- `search:ranked` (`convex/search.ts`) runs both channels, ranks their candidates together, folds overlapping passages, and returns at most 30 results.
+- Ranking is reciprocal rank fusion (`convex/lib/search/rankFusion.ts`): each channel adds `weight / (60 + rank)`, ranks counted from 1, because keyword and vector scores cannot be compared. Weights start equal; P4.6 tunes them. Ties go to the better single rank, then to keyword matches, then to the passage id, so the same candidates always give the same order. Results carry the ranking version (`1`). The stored `searchConfig.rankingConfigVersion` is not read yet; it will choose between versions once there is more than one.
+- Deduplication (`convex/lib/search/deduplicate.ts`) walks the ranked list and keeps a passage only if it shares no canonical verse with one kept before it. The better-ranked passage wins, whether it is a verse or a contextual passage, and lists the keys it absorbed, so the page can mark the verses that matched inside a longer passage. Comparing canonical verses also removes the same verses in another translation.
+- Each result says which channels found it: `hybrid`, `keyword` or `semantic`. This is not a measure of certainty. The fused score is kept for evaluation and is never shown.
+- Paging: all results, at most 30, come back at once, and the page shows them a few at a time. Nothing stores the query to serve later pages, which keeps private questions out of the database.
+- Degraded mode: if the query cannot be embedded or no model is active, `mode` is `keyword` and `degradedReason` says which. The results are the keyword candidates in their own order, deduplicated the same way.
