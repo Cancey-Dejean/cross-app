@@ -9,10 +9,12 @@
  */
 
 import type * as embeddingAdmin from "../embeddingAdmin.js";
+import type * as embeddingSearch from "../embeddingSearch.js";
 import type * as fullImport from "../fullImport.js";
 import type * as ingestion from "../ingestion.js";
 import type * as lib_embeddings_factory from "../lib/embeddings/factory.js";
 import type * as lib_embeddings_providers_openai from "../lib/embeddings/providers/openai.js";
+import type * as lib_embeddings_registry from "../lib/embeddings/registry.js";
 import type * as lib_embeddings_types from "../lib/embeddings/types.js";
 import type * as lib_embeddings_vectors from "../lib/embeddings/vectors.js";
 import type * as lib_fields from "../lib/fields.js";
@@ -41,10 +43,12 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   embeddingAdmin: typeof embeddingAdmin;
+  embeddingSearch: typeof embeddingSearch;
   fullImport: typeof fullImport;
   ingestion: typeof ingestion;
   "lib/embeddings/factory": typeof lib_embeddings_factory;
   "lib/embeddings/providers/openai": typeof lib_embeddings_providers_openai;
+  "lib/embeddings/registry": typeof lib_embeddings_registry;
   "lib/embeddings/types": typeof lib_embeddings_types;
   "lib/embeddings/vectors": typeof lib_embeddings_vectors;
   "lib/fields": typeof lib_fields;
