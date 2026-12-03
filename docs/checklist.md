@@ -116,7 +116,7 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 
 | Issue | Needed by |
 |---|---|
-| KJV samples remain public in Git history and the `design/phase-0` branch, and on `main` until the Phase 1 merge | Owner's decision |
+| KJV samples remain public in Git history (no longer on `main` since the Phase 1 merge; `design/phase-0` deleted on 2026-12-03) | Owner's decision |
 | KJV UK rights unverified; the KJV stays disabled | Before the KJV is ever enabled |
 | Which countries the app serves (affects KJV) | Before the KJV is ever enabled |
 | Cross-reference credit wording; the comparison prototype still shows a placeholder | Phases 5 and 6 |
