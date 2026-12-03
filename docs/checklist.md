@@ -80,7 +80,10 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] One real request with the owner's key, confirming the response's `model` value and token count (before the first batch in P3.4)
 
 ### P3.2 Model registry and vector index (#29)
-- [ ] Vectors from different models cannot mix in a search
+- [x] Only allowlisted model configurations can be registered, store vectors or be searched; the routing key comes from the allowlist
+- [x] A model can be activated only when `ready`; the model it replaces is kept for rollback
+- [x] Vectors from different models cannot mix in a search: every search names one model and filters on it, and results from another model are dropped when passages are read (tested; the test fails if the filter is removed)
+- [ ] A way to mark a model `ready`, gated on coverage (P3.4)
 
 ### P3.3 Passage chunking (#30)
 - [ ] Same input gives same chunks and IDs
