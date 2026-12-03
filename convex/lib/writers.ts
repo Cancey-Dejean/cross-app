@@ -7,6 +7,7 @@ import type { ObjectType } from "convex/values";
 
 import type { MutationCtx } from "../_generated/server";
 import type * as fields from "./fields";
+import { bookOfVerses } from "./passages/book";
 import { requireDoc } from "./require";
 import { writeUnique } from "./upsert";
 
@@ -116,20 +117,21 @@ export async function upsertVerseMapping(
 
 export async function upsertPassage(
   ctx: MutationCtx,
-  args: ObjectType<typeof fields.passage>,
+  args: ObjectType<typeof fields.passageInput>,
 ) {
   await requireDoc(ctx, args.translationId);
   if (args.verseIds.length === 0) {
     throw new Error(`Passage ${args.key} has no verses`);
   }
-  for (const verseId of args.verseIds) await requireDoc(ctx, verseId);
+  // Also checks that every verse exists and that they share one book.
+  const book = await bookOfVerses(ctx, args.verseIds);
   const existing = await ctx.db
     .query("passages")
     .withIndex("by_translation_and_key", (q) =>
       q.eq("translationId", args.translationId).eq("key", args.key),
     )
     .unique();
-  return await writeUnique(ctx, "passages", existing, args);
+  return await writeUnique(ctx, "passages", existing, { ...args, ...book });
 }
 
 export async function upsertCrossReference(

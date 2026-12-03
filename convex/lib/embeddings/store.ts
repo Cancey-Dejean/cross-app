@@ -8,14 +8,15 @@ import type { ObjectType } from "convex/values";
 import type { Id } from "../../_generated/dataModel";
 import type { MutationCtx } from "../../_generated/server";
 import type * as fields from "../fields";
+import { bookOfPassage } from "../passages/book";
 import { requireDoc } from "../require";
 import { writeUnique } from "../upsert";
-import { requireAllowedModel } from "./registry";
+import { requireAllowedModel, vectorScopes } from "./registry";
 import { assertVector } from "./vectors";
 
 export async function writeEmbedding(
   ctx: MutationCtx,
-  args: ObjectType<typeof fields.embedding>,
+  args: ObjectType<typeof fields.embeddingInput>,
 ) {
   const model = await requireDoc(ctx, args.modelConfigId);
   if (requireAllowedModel(model).routingKey !== "embeddings_1536") {
@@ -35,7 +36,8 @@ export async function writeEmbedding(
       q.eq("passageId", args.passageId).eq("modelConfigId", args.modelConfigId),
     )
     .unique();
-  const id = await writeUnique(ctx, "embeddings_1536", existing, args);
+  const scopes = vectorScopes(model._id, await bookOfPassage(ctx, passage));
+  const id = await writeUnique(ctx, "embeddings_1536", existing, { ...args, ...scopes });
   const record = await ctx.db
     .query("embeddingRecords")
     .withIndex("by_passage_and_model", (q) =>

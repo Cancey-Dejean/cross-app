@@ -50,8 +50,11 @@ async function unitsOf(ctx: MutationCtx, content: Doc<"chapterContents">) {
   return units;
 }
 
-function same(row: Doc<"passages">, draft: PassageDraft) {
+function same(row: Doc<"passages">, draft: PassageDraft, bookKey: string) {
   return (
+    // Rows written before P4.2 have no book yet: rewriting them adds it.
+    row.bookKey === bookKey &&
+    row.testament !== undefined &&
     row.kind === draft.kind &&
     row.startVerseKey === draft.startVerseKey &&
     row.endVerseKey === draft.endVerseKey &&
@@ -94,7 +97,7 @@ export async function syncChapterPassages(
   for (const draft of drafts) {
     const row = byKey.get(draft.key);
     byKey.delete(draft.key);
-    if (row && same(row, draft)) {
+    if (row && same(row, draft, bookKey)) {
       counts.unchanged++;
       continue;
     }

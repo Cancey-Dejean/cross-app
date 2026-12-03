@@ -22,6 +22,29 @@ export function requireAllowedModel(model: Doc<"embeddingModels">) {
   return allowed;
 }
 
+/**
+ * Narrows a search to one book or one testament. When `bookKey` is set,
+ * `testament` is ignored: the book already decides it.
+ */
+export type VectorScope = { bookKey?: string; testament?: Doc<"books">["testament"] };
+
+/**
+ * The filter values stored on a vector. Each names the model as well, because a
+ * vector filter cannot combine two fields with "and".
+ */
+export function vectorScopes(
+  modelConfigId: Id<"embeddingModels">,
+  book: { bookKey: string; testament: Doc<"books">["testament"] },
+) {
+  return {
+    bookScope: scopeValue(modelConfigId, book.bookKey),
+    testamentScope: scopeValue(modelConfigId, book.testament),
+  };
+}
+
+const scopeValue = (modelConfigId: Id<"embeddingModels">, value: string) =>
+  `${modelConfigId}:${value}`;
+
 /** Convex returns 1 to 256 results from a vector search. */
 export const MAX_RESULTS = 256;
 
@@ -32,14 +55,15 @@ export type VectorHit = {
 };
 
 /**
- * The passages nearest to `vector` among one model's vectors, best first.
- * Convex runs vector searches only in actions.
+ * The passages nearest to `vector` among one model's vectors, best first,
+ * within `scope` if given. Convex runs vector searches only in actions.
  */
 export async function nearestPassages(
   ctx: ActionCtx,
   model: Doc<"embeddingModels">,
   vector: number[],
   limit: number,
+  scope: VectorScope = {},
 ): Promise<VectorHit[]> {
   const { routingKey } = requireAllowedModel(model);
   assertVector(vector, model.dimensions);
@@ -51,7 +75,13 @@ export async function nearestPassages(
       const results = await ctx.vectorSearch("embeddings_1536", "by_vector", {
         vector,
         limit,
-        filter: (q) => q.eq("modelConfigId", model._id),
+        // Every branch names the model: see `vectorScopes`.
+        filter: (q) =>
+          scope.bookKey !== undefined
+            ? q.eq("bookScope", scopeValue(model._id, scope.bookKey))
+            : scope.testament !== undefined
+              ? q.eq("testamentScope", scopeValue(model._id, scope.testament))
+              : q.eq("modelConfigId", model._id),
       });
       return await ctx.runQuery(internal.embeddingSearch.hits, {
         modelConfigId: model._id,

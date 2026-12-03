@@ -32,11 +32,14 @@ import type * as lib_ingest_hash from "../lib/ingest/hash.js";
 import type * as lib_ingest_parse from "../lib/ingest/parse.js";
 import type * as lib_ingest_source from "../lib/ingest/source.js";
 import type * as lib_ingest_versification from "../lib/ingest/versification.js";
+import type * as lib_passages_book from "../lib/passages/book.js";
 import type * as lib_passages_chunk from "../lib/passages/chunk.js";
 import type * as lib_passages_sync from "../lib/passages/sync.js";
 import type * as lib_require from "../lib/require.js";
 import type * as lib_retry from "../lib/retry.js";
 import type * as lib_search_books from "../lib/search/books.js";
+import type * as lib_search_corpus from "../lib/search/corpus.js";
+import type * as lib_search_filters from "../lib/search/filters.js";
 import type * as lib_search_query from "../lib/search/query.js";
 import type * as lib_search_reference from "../lib/search/reference.js";
 import type * as lib_search_resolve from "../lib/search/resolve.js";
@@ -48,6 +51,8 @@ import type * as reader from "../reader.js";
 import type * as reports from "../reports.js";
 import type * as rights from "../rights.js";
 import type * as scriptures from "../scriptures.js";
+import type * as search from "../search.js";
+import type * as searchFilters from "../searchFilters.js";
 
 import type {
   ApiFromModules,
@@ -80,11 +85,14 @@ declare const fullApi: ApiFromModules<{
   "lib/ingest/parse": typeof lib_ingest_parse;
   "lib/ingest/source": typeof lib_ingest_source;
   "lib/ingest/versification": typeof lib_ingest_versification;
+  "lib/passages/book": typeof lib_passages_book;
   "lib/passages/chunk": typeof lib_passages_chunk;
   "lib/passages/sync": typeof lib_passages_sync;
   "lib/require": typeof lib_require;
   "lib/retry": typeof lib_retry;
   "lib/search/books": typeof lib_search_books;
+  "lib/search/corpus": typeof lib_search_corpus;
+  "lib/search/filters": typeof lib_search_filters;
   "lib/search/query": typeof lib_search_query;
   "lib/search/reference": typeof lib_search_reference;
   "lib/search/resolve": typeof lib_search_resolve;
@@ -96,6 +104,8 @@ declare const fullApi: ApiFromModules<{
   reports: typeof reports;
   rights: typeof rights;
   scriptures: typeof scriptures;
+  search: typeof search;
+  searchFilters: typeof searchFilters;
 }>;
 
 /**

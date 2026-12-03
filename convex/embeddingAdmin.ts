@@ -49,7 +49,7 @@ export const registerModel = internalMutation({
 });
 
 export const upsertEmbedding1536 = internalMutation({
-  args: fields.embedding,
+  args: fields.embeddingInput,
   handler: writeEmbedding,
 });
 

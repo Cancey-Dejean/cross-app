@@ -111,6 +111,13 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] Queries of 2 to 200 characters; normalization changes only the form and keeps every word, negations included (tested)
 - [ ] Book names and abbreviations reviewed by the owner
 
+### P4.2 Keyword and vector retrieval (#33)
+- [x] Keyword and vector candidates for one query, found concurrently: 40 per channel by default, at most 256 ([ADR 0009](decisions/0009-search.md))
+- [x] Both channels filter by book or testament inside their index, not afterwards; filters that contradict each other find nothing (tested)
+- [x] Vector candidates come only from the active model, read once per request, with the query embedded under the same preprocessing version
+- [x] When the query cannot be embedded, or no model is active, keyword candidates still come back and the vector channel says why; the query is never logged (tested)
+- [ ] Passages and vectors stored before P4.2 backfilled on dev (`searchFilters:backfill`), then the filter fields made required
+
 ## Later phases
 
 - [ ] **5 Comparison:** translation switcher, parallel view, context

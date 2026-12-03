@@ -57,7 +57,7 @@ export default defineSchema({
     .index("by_translation_and_key", ["translationId", "key"])
     .searchIndex("search_text", {
       searchField: "searchText",
-      filterFields: ["translationId"],
+      filterFields: ["translationId", "bookKey", "testament"],
     }),
 
   // `by_source` also serves as the lookup for the upsert's full logical key.
@@ -85,7 +85,7 @@ export default defineSchema({
     .vectorIndex("by_vector", {
       vectorField: "vector",
       dimensions: fields.EMBEDDING_DIMENSIONS,
-      filterFields: ["modelConfigId"],
+      filterFields: ["modelConfigId", "bookScope", "testamentScope"],
     }),
 
   embeddingRecords: defineTable(fields.embeddingRecord).index(

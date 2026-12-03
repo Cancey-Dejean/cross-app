@@ -24,7 +24,7 @@ Status: Accepted, 2026-11-29
 
 - `registerModel` accepts only an allowlisted identity and takes the routing key from the allowlist. Vectors cannot be written for a retired model or one that is no longer allowlisted.
 - `activateModel` sets `searchConfig.activeModelConfigId` only for a `ready`, allowlisted model, and moves the old value to `previousModelConfigId`. Nothing marks a model `ready` yet: that waits for the coverage check in P3.4.
-- All vector searches go through `nearestPassages` (`convex/lib/embeddings/registry.ts`). It takes one model, checks the query vector against that model's dimensions, and filters the vector index on `modelConfigId`. When results are turned into passages, any row from another model is dropped as a second guard.
+- All vector searches go through `nearestPassages` (`convex/lib/embeddings/registry.ts`). It takes one model, checks the query vector against that model's dimensions, and filters the vector index on `modelConfigId`, or on a book or testament scope that also names the model (ADR 0009). When results are turned into passages, any row from another model is dropped as a second guard.
 - A search request reads the active model once (`embeddingSearch.activeModel`), embeds its query with that model and searches with the same model, so it stays on one model if another is activated meanwhile.
 - `embeddingSearch.nearest` searches a named model, including one that is still `building`, for checks and evaluation (plan section 10, step 5).
 

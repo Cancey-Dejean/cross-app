@@ -3,12 +3,14 @@ import { v } from "convex/values";
 
 export const EMBEDDING_DIMENSIONS = 1536;
 
+export const testament = v.union(v.literal("old"), v.literal("new"));
+
 export const book = {
   /** Source book code, such as `LEV`. */
   key: v.string(),
   slug: v.string(),
   title: v.string(),
-  testament: v.union(v.literal("old"), v.literal("new")),
+  testament,
   order: v.number(),
   canon: v.string(),
 };
@@ -181,7 +183,8 @@ export const importFailure = {
 /** One verse of the translation, or a short run of them in one chapter. */
 export const passageKind = v.union(v.literal("verse"), v.literal("context"));
 
-export const passage = {
+/** What a passage writer is given. */
+export const passageInput = {
   /** Stable, deterministic chunk key: `lib/passages/chunk.ts`. */
   key: v.string(),
   kind: passageKind,
@@ -192,6 +195,17 @@ export const passage = {
   searchText: v.string(),
   contentHash: v.string(),
   chunkingVersion: v.string(),
+};
+
+export const passage = {
+  ...passageInput,
+  /**
+   * The passage's book and testament, for search filters. The writer sets them
+   * from the passage's verses. Optional only until rows written before P4.2
+   * are backfilled (`searchFilters:backfill`).
+   */
+  bookKey: v.optional(v.string()),
+  testament: v.optional(testament),
 };
 
 export const crossReference = {
@@ -224,11 +238,24 @@ export const embeddingModel = {
   routingKey: v.string(),
 };
 
-export const embedding = {
+/** What the vector writer is given. */
+export const embeddingInput = {
   passageId: v.id("passages"),
   modelConfigId: v.id("embeddingModels"),
   contentHash: v.string(),
   vector: v.array(v.float64()),
+};
+
+export const embedding = {
+  ...embeddingInput,
+  /**
+   * `<modelConfigId>:<bookKey>` and `<modelConfigId>:<testament>`. A vector
+   * filter can only test fields one at a time, so each scope names the model
+   * too: filtering on one still keeps the search to one model. The writer sets
+   * them; optional only until older rows are backfilled.
+   */
+  bookScope: v.optional(v.string()),
+  testamentScope: v.optional(v.string()),
 };
 
 /**
