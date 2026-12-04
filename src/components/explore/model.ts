@@ -62,6 +62,27 @@ export function layout(items: readonly Item[]) {
   return positions;
 }
 
+/**
+ * The node an arrow key moves to: the list's order, so the graph and the list
+ * agree. Right and Down go forward, Left and Up back, Home and End to the ends.
+ * `undefined` for any other key, or at an end.
+ */
+export function nextItem(items: readonly Item[], id: string, key: string): Item | undefined {
+  const index = items.findIndex((item) => item.id === id);
+  if (index === -1) return undefined;
+  const target =
+    key === "ArrowRight" || key === "ArrowDown"
+      ? index + 1
+      : key === "ArrowLeft" || key === "ArrowUp"
+        ? index - 1
+        : key === "Home"
+          ? 0
+          : key === "End"
+            ? items.length - 1
+            : -1;
+  return target === index ? undefined : items[target];
+}
+
 /** Line style: solid for published, dashed and labeled for computed; never color alone. */
 export function edgeLook(kind: Kind, active: boolean) {
   const computed = kind === "computed";

@@ -7,7 +7,7 @@ import { describe, expect, test } from "vitest";
 import { api, internal } from "../../convex/_generated/api";
 import { directCount, GRAPH, MAX_NODES, nodeId, verseLabel } from "../../convex/lib/explore";
 import { exploreHref } from "../../convex/lib/links";
-import { edgeLook, itemsOf, layout } from "../../src/components/explore/model";
+import { edgeLook, itemsOf, layout, nextItem, type Item } from "../../src/components/explore/model";
 import { CROSS_REFERENCE_FIXTURES, crossReferenceFixture, loadedBackend, RETRIEVED_AT } from "./fixtures";
 import type { Backend } from "./seed";
 
@@ -223,6 +223,24 @@ describe("drawing the graph", () => {
       label: "computed similarity",
       style: { strokeDasharray: "8 6" },
     });
+  });
+
+  test("moves between nodes by arrow key in the list's order, stopping at the ends", () => {
+    const items = ["A", "B", "C"].map(
+      (id): Item => ({ id, span: { start: id, end: id }, label: id, from: id === "A" ? null : "A", kind: "published" }),
+    );
+    const to = (id: string, key: string) => nextItem(items, id, key)?.id;
+    expect(to("A", "ArrowRight")).toBe("B");
+    expect(to("A", "ArrowDown")).toBe("B");
+    expect(to("C", "ArrowLeft")).toBe("B");
+    expect(to("C", "ArrowUp")).toBe("B");
+    expect(to("B", "Home")).toBe("A");
+    expect(to("B", "End")).toBe("C");
+    expect(to("C", "ArrowRight")).toBeUndefined();
+    expect(to("A", "ArrowLeft")).toBeUndefined();
+    expect(to("A", "Home")).toBeUndefined();
+    expect(to("B", "Enter")).toBeUndefined();
+    expect(to("Z", "ArrowRight")).toBeUndefined();
   });
 
   test("names nodes, links and bounds", () => {

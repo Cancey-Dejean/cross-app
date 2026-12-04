@@ -1,7 +1,7 @@
 // The cross-reference graph from the committed fixtures on a throwaway local
 // backend. Leviticus 11:2 has 14 references that resolve; Mark 7:15–19 is the
 // seventh, and Deuteronomy 14:3–21 (19 verses) is too long to expand.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { axe } from "./axe";
 
@@ -11,6 +11,28 @@ const details = (page: Page) => page.getByRole("complementary", { name: "Details
 const list = (page: Page) => page.getByRole("list", { name: "Cross-references from Leviticus 11:2" });
 const node = (page: Page, label: string) =>
   page.getByRole("button", { name: new RegExp(`^${label} (Starting verse|Published)$`) });
+const row = (page: Page, label: string) => list(page).getByRole("button", { name: new RegExp(`^${label} Published`) });
+
+/** Presses `key` until `target` has focus: the keyboard's only way to reach it. */
+async function pressUntil(page: Page, target: Locator, key: string) {
+  for (let presses = 0; presses < 40; presses++) {
+    if (await target.evaluate((element) => element === document.activeElement)) return;
+    await page.keyboard.press(key);
+  }
+  await expect(target).toBeFocused();
+}
+
+/** True when the element lies wholly inside the graph's canvas. */
+async function onCanvas(page: Page, target: Locator) {
+  const box = (await target.boundingBox())!;
+  const canvas = (await page.locator(".react-flow").boundingBox())!;
+  return (
+    box.x >= canvas.x &&
+    box.y >= canvas.y &&
+    box.x + box.width <= canvas.x + canvas.width &&
+    box.y + box.height <= canvas.y + canvas.height
+  );
+}
 
 test("starts with 12 references in the graph on wide screens, the list on phones", async ({
   page,
@@ -63,11 +85,13 @@ test("adds references on request and resets", async ({ page }) => {
     "Showing 14 linked passages. 14 published references start at this verse.",
   );
   await expect(page.getByRole("button", { name: /Show \d more/ })).toHaveCount(0);
+  // The button is gone, so focus moves to the first reference it added.
+  await expect(row(page, "Leviticus 11:29")).toBeFocused();
 
   await list(page).getByRole("button", { name: /^Mark 7:15–19/ }).click();
   await page.getByRole("button", { name: "Show its references: Mark 7:15–19" }).click();
   await expect(list(page).getByRole("button", { name: /^Romans 14:17 Published reference from Mark 7:15–19/ }))
-    .toBeVisible();
+    .toBeFocused();
   await expect(status(page)).toHaveText(
     "Showing 17 linked passages. 14 published references start at this verse.",
   );
@@ -75,27 +99,85 @@ test("adds references on request and resets", async ({ page }) => {
   await list(page).getByRole("button", { name: /^Deuteronomy 14:3–21/ }).click();
   await page.getByRole("button", { name: "Show its references: Deuteronomy 14:3–21" }).click();
   await expect(page.getByText("References are added from passages of up to 10 verses.")).toBeVisible();
+  // Nothing was added, so focus moves to the note that says why.
+  await expect(page.locator("[data-expansion-note]")).toBeFocused();
 
   await page.getByRole("button", { name: "Reset" }).click();
   await expect(status(page)).toHaveText(
     "Showing 12 linked passages. 14 published references start at this verse.",
   );
+  await expect(row(page, "Leviticus 11:11")).toBeFocused();
 });
 
-test("keeps the chosen view in the address, and works from the keyboard", async ({ page }) => {
+test("keeps the chosen view in the address", async ({ page }) => {
   await page.goto("/explore/LEV.11.2");
   await page.getByRole("group", { name: "View" }).getByRole("button", { name: "graph" }).click();
   await expect(page).toHaveURL(/\?view=graph$/);
-  const target = node(page, "Romans 14:14–15");
-  await target.focus();
-  await page.keyboard.press("Enter");
-  await expect(target).toHaveAttribute("aria-pressed", "true");
-  await expect(details(page).getByRole("heading", { level: 2 })).toHaveText("Romans 14:14–15");
-  await expect(page.getByRole("button", { name: "Zoom In" })).toBeVisible();
-
   await page.reload();
   await expect(page.getByRole("group", { name: "View" }).getByRole("button", { name: "graph" }))
     .toHaveAttribute("aria-pressed", "true");
+});
+
+test("works from the keyboard alone", async ({ page, browserName }) => {
+  // WebKit skips links and buttons on Tab unless Option is held, as Safari does.
+  const tab = browserName === "webkit" ? "Alt+Tab" : "Tab";
+  const back = browserName === "webkit" ? "Alt+Shift+Tab" : "Shift+Tab";
+  await page.goto("/explore/LEV.11.2?view=graph");
+  await expect(status(page)).toHaveAttribute("aria-busy", "false");
+
+  // The graph is one Tab stop, the starting verse; the next stop is the zoom.
+  await pressUntil(page, node(page, "Leviticus 11:2"), tab);
+  await page.keyboard.press(tab);
+  await expect(page.getByRole("button", { name: "Zoom in" })).toBeFocused();
+  await page.keyboard.press(back);
+  await expect(node(page, "Leviticus 11:2")).toBeFocused();
+
+  // Arrow keys move in the list's order; Enter shows a passage.
+  for (let step = 0; step < 7; step++) await page.keyboard.press("ArrowRight");
+  await expect(node(page, "Mark 7:15–19")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(node(page, "Mark 7:15–19")).toHaveAttribute("aria-pressed", "true");
+  await expect(details(page).getByRole("heading", { level: 2 })).toHaveText("Mark 7:15–19");
+  await page.keyboard.press("End");
+  await expect(node(page, "Acts 10:12–14")).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(node(page, "Leviticus 11:2")).toBeFocused();
+
+  // Zooming in to the limit keeps focus on the button, which then says it can't.
+  const zoomIn = page.getByRole("button", { name: "Zoom in" });
+  await page.keyboard.press(tab);
+  for (let step = 0; step < 8; step++) await page.keyboard.press("Enter");
+  await expect(zoomIn).toBeFocused();
+  await expect(zoomIn).toHaveAttribute("aria-disabled", "true");
+
+  // Back in the graph, a node off the zoomed canvas is brought into view.
+  await page.keyboard.press(back);
+  await expect(node(page, "Leviticus 11:2")).toBeFocused();
+  for (const label of ["Leviticus 11:11", "Leviticus 11:34", "Leviticus 11:9", "Leviticus 11:4"]) {
+    await page.keyboard.press("ArrowRight");
+    const target = node(page, label);
+    await expect(target).toBeFocused();
+    await expect.poll(() => onCanvas(page, target)).toBe(true);
+  }
+
+  // A reference's own references: focus moves to the first one added.
+  await page.keyboard.press("End");
+  for (let step = 0; step < 5; step++) await page.keyboard.press("ArrowLeft");
+  await expect(node(page, "Mark 7:15–19")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await pressUntil(page, page.getByRole("button", { name: "Show its references: Mark 7:15–19" }), tab);
+  await page.keyboard.press("Enter");
+  // With 12 shown, Leviticus 11:42–47 is the first it adds (with 14, Romans 14:17 is).
+  await expect(node(page, "Leviticus 11:42–47")).toBeFocused();
+  await expect.poll(() => onCanvas(page, node(page, "Leviticus 11:42–47"))).toBe(true);
+
+  // Reset goes away when pressed; focus returns to the starting verse.
+  await pressUntil(page, page.getByRole("button", { name: "Reset" }), tab);
+  await page.keyboard.press("Enter");
+  await expect(node(page, "Leviticus 11:2")).toBeFocused();
+  await expect(status(page)).toHaveText(
+    "Showing 12 linked passages. 14 published references start at this verse.",
+  );
 });
 
 test("says so when no reference is stored, and refuses an unknown verse", async ({ page }) => {

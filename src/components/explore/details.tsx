@@ -114,7 +114,12 @@ export function Details({
           </button>
         )}
       </div>
-      {expansion}
+      {/* Focused when "Show its references" adds nothing, since that button is gone. */}
+      {expansion && (
+        <div data-expansion-note tabIndex={-1} className="outline-ring focus-visible:outline-2">
+          {expansion}
+        </div>
+      )}
     </div>
   );
 }

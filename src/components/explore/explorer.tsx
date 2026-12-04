@@ -2,7 +2,7 @@
 
 import { useQuery } from "convex/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { use, useCallback, useState } from "react";
+import { use, useCallback, useEffect, useRef, useState } from "react";
 import { browser } from "react-dom";
 
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,27 @@ import { Graph } from "./graph";
 import { itemsOf, type Item } from "./model";
 
 type View = "graph" | "list";
+
+/**
+ * Where keyboard focus goes once a larger graph arrives, since the button that
+ * asked for it may be gone: the first reference that wasn't shown before, or,
+ * when an expansion adds none, its note.
+ */
+type Pending = { known: ReadonlySet<string>; parent?: string };
+
+/** Focuses the first match once it is drawn; React Flow draws new nodes a frame or two late. */
+function focusWhenDrawn(selector: string) {
+  let frames = 0;
+  const step = () => {
+    const element = document.querySelector<HTMLElement>(selector);
+    // The graph brings its own nodes into view; the browser would scroll its clipped canvas.
+    if (element) element.focus({ preventScroll: Boolean(element.closest(".react-flow")) });
+    else if (frames++ < 30) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+const itemSelector = (id: string) => `[data-item="${CSS.escape(id)}"]`;
 
 /** The graph explorer, drawn in the browser. */
 export function Explorer({ verseKey, label }: { verseKey: string; label: string }) {
@@ -50,6 +71,25 @@ function ExplorerView({ verseKey, label }: { verseKey: string; label: string }) 
   if (live !== undefined && live !== last) setLast(live);
   const graph = live ?? last;
 
+  const pending = useRef<Pending | null>(null);
+  useEffect(() => {
+    const want = pending.current;
+    if (!want || live === undefined || live.status !== "ok") return;
+    const items = itemsOf(live);
+    if (want.parent) {
+      const parent = items.find((item) => item.id === want.parent);
+      if (!parent?.expansion) return; // Not this expansion's graph yet.
+      pending.current = null;
+      const added = items.find((item) => item.from === want.parent && !want.known.has(item.id));
+      focusWhenDrawn(added ? itemSelector(added.id) : "[data-expansion-note]");
+      return;
+    }
+    const added = items.find((item) => !want.known.has(item.id));
+    if (!added) return;
+    pending.current = null;
+    focusWhenDrawn(itemSelector(added.id));
+  }, [live]);
+
   if (graph === undefined) {
     return (
       <p role="status" className="p-4 text-sm text-muted-foreground">
@@ -72,7 +112,10 @@ function ExplorerView({ verseKey, label }: { verseKey: string; label: string }) 
       parent={parentOf(item)}
       credit={graph.credit}
       canExpand={canExpand}
-      onExpand={() => setExpanded((list) => [...list, item.id])}
+      onExpand={() => {
+        pending.current = { known: new Set(items.map((each) => each.id)), parent: item.id };
+        setExpanded((list) => [...list, item.id]);
+      }}
     />
   );
   const linked = items.length - 1;
@@ -132,6 +175,7 @@ function ExplorerView({ verseKey, label }: { verseKey: string; label: string }) 
                   <li key={item.id} className="border-b border-border">
                     <button
                       type="button"
+                      data-item={item.id}
                       aria-expanded={open}
                       onClick={() => setSelected(open ? verseKey : item.id)}
                       className={cn(
@@ -157,7 +201,10 @@ function ExplorerView({ verseKey, label }: { verseKey: string; label: string }) 
                 <Button
                   variant="outline"
                   className="h-11 border-input bg-card lg:h-9"
-                  onClick={() => setShown(Math.min(graph.shown + GRAPH.step, limit))}
+                  onClick={() => {
+                    pending.current = { known: new Set(items.map((item) => item.id)) };
+                    setShown(Math.min(graph.shown + GRAPH.step, limit));
+                  }}
                 >
                   Show {Math.min(GRAPH.step, limit - graph.shown)} more{" "}
                   {limit - graph.shown === 1 ? "reference" : "references"}
@@ -171,6 +218,9 @@ function ExplorerView({ verseKey, label }: { verseKey: string; label: string }) 
                     setShown(GRAPH.first);
                     setExpanded([]);
                     setSelected(verseKey);
+                    // The button goes away; start again from the starting verse, or the list's first row.
+                    pending.current = null;
+                    focusWhenDrawn(itemSelector(view === "graph" ? verseKey : items[1].id));
                   }}
                 >
                   Reset
@@ -178,6 +228,11 @@ function ExplorerView({ verseKey, label }: { verseKey: string; label: string }) 
               )}
             </div>
             <p className="text-xs text-muted-foreground">In OpenBible.info’s order.</p>
+            {view === "graph" && (
+              <p className="text-xs text-muted-foreground">
+                In the graph, arrow keys move between passages; Enter or Space shows one.
+              </p>
+            )}
             {graph.credit && <CrossReferenceCredit credit={graph.credit} />}
           </div>
         </div>
