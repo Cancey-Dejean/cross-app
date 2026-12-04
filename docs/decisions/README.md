@@ -12,5 +12,6 @@
 | [0008](0008-ingestion-and-reader.md) | Ingestion, the chapter reader, the translation switch and the comparison | Accepted (P5.1, P5.2 added) |
 | [0009](0009-search.md) | Search | Accepted (P4.1 to P4.6) |
 | [0010](0010-cross-references.md) | Cross-reference import | Proposed (P6.1) |
+| [0011](0011-related-passages.md) | Related passages | Proposed (P6.2) |
 
 "Accepted" records a choice made in the implementation plan, the approved design or the approved Phase 1 plan. Open questions are in the [checklist](../checklist.md).
