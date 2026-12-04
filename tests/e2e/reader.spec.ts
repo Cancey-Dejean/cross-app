@@ -61,12 +61,11 @@ test("works by keyboard", async ({ page, browserName }) => {
   await page.keyboard.press("Enter");
   const copy = page.getByRole("button", { name: "Copy link" });
   await expect(copy).toBeFocused();
-  // Then Compare, a link, which WebKit's Tab skips as Safari does.
-  if (browserName !== "webkit") {
-    await page.keyboard.press("Tab");
-    await expect(bar(page).getByRole("link", { name: "Compare" })).toBeFocused();
-  }
-  await page.keyboard.press("Tab");
+  // WebKit on macOS skips links on Tab unless Option is held, as Safari does.
+  const tab = browserName === "webkit" ? "Alt+Tab" : "Tab";
+  await page.keyboard.press(tab);
+  await expect(bar(page).getByRole("link", { name: "Compare" })).toBeFocused();
+  await page.keyboard.press(tab);
   await expect(page.getByRole("button", { name: "Clear selected verse" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(bar(page)).toBeHidden();
