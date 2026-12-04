@@ -8,9 +8,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { searchHref } from "@/lib/search-url";
 
+import { EXAMPLE_QUESTION } from "./examples";
 import { StateLink } from "./state-link";
-
-export const EXAMPLE_QUESTION = "What does the Bible say about eating pork?";
 
 /** A dashed box that takes the place of results. */
 function Notice({ title, children }: { title: string; children: ReactNode }) {
