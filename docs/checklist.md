@@ -133,7 +133,16 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] Status line announces the count and mode; the results region is busy while searching; errors are alerts; axe finds no violations (browser tests)
 - [x] Only `search:search` and `search:reference` are public (tested)
 - [ ] Compare and Cross-references actions on each result (P5.2, Phase 6)
-- [ ] Search limited per visitor (P4.5)
+- [x] Search limited per visitor (P4.5)
+
+### P4.5 Protect the search endpoint (#36)
+- [x] Each search counted against the visitor's limit (10 at once, 20 a minute) and a shared one (600 a minute); past either, the page says how long to wait (tested, [ADR 0009](decisions/0009-search.md))
+- [x] Query embeddings have a shared limit (300 a minute); past it, search goes on with keyword results and says so, and nothing is sent to OpenAI (tested)
+- [x] A query embedding gets 5 seconds, then search goes on with keyword results (tested)
+- [x] Raw queries over 2,000 characters refused before normalizing; visitor ids must be UUIDs (tested)
+- [x] The OpenAI key is read only by Convex functions; no web app code names it (tested)
+- [x] No query stored or logged; limit rows older than a day deleted daily (tested)
+- [ ] Limits by IP address, budget alerts and usage monitoring (P8.2, P8.3)
 
 ## Later phases
 
@@ -166,6 +175,5 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | Real Safari not tested (not done in Phase 1) | Each UI phase |
 | Screen readers not tested (VoiceOver) | Each UI phase and Phase 8 |
 | Search panel focus on the first Tab cycle | Phase 4 |
-| Rate-limit wait text comes from the limit added in P4.5 | P4.5 |
 | Graph nodes are small on phones; no route from reader to graph | Phase 6 |
 | Embeddings dashboard, accounts, study tools and dark mode not designed | With their phases, or later |

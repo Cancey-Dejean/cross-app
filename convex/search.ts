@@ -46,7 +46,11 @@ export type VectorChannel =
       hits: VectorHit[];
     }
   /** Search can still go on with keyword candidates only. */
-  | { status: "unavailable"; reason: "no-active-model" | "embedding-failed" };
+  | {
+      status: "unavailable";
+      /** `embedding-limit`: the shared budget for query embeddings is spent. */
+      reason: "no-active-model" | "embedding-failed" | "embedding-limit";
+    };
 
 export type Candidates = {
   /** Passages, best match first. */
@@ -80,9 +84,13 @@ async function vectorCandidates(
   text: string,
   scope: SearchScope | null,
   limit: number,
+  metered: boolean,
 ): Promise<VectorChannel> {
   if (!model) return { status: "unavailable", reason: "no-active-model" };
   if (!scope) return { status: "ok", modelConfigId: model._id, tokens: 0, hits: [] };
+  if (metered && !(await ctx.runMutation(internal.searchLimits.admitQueryEmbedding, {}))) {
+    return { status: "unavailable", reason: "embedding-limit" };
+  }
   let embedded: { vector: number[]; tokens: number };
   try {
     embedded = await createProvider(model).embedQuery(queryText(model, text));
@@ -102,14 +110,19 @@ const textQueryArgs = {
   limit: v.optional(v.number()),
 };
 
+type TextQuery = {
+  query: string;
+  filters: SearchFilters;
+  limit?: number;
+  /** Count query embeddings against the shared limit: the public search does. */
+  metered?: boolean;
+};
+
 /**
  * Keyword and vector candidates for a text query. Callers check the query and
  * try it as a reference first; this refuses a query `checkQuery` refuses.
  */
-async function findCandidates(
-  ctx: ActionCtx,
-  args: { query: string; filters: SearchFilters; limit?: number },
-): Promise<Candidates> {
+async function findCandidates(ctx: ActionCtx, args: TextQuery): Promise<Candidates> {
   const check = checkQuery(args.query);
   if (!check.ok) throw new Error(check.message);
   const limit = args.limit ?? CANDIDATES_PER_CHANNEL;
@@ -126,7 +139,7 @@ async function findCandidates(
     scope
       ? ctx.runQuery(internal.search.keyword, { text: check.text, scope, limit })
       : Promise.resolve([]),
-    vectorCandidates(ctx, model, check.text, scope, limit),
+    vectorCandidates(ctx, model, check.text, scope, limit, args.metered ?? false),
   ]);
   return { keyword, vector };
 }
@@ -201,10 +214,7 @@ function matchType(ranks: RankedResult["ranks"]): RankedResult["matchType"] {
  * `MAX_RANKED`. All results come back at once, and the page shows them a few
  * at a time, so paging needs no stored copy of the query.
  */
-async function rankText(
-  ctx: ActionCtx,
-  args: { query: string; filters: SearchFilters; limit?: number },
-): Promise<RankedSearch> {
+async function rankText(ctx: ActionCtx, args: TextQuery): Promise<RankedSearch> {
   const { keyword, vector } = await findCandidates(ctx, args);
   const fused = fuse({
     keyword,
@@ -303,16 +313,19 @@ export const hits = internalQuery({
 
 /**
  * Search: a reference is looked up directly and ignores filters; anything else
- * is ranked text search. Unprotected until P4.5 adds limits.
+ * is ranked text search. Each call is counted against the visitor's limit and
+ * the shared one first, and throws `rate-limited` past either. `visitor` is
+ * the random id the browser keeps for the tab (`src/lib/visitor.ts`).
  */
 export const search = action({
-  args: { query: v.string(), filters: searchFilters },
-  handler: async (ctx, { query, filters }): Promise<SearchResponse> => {
+  args: { query: v.string(), filters: searchFilters, visitor: v.string() },
+  handler: async (ctx, { query, filters, visitor }): Promise<SearchResponse> => {
+    await ctx.runMutation(internal.searchLimits.admitSearch, { visitor });
     const asReference: SearchResponse | null = await ctx.runQuery(api.search.reference, {
       query,
     });
     if (asReference) return asReference;
-    const ranked = await rankText(ctx, { query, filters });
+    const ranked = await rankText(ctx, { query, filters, metered: true });
     const results: SearchHit[] = await ctx.runQuery(internal.search.hits, {
       items: ranked.results.map(({ passageId, matchType }) => ({ passageId, matchType })),
     });

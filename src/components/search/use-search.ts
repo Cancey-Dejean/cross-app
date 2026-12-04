@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../../convex/_generated/api";
 import { isRateLimited } from "../../../convex/lib/search/errors";
 import type { SearchResponse } from "../../../convex/search";
+import { visitorId } from "@/lib/visitor";
 
 export type SearchStatus =
   | { status: "loading" }
@@ -27,7 +28,7 @@ export function useSearch(query: string, testament?: "old" | "new", bookKey?: st
 
   useEffect(() => {
     let latest = true;
-    search({ query, filters: { testament, bookKey } }).then(
+    search({ query, filters: { testament, bookKey }, visitor: visitorId() }).then(
       (response) => {
         if (latest) setAnswer({ request, result: { status: "done", response } });
       },

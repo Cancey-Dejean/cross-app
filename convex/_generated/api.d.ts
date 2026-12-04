@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as crons from "../crons.js";
 import type * as embeddingAdmin from "../embeddingAdmin.js";
 import type * as embeddingCoverage from "../embeddingCoverage.js";
 import type * as embeddingJobs from "../embeddingJobs.js";
@@ -44,6 +45,7 @@ import type * as lib_search_deduplicate from "../lib/search/deduplicate.js";
 import type * as lib_search_errors from "../lib/search/errors.js";
 import type * as lib_search_filters from "../lib/search/filters.js";
 import type * as lib_search_hits from "../lib/search/hits.js";
+import type * as lib_search_limits from "../lib/search/limits.js";
 import type * as lib_search_query from "../lib/search/query.js";
 import type * as lib_search_rankFusion from "../lib/search/rankFusion.js";
 import type * as lib_search_reference from "../lib/search/reference.js";
@@ -58,6 +60,7 @@ import type * as rights from "../rights.js";
 import type * as scriptures from "../scriptures.js";
 import type * as search from "../search.js";
 import type * as searchFilters from "../searchFilters.js";
+import type * as searchLimits from "../searchLimits.js";
 
 import type {
   ApiFromModules,
@@ -66,6 +69,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  crons: typeof crons;
   embeddingAdmin: typeof embeddingAdmin;
   embeddingCoverage: typeof embeddingCoverage;
   embeddingJobs: typeof embeddingJobs;
@@ -102,6 +106,7 @@ declare const fullApi: ApiFromModules<{
   "lib/search/errors": typeof lib_search_errors;
   "lib/search/filters": typeof lib_search_filters;
   "lib/search/hits": typeof lib_search_hits;
+  "lib/search/limits": typeof lib_search_limits;
   "lib/search/query": typeof lib_search_query;
   "lib/search/rankFusion": typeof lib_search_rankFusion;
   "lib/search/reference": typeof lib_search_reference;
@@ -116,6 +121,7 @@ declare const fullApi: ApiFromModules<{
   scriptures: typeof scriptures;
   search: typeof search;
   searchFilters: typeof searchFilters;
+  searchLimits: typeof searchLimits;
 }>;
 
 /**
@@ -144,4 +150,6 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {};
+export declare const components: {
+  rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
+};

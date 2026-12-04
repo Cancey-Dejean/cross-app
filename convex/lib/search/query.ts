@@ -24,9 +24,21 @@ export function normalizeQuery(raw: string) {
     .trim();
 }
 
+/**
+ * Longer input is refused before any normalizing, so a huge argument costs
+ * little. Generous: spacing and combining marks may shrink a lot.
+ */
+export const MAX_RAW_LENGTH = QUERY_LIMITS.maxLength * 10;
+
 export function checkQuery(raw: string): QueryCheck {
-  const text = normalizeQuery(raw);
   const { minLength, maxLength } = QUERY_LIMITS;
+  const tooLong = {
+    ok: false,
+    reason: "too-long",
+    message: `Use ${maxLength} characters or fewer`,
+  } as const;
+  if (raw.length > MAX_RAW_LENGTH) return tooLong;
+  const text = normalizeQuery(raw);
   // Counted in characters a reader sees, not UTF-16 units.
   const length = [...text].length;
   if (length < minLength) {
@@ -36,13 +48,7 @@ export function checkQuery(raw: string): QueryCheck {
       message: `Type at least ${minLength} characters`,
     };
   }
-  if (length > maxLength) {
-    return {
-      ok: false,
-      reason: "too-long",
-      message: `Use ${maxLength} characters or fewer`,
-    };
-  }
+  if (length > maxLength) return tooLong;
   if (!/[\p{L}\p{N}]/u.test(text)) {
     return { ok: false, reason: "no-words", message: "Type a word, a question or a reference" };
   }

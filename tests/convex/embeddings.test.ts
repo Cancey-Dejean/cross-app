@@ -10,6 +10,7 @@ import {
 import {
   MAX_INPUTS,
   OPENAI_EMBEDDINGS_URL,
+  QUERY_TIMEOUT_MS,
 } from "../../convex/lib/embeddings/providers/openai";
 import { assertVector } from "../../convex/lib/embeddings/vectors";
 import { FetchError } from "../../convex/lib/retry";
@@ -158,6 +159,27 @@ describe("OpenAI response", () => {
 });
 
 describe("OpenAI errors", () => {
+  test("a query vector that takes too long is given up on", async () => {
+    vi.useFakeTimers();
+    try {
+      // Answers only when the request is aborted.
+      const send = vi.fn<typeof fetch>(
+        (_, init) =>
+          new Promise((_, fail) =>
+            init!.signal!.addEventListener("abort", () => fail(new Error("aborted"))),
+          ),
+      );
+      const pending = rejection(createProvider(MODEL, ENV, send).embedQuery("text"));
+      await vi.advanceTimersByTimeAsync(QUERY_TIMEOUT_MS - 1);
+      expect(send.mock.calls[0][1]!.signal!.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect((await pending).message).toBe("aborted");
+      expect(QUERY_TIMEOUT_MS).toBeLessThanOrEqual(5_000);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   test("a rate limit is retryable and keeps the requested wait", async () => {
     const send = reply({ error: { message: "Rate limit reached" } }, {
       status: 429,

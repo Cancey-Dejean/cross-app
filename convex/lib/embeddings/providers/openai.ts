@@ -24,6 +24,13 @@ const LIMITS = {
   errorDetail: true,
 };
 
+/**
+ * A searcher is waiting, so a query vector gets less time. Past it, search
+ * goes on with keyword results.
+ */
+export const QUERY_TIMEOUT_MS = 5_000;
+const QUERY_LIMITS = { ...LIMITS, timeoutMs: QUERY_TIMEOUT_MS, maxBytes: 200_000 };
+
 /** A response we cannot use. Retrying would not change it. */
 function rejected(message: string): never {
   throw new FetchError(`OpenAI embeddings: ${message}`, false);
@@ -34,7 +41,7 @@ export function openAiProvider(
   apiKey: string,
   send: typeof fetch = fetch,
 ): EmbeddingProvider {
-  async function embed(texts: readonly string[]) {
+  async function embed(texts: readonly string[], limits = LIMITS) {
     if (!texts.length || texts.length > MAX_INPUTS) {
       throw new Error(`Send 1 to ${MAX_INPUTS} texts, not ${texts.length}`);
     }
@@ -56,7 +63,7 @@ export function openAiProvider(
           encoding_format: "float",
         }),
       },
-      LIMITS,
+      limits,
       send,
     );
     return readResponse(body, texts.length, identity);
@@ -64,9 +71,9 @@ export function openAiProvider(
 
   return {
     identity,
-    embedDocuments: embed,
+    embedDocuments: (texts) => embed(texts),
     async embedQuery(text) {
-      const { vectors, tokens } = await embed([text]);
+      const { vectors, tokens } = await embed([text], QUERY_LIMITS);
       return { vector: vectors[0], tokens };
     },
   };
