@@ -3,7 +3,13 @@
 import { useState } from "react";
 
 import { ChapterBody } from "./chapter-body";
-import { anchorsOf, chapterItems, numberingNotes, type ChapterData } from "./chapter-items";
+import {
+  anchorsOf,
+  chapterItems,
+  compareHrefFor,
+  numberingNotes,
+  type ChapterData,
+} from "./chapter-items";
 import { useInitialVerseScroll, useTargetVerse } from "./use-target-verse";
 import { VerseBar } from "./verse-bar";
 
@@ -44,6 +50,10 @@ export function ChapterText({ data }: { data: ChapterData }) {
             ...(selectedMissing ? ["not in this translation"] : []),
             ...numberingNotes(data, selected),
           ]}
+          compareHref={compareHrefFor(
+            { book: data.book.slug, chapter: data.chapter, counterparts: data.counterparts },
+            selected,
+          )}
           takeFocus={keyboardPick === selected}
           onClear={() => {
             // Return focus to the verse that was selected.

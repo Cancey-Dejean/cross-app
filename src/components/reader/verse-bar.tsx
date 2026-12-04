@@ -3,7 +3,7 @@
 import { Link2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 import { clearTargetVerse } from "./use-target-verse";
 
@@ -11,6 +11,7 @@ import { clearTargetVerse } from "./use-target-verse";
 export function VerseBar({
   label,
   notes,
+  compareHref,
   takeFocus,
   onClear,
 }: {
@@ -18,6 +19,8 @@ export function VerseBar({
   label: string;
   /** How translations differ here, such as "not in the BSB". */
   notes: string[];
+  /** The comparison of this verse in every translation. */
+  compareHref: string;
   takeFocus: boolean;
   onClear: () => void;
 }) {
@@ -55,6 +58,13 @@ export function VerseBar({
           <Link2 data-icon="inline-start" aria-hidden />
           Copy link
         </Button>
+        {/* A plain link that looks like the other actions: it opens another page. */}
+        <a
+          href={compareHref}
+          className={buttonVariants({ variant: "outline", className: "h-11 border-input lg:h-9" })}
+        >
+          Compare
+        </a>
         <Button
           variant="ghost"
           aria-label="Clear selected verse"

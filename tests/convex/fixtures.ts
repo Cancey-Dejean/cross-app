@@ -2,6 +2,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { internal } from "../../convex/_generated/api";
+import type { MappingException } from "../../convex/lib/ingest/versification";
+import { testBackend } from "./setup";
+
 const root = join(process.cwd(), "tests/fixtures/scripture");
 export const RETRIEVED_AT = Date.UTC(2026, 10, 29);
 
@@ -22,3 +26,32 @@ export function allFixtures() {
       .map((file) => fixture(code, file.replace(".json", ""))),
   );
 }
+
+/** A test backend with both translations approved and every fixture imported. */
+export async function loadedBackend() {
+  const t = testBackend();
+  for (const code of ["BSB", "ENGWEBP"]) {
+    await t.mutation(internal.rights.approve, { code, reviewedBy: "tester" });
+  }
+  for (const input of allFixtures()) {
+    await t.mutation(internal.ingestion.chapter, input);
+  }
+  return t;
+}
+
+/**
+ * Synthetic mapping exceptions, for tests only: none is a reviewed mapping.
+ * Each pair is a source reference and the canonical keys it maps to.
+ */
+export const synthetic = (
+  translationCode: string,
+  type: MappingException["type"],
+  pairs: [string, string[]][],
+): MappingException[] =>
+  pairs.map(([sourceReference, canonicalKeys]) => ({
+    translationCode,
+    sourceReference,
+    canonicalKeys,
+    type,
+    evidence: "synthetic, for tests",
+  }));

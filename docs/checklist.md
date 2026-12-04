@@ -132,7 +132,8 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] Filters, the open passage and the reading panel kept in the address; Back and forward work (browser tests)
 - [x] Status line announces the count and mode; the results region is busy while searching; errors are alerts; axe finds no violations (browser tests)
 - [x] Only `search:search` and `search:reference` are public (tested)
-- [ ] Compare and Cross-references actions on each result (P5.2, Phase 6)
+- [x] Compare on each result (P5.2)
+- [ ] Cross-references on each result (Phase 6)
 - [x] Search limited per visitor (P4.5)
 
 ### P4.5 Protect the search endpoint (#36)
@@ -162,9 +163,20 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] Verse bar numbering notes reviewed as design (new wording, no new layout)
 - [ ] Real Safari and VoiceOver
 
+### P5.2 Parallel comparison (#39)
+- [x] `/compare/[book]/[chapter]` from [the approved design](design/reader-compare.md#comparison): one row per canonical verse, columns with pinned names from 1024px, labeled stacks below ([ADR 0008](decisions/0008-ingestion-and-reader.md#comparison-phase-5-p52))
+- [x] Cells lined up through `verseMappings`: missing, missing runs, other numbering, combined and cross-chapter cases tested with convex-test (the last three synthetic)
+- [x] Range and translations in the address; at least one translation stays chosen; an invalid range shows a message and the whole chapter (tested)
+- [x] Each shown translation credited with the approved wording and retrieval date
+- [x] Compare from the reader's pinned bar, its selected-verse bar and each search result
+- [x] Back and forward, keyboard, 375 px, axe and console checks in the browser tests
+- [ ] New wording for verses numbered differently or combined reviewed as design
+- [ ] Whether search results keep Open chapter beside Compare (owner)
+- [ ] Real Safari and VoiceOver
+
 ## Later phases
 
-- [ ] **5 Comparison:** parallel view, context
+- [ ] **5 Comparison:** context
 - [ ] **6 Relationships:** cross-reference import, related passages, graph
 - [ ] **7 Migration:** backfill, validation, activation and rollback
 - [ ] **8 Production:** deployment, rate limits, monitoring, privacy and licensing documents, runbook
@@ -177,7 +189,7 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | KJV samples remain public in Git history (no longer on `main` since the Phase 1 merge; `design/phase-0` deleted on 2026-12-03) | Owner's decision |
 | KJV UK rights unverified; the KJV stays disabled | Before the KJV is ever enabled |
 | Which countries the app serves (affects KJV) | Before the KJV is ever enabled |
-| Cross-reference credit wording; the comparison prototype still shows a placeholder | Phases 5 and 6 |
+| Cross-reference credit wording | Phase 6 |
 | Meaning of the cross-reference `score` | Phase 6 |
 | Cross-chapter cross-reference ranges | Phase 6 |
 | No combined verse or alternate canon seen in either full translation; the owner's review of the unmatched-verse report is pending | Before #26 is closed |
@@ -196,3 +208,4 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | Search panel focus on the first Tab cycle | Phase 4 |
 | Graph nodes are small on phones; no route from reader to graph | Phase 6 |
 | Embeddings dashboard, accounts, study tools and dark mode not designed | With their phases, or later |
+| The comparison's wording for verses numbered differently ("Romans 16:25 in the BSB") or combined ("part of verse 15") is new and unreviewed; real data has neither case yet | Next UI review |

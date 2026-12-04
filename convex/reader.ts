@@ -6,26 +6,10 @@ import { v } from "convex/values";
 
 import type { Doc, Id } from "./_generated/dataModel";
 import { query, type QueryCtx } from "./_generated/server";
+import { canonicalVerses, chapterContent, textsOf } from "./lib/chapters";
 import { counterpartsOf, type Holder } from "./lib/counterparts";
 import { findBook } from "./lib/ingest/books";
 import { readableTranslations } from "./lib/translations";
-
-function chapterContent(
-  ctx: QueryCtx,
-  translation: Doc<"translations">,
-  bookKey: string,
-  number: number,
-) {
-  return ctx.db
-    .query("chapterContents")
-    .withIndex("by_translation_and_chapter", (q) =>
-      q
-        .eq("translationId", translation._id)
-        .eq("bookKey", bookKey)
-        .eq("number", number),
-    )
-    .unique();
-}
 
 /** The books and chapter numbers a translation has, in canonical order. */
 async function contentsOf(ctx: QueryCtx, translation: Doc<"translations">) {
@@ -76,37 +60,19 @@ export const chapter = query({
       return layouts.get(key)!;
     };
     const content = await contentOf(current, book.key, args.chapter);
-    const canonicalChapter = await ctx.db
-      .query("chapters")
-      .withIndex("by_book_and_number", (q) =>
-        q.eq("bookId", book._id).eq("number", args.chapter),
-      )
-      .unique();
-    if (!content || !canonicalChapter) return null;
-
-    const canonical = await ctx.db
-      .query("verses")
-      .withIndex("by_chapter_and_order", (q) =>
-        q.eq("chapterId", canonicalChapter._id),
-      )
-      .collect();
+    const canonical = await canonicalVerses(ctx, book._id, args.chapter);
+    if (!content || !canonical) return null;
 
     // For each canonical verse, the translation's own text that covers it.
     const numbers = [];
     const texts = new Map<string, Doc<"verseTexts">>();
     const holders = new Map<Id<"verses">, Holder[]>();
     for (const verse of canonical) {
-      const mappings = await ctx.db
-        .query("verseMappings")
-        .withIndex("by_verse_and_order", (q) => q.eq("verseId", verse._id))
-        .collect();
       let source: string | null = null;
       const elsewhere: string[] = [];
       const held: Holder[] = [];
       holders.set(verse._id, held);
-      for (const mapping of mappings) {
-        const row = await ctx.db.get(mapping.verseTextId);
-        if (!row) continue;
+      for (const row of await textsOf(ctx, verse)) {
         if (translations.some((t) => t._id === row.translationId)) {
           held.push({ translationId: row.translationId, sourceReference: row.sourceReference });
         }
