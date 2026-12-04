@@ -43,7 +43,7 @@ Status: Accepted for P4.1 to P4.6, following plan sections 8, 11 and 12. Later P
 - Searches run from the browser, not while the page renders, and `/search` is not indexed. A narrow screen opens a passage in a bottom panel; from 1024px the chapter shows beside the results, with the matched verses marked.
 - Announcements: one status line gives the count and mode (“2 passages, keyword only”), the results region is `aria-busy` while searching, and errors are alerts.
 - A rate-limited search shows the wait from a `ConvexError` with `{ code: "rate-limited", retryAfterSeconds }` (`convex/lib/search/errors.ts`).
-- Not yet: Compare and Cross-references on each result. They wait for the comparison (P5.2) and the graph (Phase 6); results link to the chapter instead.
+- Each result has **Compare** (P5.2), which opens [the comparison](0008-ingestion-and-reader.md#comparison-phase-5-p52) at its marked verses. Cross-references wait for the graph (Phase 6); **Open chapter** stays until then.
 - The landing page says questions and topics are sent to OpenAI. In the code, only a text query that is not a reference is embedded, and only while a model is active.
 
 ## Protecting the search (P4.5)

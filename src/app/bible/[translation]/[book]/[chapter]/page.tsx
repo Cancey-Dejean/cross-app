@@ -71,8 +71,9 @@ export default async function ChapterPage({ params }: Props) {
         </p>
         <ChapterText data={data} />
         <Attribution
-          credit={data.translation.attribution}
-          retrievedAt={data.retrievedAt}
+          sources={[
+            { credit: data.translation.attribution, retrievedAt: data.retrievedAt },
+          ]}
         />
       </main>
     </div>

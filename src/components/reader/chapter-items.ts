@@ -6,7 +6,7 @@ import type { FunctionReturnType } from "convex/server";
 
 import type { api } from "../../../convex/_generated/api";
 import { joinParts, type Segment } from "../../../convex/lib/ingest/parse";
-import { chapterHref } from "../../../convex/lib/links";
+import { chapterHref, compareHref } from "../../../convex/lib/links";
 
 export { chapterHref };
 
@@ -210,4 +210,18 @@ export function numberingNotes(data: ChapterData, anchor: number): string[] {
       ? []
       : [`${place.bookTitle} ${place.chapter}:${place.verse} in the ${place.shortName}`];
   });
+}
+
+/**
+ * The comparison for this page: the targeted verse's canonical verse, or the
+ * whole chapter when no verse is targeted.
+ */
+export function compareHrefFor(
+  page: { book: string; chapter: number; counterparts: ChapterData["counterparts"] },
+  target: number | null,
+) {
+  const canonical = page.counterparts.find((c) => c.anchor === target)?.canonical;
+  return canonical
+    ? compareHref(canonical.book, canonical.chapter, { from: canonical.verse })
+    : compareHref(page.book, page.chapter);
 }

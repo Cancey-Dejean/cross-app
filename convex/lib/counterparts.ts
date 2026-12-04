@@ -31,7 +31,12 @@ export type Place = {
 };
 
 /** Every place a page anchor (`#verse-N`) has in the other translations. */
-export type Counterpart = { anchor: number; places: Place[] };
+export type Counterpart = {
+  anchor: number;
+  /** The canonical verse at the anchor, which the comparison numbers its rows by. */
+  canonical: { book: string; chapter: number; verse: number };
+  places: Place[];
+};
 
 const numberOf = (reference: string) => parseCanonicalKey(reference).verse;
 
@@ -127,7 +132,9 @@ export async function counterpartsOf(
   for (const [anchor, verse] of [...anchors].sort(([a], [b]) => a - b)) {
     const places = [];
     for (const translation of others) places.push(await placeIn(translation, verse));
-    result.push({ anchor, places });
+    const key = parseCanonicalKey(verse.key);
+    const canonical = { book: findBook(key.bookKey)!.slug, chapter: key.chapter, verse: key.verse };
+    result.push({ anchor, canonical, places });
   }
   return result;
 }

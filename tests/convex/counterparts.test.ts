@@ -5,30 +5,19 @@ import { beforeAll, describe, expect, test } from "vitest";
 
 import { api, internal } from "../../convex/_generated/api";
 import { importChapter } from "../../convex/lib/importChapter";
-import type { MappingException } from "../../convex/lib/ingest/versification";
 import {
   anchorsOf,
   chapterItems,
+  compareHrefFor,
   numberingNotes,
   placeIn,
   switchHref,
   type ChapterData,
 } from "../../src/components/reader/chapter-items";
-import { allFixtures, fixture } from "./fixtures";
-import { testBackend } from "./setup";
+import { fixture, loadedBackend as loaded, synthetic } from "./fixtures";
+import type { testBackend } from "./setup";
 
 type Backend = ReturnType<typeof testBackend>;
-
-async function loaded() {
-  const t = testBackend();
-  for (const code of ["BSB", "ENGWEBP"]) {
-    await t.mutation(internal.rights.approve, { code, reviewedBy: "tester" });
-  }
-  for (const input of allFixtures()) {
-    await t.mutation(internal.ingestion.chapter, input);
-  }
-  return t;
-}
 
 const reader = (t: Backend) => async (translation: string, book: string, chapter: number) =>
   (await t.query(api.reader.chapter, { translation, book, chapter }))!;
@@ -41,17 +30,8 @@ const page = (data: ChapterData) => ({
 });
 
 /** A synthetic exception: these verses are numbered differently. */
-const alternate = (
-  translationCode: string,
-  pairs: [string, string][],
-): MappingException[] =>
-  pairs.map(([sourceReference, canonicalKey]) => ({
-    translationCode,
-    sourceReference,
-    canonicalKeys: [canonicalKey],
-    type: "alternate",
-    evidence: "synthetic, for tests",
-  }));
+const alternate = (translationCode: string, pairs: [string, string][]) =>
+  synthetic(translationCode, "alternate", pairs.map(([from, to]) => [from, [to]]));
 
 describe("with the default mapping", () => {
   let read: ReturnType<typeof reader>;
@@ -74,6 +54,9 @@ describe("with the default mapping", () => {
     });
     expect(switchHref(page(bsb), "web", 31)).toBe("/bible/web/mark/7#verse-31");
     expect(numberingNotes(bsb, 31)).toEqual([]);
+    expect(compareHrefFor(page(bsb), 31)).toBe("/compare/mark/7?verses=31");
+    expect(compareHrefFor(page(bsb), null)).toBe("/compare/mark/7");
+    expect(compareHrefFor(page(bsb), 99)).toBe("/compare/mark/7");
   });
 
   test("a verse the other translation lacks lands on its note there", async () => {
@@ -159,6 +142,8 @@ describe("with alternate numbering", () => {
     const bsb = await read("bsb", "mark", 7);
     expect(switchHref(page(bsb), "web", 15)).toBe("/bible/web/mark/7#verse-16");
     expect(numberingNotes(bsb, 15)).toEqual(["Mark 7:16 in the WEB"]);
+    // The comparison's rows are canonical verses.
+    expect(compareHrefFor(page(bsb), 15)).toBe("/compare/mark/7?verses=16");
   });
 
   test("keeps the reference across chapters", async () => {

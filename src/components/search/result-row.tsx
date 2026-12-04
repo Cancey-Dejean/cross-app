@@ -2,6 +2,7 @@
 
 import { cva } from "class-variance-authority";
 
+import { compareHref } from "../../../convex/lib/links";
 import type { SearchHit } from "../../../convex/lib/search/hits";
 import { StateLink } from "./state-link";
 
@@ -55,6 +56,13 @@ export function ResultRow({
         </StateLink>
         <a href={hit.href} aria-label={`Open chapter: ${hit.label}`} className={action}>
           Open chapter
+        </a>
+        <a
+          href={compareHref(hit.chapter.book, hit.chapter.number, hit.marked)}
+          aria-label={`Compare: ${hit.label}`}
+          className={action}
+        >
+          Compare
         </a>
       </div>
     </li>

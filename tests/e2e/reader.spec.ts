@@ -54,14 +54,19 @@ test("browser back and forward move between targeted verses", async ({ page }) =
   await expect(bar(page)).toContainText("Mark 7:32");
 });
 
-test("works by keyboard", async ({ page }) => {
+test("works by keyboard", async ({ page, browserName }) => {
   await page.goto(MARK);
   await page.waitForLoadState("networkidle");
   await verseLink(page, 5).focus();
   await page.keyboard.press("Enter");
   const copy = page.getByRole("button", { name: "Copy link" });
   await expect(copy).toBeFocused();
-  await page.keyboard.press("Tab");
+  // WebKit on macOS skips links on Tab unless Option is held, as Safari does.
+  const tab = browserName === "webkit" ? "Alt+Tab" : "Tab";
+  await page.keyboard.press(tab);
+  await expect(bar(page).getByRole("link", { name: "Compare" })).toBeFocused();
+  await page.keyboard.press(tab);
+  await expect(page.getByRole("button", { name: "Clear selected verse" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(bar(page)).toBeHidden();
   await expect(verseLink(page, 5)).toBeFocused();
@@ -120,12 +125,12 @@ test("the menus change book and chapter", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Romans 14" })).toBeVisible();
 });
 
-test("shows the approved credit and keeps unbuilt links out", async ({ page }) => {
+test("shows the approved credit and keeps the unbuilt Search link out", async ({ page }) => {
   await page.goto("/bible/web/psalms/3");
   await expect(page.locator("main footer")).toHaveText(
     "World English Bible (WEB). Public domain. “World English Bible” is a trademark of eBible.org. Retrieved through the Free Use Bible API on November 29, 2026.",
   );
-  await expect(page.getByRole("link", { name: /compare|search/i })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /search/i })).toHaveCount(0);
 });
 
 test("does not animate scrolling, with or without reduced motion", async ({ page }) => {

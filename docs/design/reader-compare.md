@@ -23,6 +23,8 @@ These mirror the plan's `/bible/…` and `/compare/…` routes, with `/designs` 
 
 ## Comparison
 
+**In the app (Phase 5, P5.2):** `/compare/…` follows this design, with the differences listed in [ADR 0008](../decisions/0008-ingestion-and-reader.md#comparison-phase-5-p52): the reader's book and chapter menus, approved credits instead of the placeholder, no footnote quote in missing-verse cells, and two lines of new, unreviewed wording for verses numbered differently or combined. The reader's pinned and verse bars and each search result now link here.
+
 - One row per verse number. From 1024px, translations are columns with pinned names; below that, they stack under each verse and are labeled.
 - Chapter, verse range and translations are in the URL. At least one translation stays selected.
 - An invalid range shows a message and the whole chapter.
