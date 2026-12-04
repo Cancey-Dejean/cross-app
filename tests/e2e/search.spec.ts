@@ -23,6 +23,23 @@ test("searches from the landing page", async ({ page }) => {
   await expect(rowLink(page, "Deuteronomy 14:8")).toBeVisible();
 });
 
+test("searches from a landing page example", async ({ page }) => {
+  // The question is a constant shared by server and client components. If it
+  // is imported from a "use client" module, the server sees a client reference
+  // and the link points at the reference's source text instead.
+  const question = "What does the Bible say about eating pork?";
+  await page.goto("/");
+  const example = page.getByRole("link", { name: question, exact: true });
+  await expect(example).toHaveAttribute(
+    "href",
+    "/search?q=What+does+the+Bible+say+about+eating+pork%3F",
+  );
+  await example.click();
+  await expect(page).toHaveURL(/\/search\?q=What\+does\+the\+Bible\+say\+about\+eating\+pork%3F$/);
+  await expect(page.getByRole("searchbox")).toHaveValue(question);
+  await expect(status(page)).toHaveText("24 passages, keyword only");
+});
+
 test("checks the query before searching", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("searchbox").fill("a");

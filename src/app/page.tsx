@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { FeaturedPassage } from "@/components/search/featured-passage";
 import { SearchField } from "@/components/search/search-field";
-import { EXAMPLE_QUESTION } from "@/components/search/search-notices";
+import { EXAMPLE_QUESTION } from "@/components/search/examples";
 import { searchHref } from "@/lib/search-url";
 
 const EXAMPLES = [EXAMPLE_QUESTION, "swine", "Acts 10:9-16"];
