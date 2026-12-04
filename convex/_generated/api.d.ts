@@ -43,6 +43,7 @@ import type * as lib_search_books from "../lib/search/books.js";
 import type * as lib_search_corpus from "../lib/search/corpus.js";
 import type * as lib_search_deduplicate from "../lib/search/deduplicate.js";
 import type * as lib_search_errors from "../lib/search/errors.js";
+import type * as lib_search_evaluation from "../lib/search/evaluation.js";
 import type * as lib_search_filters from "../lib/search/filters.js";
 import type * as lib_search_hits from "../lib/search/hits.js";
 import type * as lib_search_limits from "../lib/search/limits.js";
@@ -59,6 +60,7 @@ import type * as reports from "../reports.js";
 import type * as rights from "../rights.js";
 import type * as scriptures from "../scriptures.js";
 import type * as search from "../search.js";
+import type * as searchEvaluation from "../searchEvaluation.js";
 import type * as searchFilters from "../searchFilters.js";
 import type * as searchLimits from "../searchLimits.js";
 
@@ -104,6 +106,7 @@ declare const fullApi: ApiFromModules<{
   "lib/search/corpus": typeof lib_search_corpus;
   "lib/search/deduplicate": typeof lib_search_deduplicate;
   "lib/search/errors": typeof lib_search_errors;
+  "lib/search/evaluation": typeof lib_search_evaluation;
   "lib/search/filters": typeof lib_search_filters;
   "lib/search/hits": typeof lib_search_hits;
   "lib/search/limits": typeof lib_search_limits;
@@ -120,6 +123,7 @@ declare const fullApi: ApiFromModules<{
   rights: typeof rights;
   scriptures: typeof scriptures;
   search: typeof search;
+  searchEvaluation: typeof searchEvaluation;
   searchFilters: typeof searchFilters;
   searchLimits: typeof searchLimits;
 }>;
