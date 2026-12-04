@@ -124,7 +124,7 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] Overlapping passages, and the same verses in another translation, folded into the better-ranked one by canonical verse (tested)
 - [x] At most 30 results per query, all returned at once; no stored copy of the query for paging
 - [x] When embeddings fail or no model is active, results come from keyword search alone and say why (tested)
-- [ ] Weights tuned on the evaluation set (P4.6)
+- [ ] Weights tuned on the evaluation set, once a hybrid baseline exists (P4.6)
 
 ### P4.4 Search landing and results (#35)
 - [x] `/` and `/search` built from [the approved design](design/search.md): landing, input error, hybrid, keyword-only, exact reference, reference not found, no results, filtered to nothing, show more, loading, failed and rate-limited states ([ADR 0009](decisions/0009-search.md))
@@ -143,6 +143,14 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] The OpenAI key is read only by Convex functions; no web app code names it (tested)
 - [x] No query stored or logged; limit rows older than a day deleted daily (tested)
 - [ ] Limits by IP address, budget alerts and usage monitoring (P8.2, P8.3)
+
+### P4.6 Search evaluation baseline (#37)
+- [x] Query set of 34 graded queries: references, keywords, questions, topics, ambiguous words and queries meant to find nothing, with every seed from plan section 12 ([search evaluation](search-evaluation.md))
+- [x] Recall@10, MRR, nDCG@10, duplicate rate and p50/p95 latency, scored on the public search's path (tested)
+- [ ] Query set reviewed by the owner
+- [x] Keyword-only baseline recorded on the dev deployment (2026-12-04, owner's approval): Recall@10 0.530, MRR 0.611, nDCG@10 0.501, duplicates 0, p50 163 ms, p95 284 ms ([results](search-evaluation.md))
+- [ ] Hybrid baseline, after the full embedding run (P3.4)
+- [ ] Aliases (pork, swine, pig) and fusion weights decided from the hybrid baseline
 
 ## Later phases
 

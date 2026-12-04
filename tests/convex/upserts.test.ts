@@ -211,6 +211,7 @@ test("every function outside reader.ts and search.ts is internal", async () => {
   const modules = await Promise.all([
     import("../../convex/searchFilters"),
     import("../../convex/searchLimits"),
+    import("../../convex/searchEvaluation"),
     import("../../convex/scriptures"),
     import("../../convex/embeddingAdmin"),
     import("../../convex/embeddingSearch"),

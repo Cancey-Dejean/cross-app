@@ -1,0 +1,384 @@
+{
+  "version": "1",
+  "status": "draft",
+  "reviewedBy": null,
+  "reviewedOn": null,
+  "about": "Queries and the passages a good search should find, graded 3 (answers it directly), 2 (closely related) or 1 (useful context). Drafted from the plan's seeds in P4.6; not exhaustive, and not yet reviewed by a person. References use BSB numbering.",
+  "queries": [
+    {
+      "id": "pork-question",
+      "category": "question",
+      "query": "What does the Bible say about eating pork?",
+      "judgments": [
+        { "reference": "Leviticus 11:7-8", "grade": 3 },
+        { "reference": "Deuteronomy 14:8", "grade": 3 },
+        { "reference": "Mark 7:14-23", "grade": 3 },
+        { "reference": "Acts 10:9-16", "grade": 3 },
+        { "reference": "Romans 14:14-20", "grade": 2 },
+        { "reference": "1 Timothy 4:3-5", "grade": 2 },
+        { "reference": "Colossians 2:16-17", "grade": 2 },
+        { "reference": "Isaiah 65:4", "grade": 1 },
+        { "reference": "Isaiah 66:17", "grade": 1 }
+      ],
+      "notes": "Acts 10 is also about Peter's welcome of Gentiles, not only food (plan section 8)."
+    },
+    {
+      "id": "swine-keyword",
+      "category": "keyword",
+      "query": "swine",
+      "judgments": [
+        { "reference": "Leviticus 11:7", "grade": 3 },
+        { "reference": "Deuteronomy 14:8", "grade": 3 },
+        { "reference": "Isaiah 65:4", "grade": 2 },
+        { "reference": "Isaiah 66:3", "grade": 2 },
+        { "reference": "Isaiah 66:17", "grade": 2 },
+        { "reference": "Matthew 7:6", "grade": 2 },
+        { "reference": "Matthew 8:30-32", "grade": 2 },
+        { "reference": "Mark 5:11-13", "grade": 2 },
+        { "reference": "Luke 8:32-33", "grade": 2 },
+        { "reference": "Luke 15:15-16", "grade": 2 },
+        { "reference": "Proverbs 11:22", "grade": 2 },
+        { "reference": "2 Peter 2:22", "grade": 2 }
+      ],
+      "notes": "The BSB mostly says \"pig\"; \"swine\" appears only in Matthew 7:6 and Isaiah 66:17. Compare with pigs-keyword when deciding on aliases."
+    },
+    {
+      "id": "pigs-keyword",
+      "category": "keyword",
+      "query": "pigs",
+      "judgments": [
+        { "reference": "Leviticus 11:7", "grade": 3 },
+        { "reference": "Deuteronomy 14:8", "grade": 3 },
+        { "reference": "Isaiah 65:4", "grade": 2 },
+        { "reference": "Isaiah 66:3", "grade": 2 },
+        { "reference": "Isaiah 66:17", "grade": 2 },
+        { "reference": "Matthew 7:6", "grade": 2 },
+        { "reference": "Matthew 8:30-32", "grade": 2 },
+        { "reference": "Mark 5:11-13", "grade": 2 },
+        { "reference": "Luke 8:32-33", "grade": 2 },
+        { "reference": "Luke 15:15-16", "grade": 2 },
+        { "reference": "Proverbs 11:22", "grade": 2 },
+        { "reference": "2 Peter 2:22", "grade": 2 }
+      ]
+    },
+    {
+      "id": "clean-food-nt",
+      "category": "topic",
+      "query": "clean and unclean food",
+      "filters": { "testament": "new" },
+      "judgments": [
+        { "reference": "Mark 7:14-23", "grade": 3 },
+        { "reference": "Acts 10:9-16", "grade": 3 },
+        { "reference": "Romans 14:14-20", "grade": 3 },
+        { "reference": "Acts 11:4-10", "grade": 2 },
+        { "reference": "1 Timothy 4:3-5", "grade": 2 },
+        { "reference": "Colossians 2:16-17", "grade": 2 },
+        { "reference": "Titus 1:15", "grade": 1 },
+        { "reference": "Hebrews 13:9", "grade": 1 }
+      ],
+      "notes": "Filtered to the New Testament."
+    },
+    {
+      "id": "forgive-question",
+      "category": "question",
+      "query": "What does the Bible say about forgiving others?",
+      "judgments": [
+        { "reference": "Matthew 6:14-15", "grade": 3 },
+        { "reference": "Matthew 18:21-35", "grade": 3 },
+        { "reference": "Ephesians 4:32", "grade": 3 },
+        { "reference": "Colossians 3:13", "grade": 3 },
+        { "reference": "Mark 11:25", "grade": 3 },
+        { "reference": "Luke 17:3-4", "grade": 3 },
+        { "reference": "Luke 6:37", "grade": 2 },
+        { "reference": "Luke 23:34", "grade": 1 }
+      ]
+    },
+    {
+      "id": "anxiety-question",
+      "category": "question",
+      "query": "What does the Bible say about anxiety?",
+      "judgments": [
+        { "reference": "Matthew 6:25-34", "grade": 3 },
+        { "reference": "Philippians 4:6-7", "grade": 3 },
+        { "reference": "1 Peter 5:7", "grade": 3 },
+        { "reference": "Luke 12:22-31", "grade": 3 },
+        { "reference": "Psalm 94:19", "grade": 2 },
+        { "reference": "Proverbs 12:25", "grade": 2 },
+        { "reference": "Psalm 55:22", "grade": 2 },
+        { "reference": "John 14:27", "grade": 2 }
+      ]
+    },
+    {
+      "id": "enemies-question",
+      "category": "question",
+      "query": "What does the Bible say about loving enemies?",
+      "judgments": [
+        { "reference": "Matthew 5:43-48", "grade": 3 },
+        { "reference": "Luke 6:27-36", "grade": 3 },
+        { "reference": "Romans 12:14-21", "grade": 3 },
+        { "reference": "Proverbs 25:21-22", "grade": 2 },
+        { "reference": "Exodus 23:4-5", "grade": 2 }
+      ]
+    },
+    {
+      "id": "death-question",
+      "category": "question",
+      "query": "What happens after we die?",
+      "judgments": [
+        { "reference": "2 Corinthians 5:1-8", "grade": 3 },
+        { "reference": "Philippians 1:21-23", "grade": 3 },
+        { "reference": "1 Thessalonians 4:13-18", "grade": 3 },
+        { "reference": "John 11:25-26", "grade": 3 },
+        { "reference": "Hebrews 9:27", "grade": 3 },
+        { "reference": "1 Corinthians 15:51-55", "grade": 3 },
+        { "reference": "Luke 23:43", "grade": 2 },
+        { "reference": "Daniel 12:2", "grade": 2 },
+        { "reference": "Ecclesiastes 12:7", "grade": 2 },
+        { "reference": "Revelation 21:4", "grade": 2 }
+      ]
+    },
+    {
+      "id": "anger-question",
+      "category": "question",
+      "query": "Is it wrong to be angry?",
+      "judgments": [
+        { "reference": "Ephesians 4:26-27", "grade": 3 },
+        { "reference": "James 1:19-20", "grade": 3 },
+        { "reference": "Matthew 5:21-22", "grade": 3 },
+        { "reference": "Psalm 4:4", "grade": 3 },
+        { "reference": "Proverbs 15:1", "grade": 2 },
+        { "reference": "Proverbs 29:11", "grade": 2 },
+        { "reference": "Colossians 3:8", "grade": 2 }
+      ],
+      "notes": "Negation-like phrasing: \"wrong\" must not be dropped."
+    },
+    {
+      "id": "poor-question",
+      "category": "question",
+      "query": "How should I treat the poor?",
+      "judgments": [
+        { "reference": "Proverbs 19:17", "grade": 3 },
+        { "reference": "Proverbs 14:31", "grade": 3 },
+        { "reference": "Deuteronomy 15:7-11", "grade": 3 },
+        { "reference": "Matthew 25:35-40", "grade": 3 },
+        { "reference": "Luke 14:12-14", "grade": 3 },
+        { "reference": "1 John 3:17", "grade": 3 },
+        { "reference": "James 2:1-7", "grade": 2 },
+        { "reference": "Galatians 2:10", "grade": 2 }
+      ]
+    },
+    {
+      "id": "divorce-topic",
+      "category": "topic",
+      "query": "marriage and divorce",
+      "judgments": [
+        { "reference": "Matthew 19:3-9", "grade": 3 },
+        { "reference": "Mark 10:2-12", "grade": 3 },
+        { "reference": "Malachi 2:13-16", "grade": 3 },
+        { "reference": "1 Corinthians 7:10-16", "grade": 3 },
+        { "reference": "Matthew 5:31-32", "grade": 3 },
+        { "reference": "Deuteronomy 24:1-4", "grade": 2 }
+      ]
+    },
+    {
+      "id": "parents-topic",
+      "category": "topic",
+      "query": "honor your father and mother",
+      "judgments": [
+        { "reference": "Exodus 20:12", "grade": 3 },
+        { "reference": "Deuteronomy 5:16", "grade": 3 },
+        { "reference": "Ephesians 6:1-3", "grade": 3 },
+        { "reference": "Matthew 15:4", "grade": 2 },
+        { "reference": "Mark 7:10", "grade": 2 },
+        { "reference": "Matthew 19:19", "grade": 2 },
+        { "reference": "Colossians 3:20", "grade": 2 }
+      ]
+    },
+    {
+      "id": "sabbath-topic",
+      "category": "topic",
+      "query": "Sabbath rest",
+      "judgments": [
+        { "reference": "Exodus 20:8-11", "grade": 3 },
+        { "reference": "Deuteronomy 5:12-15", "grade": 3 },
+        { "reference": "Mark 2:27-28", "grade": 3 },
+        { "reference": "Hebrews 4:9-10", "grade": 3 },
+        { "reference": "Genesis 2:2-3", "grade": 2 }
+      ]
+    },
+    {
+      "id": "faith-works-topic",
+      "category": "topic",
+      "query": "faith without works",
+      "judgments": [
+        { "reference": "James 2:14-26", "grade": 3 },
+        { "reference": "Ephesians 2:8-10", "grade": 2 },
+        { "reference": "Galatians 5:6", "grade": 1 }
+      ]
+    },
+    {
+      "id": "worry-tomorrow-topic",
+      "category": "topic",
+      "query": "worry about tomorrow",
+      "judgments": [
+        { "reference": "Matthew 6:34", "grade": 3 },
+        { "reference": "Matthew 6:25-33", "grade": 2 },
+        { "reference": "James 4:13-15", "grade": 2 }
+      ]
+    },
+    {
+      "id": "gods-love-topic",
+      "category": "topic",
+      "query": "God's love for the world",
+      "judgments": [
+        { "reference": "John 3:16", "grade": 3 },
+        { "reference": "Romans 5:8", "grade": 3 },
+        { "reference": "1 John 4:9-10", "grade": 3 },
+        { "reference": "1 John 4:16", "grade": 2 }
+      ]
+    },
+    {
+      "id": "mustard-seed-keyword",
+      "category": "keyword",
+      "query": "mustard seed",
+      "judgments": [
+        { "reference": "Matthew 13:31-32", "grade": 3 },
+        { "reference": "Mark 4:30-32", "grade": 3 },
+        { "reference": "Luke 13:18-19", "grade": 3 },
+        { "reference": "Matthew 17:20", "grade": 3 },
+        { "reference": "Luke 17:6", "grade": 3 }
+      ]
+    },
+    {
+      "id": "shepherd-keyword",
+      "category": "keyword",
+      "query": "The Lord is my shepherd",
+      "judgments": [
+        { "reference": "Psalm 23:1", "grade": 3 },
+        { "reference": "John 10:11-16", "grade": 2 },
+        { "reference": "Isaiah 40:11", "grade": 1 }
+      ]
+    },
+    {
+      "id": "way-truth-life-keyword",
+      "category": "keyword",
+      "query": "the way and the truth and the life",
+      "judgments": [{ "reference": "John 14:6", "grade": 3 }]
+    },
+    {
+      "id": "jesus-wept-keyword",
+      "category": "keyword",
+      "query": "Jesus wept",
+      "judgments": [
+        { "reference": "John 11:35", "grade": 3 },
+        { "reference": "Luke 19:41", "grade": 2 }
+      ]
+    },
+    {
+      "id": "love-patient-keyword",
+      "category": "keyword",
+      "query": "love is patient",
+      "judgments": [{ "reference": "1 Corinthians 13:4-7", "grade": 3 }]
+    },
+    {
+      "id": "good-samaritan-story",
+      "category": "topic",
+      "query": "good Samaritan",
+      "judgments": [{ "reference": "Luke 10:25-37", "grade": 3 }]
+    },
+    {
+      "id": "prodigal-son-story",
+      "category": "topic",
+      "query": "prodigal son",
+      "judgments": [{ "reference": "Luke 15:11-32", "grade": 3 }],
+      "notes": "The text never says \"prodigal\": a test of search by meaning."
+    },
+    {
+      "id": "isaac-story",
+      "category": "topic",
+      "query": "Abraham sacrifices Isaac",
+      "judgments": [
+        { "reference": "Genesis 22:1-19", "grade": 3 },
+        { "reference": "Hebrews 11:17-19", "grade": 2 },
+        { "reference": "James 2:21-23", "grade": 2 }
+      ]
+    },
+    {
+      "id": "goliath-story",
+      "category": "topic",
+      "query": "David and Goliath",
+      "judgments": [{ "reference": "1 Samuel 17", "grade": 3 }]
+    },
+    {
+      "id": "peter-vision-story",
+      "category": "topic",
+      "query": "Peter's vision of the sheet",
+      "judgments": [
+        { "reference": "Acts 10:9-16", "grade": 3 },
+        { "reference": "Acts 11:4-10", "grade": 3 }
+      ]
+    },
+    {
+      "id": "light-ambiguous",
+      "category": "ambiguous",
+      "query": "light",
+      "judgments": [
+        { "reference": "John 8:12", "grade": 3 },
+        { "reference": "Genesis 1:3-5", "grade": 3 },
+        { "reference": "Matthew 5:14-16", "grade": 3 },
+        { "reference": "Psalm 119:105", "grade": 3 },
+        { "reference": "1 John 1:5-7", "grade": 3 }
+      ],
+      "notes": "Many good answers; these are samples, so recall here is a floor."
+    },
+    {
+      "id": "grace-ambiguous",
+      "category": "ambiguous",
+      "query": "grace",
+      "judgments": [
+        { "reference": "Ephesians 2:8-9", "grade": 3 },
+        { "reference": "2 Corinthians 12:9", "grade": 3 },
+        { "reference": "Romans 3:23-24", "grade": 3 },
+        { "reference": "Titus 2:11", "grade": 3 },
+        { "reference": "John 1:16-17", "grade": 2 }
+      ],
+      "notes": "Many good answers; these are samples, so recall here is a floor."
+    },
+    {
+      "id": "john-3-16-reference",
+      "category": "reference",
+      "query": "John 3:16",
+      "judgments": [{ "reference": "John 3:16", "grade": 3 }]
+    },
+    {
+      "id": "romans-8-28-reference",
+      "category": "reference",
+      "query": "Rom 8:28",
+      "judgments": [{ "reference": "Romans 8:28", "grade": 3 }]
+    },
+    {
+      "id": "psalm-23-reference",
+      "category": "reference",
+      "query": "Ps 23",
+      "judgments": [{ "reference": "Psalm 23", "grade": 3 }]
+    },
+    {
+      "id": "love-chapter-reference",
+      "category": "reference",
+      "query": "1 Cor 13:4-7",
+      "judgments": [{ "reference": "1 Corinthians 13:4-7", "grade": 3 }]
+    },
+    {
+      "id": "quantum-no-result",
+      "category": "no-result",
+      "query": "quantum computing",
+      "judgments": []
+    },
+    {
+      "id": "pizza-no-result",
+      "category": "no-result",
+      "query": "best pizza in New York",
+      "judgments": []
+    }
+  ]
+}

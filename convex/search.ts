@@ -321,14 +321,25 @@ export const search = action({
   args: { query: v.string(), filters: searchFilters, visitor: v.string() },
   handler: async (ctx, { query, filters, visitor }): Promise<SearchResponse> => {
     await ctx.runMutation(internal.searchLimits.admitSearch, { visitor });
-    const asReference: SearchResponse | null = await ctx.runQuery(api.search.reference, {
-      query,
-    });
-    if (asReference) return asReference;
-    const ranked = await rankText(ctx, { query, filters, metered: true });
-    const results: SearchHit[] = await ctx.runQuery(internal.search.hits, {
-      items: ranked.results.map(({ passageId, matchType }) => ({ passageId, matchType })),
-    });
-    return { kind: "results", mode: ranked.mode, results };
+    return answer(ctx, { query, filters, metered: true });
   },
 });
+
+/**
+ * What the public search answers, after its limits: the reference, or ranked
+ * text results. Evaluation (`searchEvaluation.ts`) runs the same path.
+ */
+export async function answer(
+  ctx: ActionCtx,
+  args: Omit<TextQuery, "limit">,
+): Promise<SearchResponse> {
+  const asReference: SearchResponse | null = await ctx.runQuery(api.search.reference, {
+    query: args.query,
+  });
+  if (asReference) return asReference;
+  const ranked = await rankText(ctx, args);
+  const results: SearchHit[] = await ctx.runQuery(internal.search.hits, {
+    items: ranked.results.map(({ passageId, matchType }) => ({ passageId, matchType })),
+  });
+  return { kind: "results", mode: ranked.mode, results };
+}

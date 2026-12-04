@@ -1,0 +1,864 @@
+{
+  "date": "2026-12-04",
+  "dataset": {
+    "version": "1",
+    "status": "draft",
+    "reviewedBy": null,
+    "reviewedOn": null
+  },
+  "byCategory": {
+    "ambiguous": {
+      "duplicateRate": 0,
+      "latencyMs": {
+        "p50": 148,
+        "p95": 150
+      },
+      "mrr": 0.35,
+      "ndcgAt10": 0.1151732707622565,
+      "noJudgmentsWithResults": 0,
+      "queries": 2,
+      "recallAt10": 0.2
+    },
+    "keyword": {
+      "duplicateRate": 0,
+      "latencyMs": {
+        "p50": 179,
+        "p95": 186
+      },
+      "mrr": 1,
+      "ndcgAt10": 0.7871627376004567,
+      "noJudgmentsWithResults": 0,
+      "queries": 7,
+      "recallAt10": 0.7976190476190477
+    },
+    "no-result": {
+      "duplicateRate": 0,
+      "latencyMs": {
+        "p50": 32,
+        "p95": 170
+      },
+      "mrr": null,
+      "ndcgAt10": null,
+      "noJudgmentsWithResults": 1,
+      "queries": 2,
+      "recallAt10": null
+    },
+    "question": {
+      "duplicateRate": 0,
+      "latencyMs": {
+        "p50": 195,
+        "p95": 389
+      },
+      "mrr": 0.014285714285714287,
+      "ndcgAt10": 0.01076617866415673,
+      "noJudgmentsWithResults": 0,
+      "queries": 7,
+      "recallAt10": 0.014285714285714287
+    },
+    "reference": {
+      "duplicateRate": 0,
+      "latencyMs": {
+        "p50": 76,
+        "p95": 284
+      },
+      "mrr": 1,
+      "ndcgAt10": 1,
+      "noJudgmentsWithResults": 0,
+      "queries": 4,
+      "recallAt10": 1
+    },
+    "topic": {
+      "duplicateRate": 0,
+      "latencyMs": {
+        "p50": 180,
+        "p95": 205
+      },
+      "mrr": 0.6458333333333334,
+      "ndcgAt10": 0.5179751826588032,
+      "noJudgmentsWithResults": 0,
+      "queries": 12,
+      "recallAt10": 0.5742063492063493
+    }
+  },
+  "model": null,
+  "modes": {
+    "keyword": 30,
+    "reference": 4
+  },
+  "queries": [
+    {
+      "category": "question",
+      "duplicateRate": 0,
+      "id": "pork-question",
+      "kind": "results",
+      "latencyMs": 389,
+      "mode": "keyword",
+      "ndcg": 0,
+      "recall": 0,
+      "reciprocalRank": 0,
+      "returned": 30,
+      "top": [
+        "Matthew 15:20",
+        "Job 22:13",
+        "Matthew 16:15",
+        "Romans 4:3",
+        "Matthew 10:19",
+        "Matthew 11:18",
+        "Proverbs 24:12",
+        "Job 21:21",
+        "Luke 7:33",
+        "Isaiah 45:9"
+      ]
+    },
+    {
+      "category": "keyword",
+      "duplicateRate": 0,
+      "id": "swine-keyword",
+      "kind": "results",
+      "latencyMs": 66,
+      "mode": "keyword",
+      "ndcg": 0.24276535059735158,
+      "recall": 0.16666666666666666,
+      "reciprocalRank": 1,
+      "returned": 2,
+      "top": [
+        "Matthew 7:6",
+        "Isaiah 66:17"
+      ]
+    },
+    {
+      "category": "keyword",
+      "duplicateRate": 0,
+      "id": "pigs-keyword",
+      "kind": "results",
+      "latencyMs": 138,
+      "mode": "keyword",
+      "ndcg": 0.4089566096364697,
+      "recall": 0.4166666666666667,
+      "reciprocalRank": 1,
+      "returned": 15,
+      "top": [
+        "Luke 8:32",
+        "Matthew 8:30",
+        "Mark 5:11",
+        "Mark 5:12",
+        "Matthew 8:31",
+        "Mark 5:16",
+        "Luke 8:34",
+        "Isaiah 65:4",
+        "Luke 15:16",
+        "Matthew 8:33"
+      ]
+    },
+    {
+      "category": "topic",
+      "duplicateRate": 0,
+      "id": "clean-food-nt",
+      "kind": "results",
+      "latencyMs": 205,
+      "mode": "keyword",
+      "ndcg": 0.41476968431276995,
+      "recall": 0.3333333333333333,
+      "reciprocalRank": 0.5,
+      "returned": 30,
+      "top": [
+        "Hebrews 9:13",
+        "Mark 7:19",
+        "Romans 14:20",
+        "Matthew 23:26",
+        "John 13:10",
+        "Romans 14:14",
+        "Luke 11:24–26",
+        "Matthew 12:43–45",
+        "Revelation 18:2",
+        "Matthew 27:59"
+      ]
+    },
+    {
+      "category": "question",
+      "duplicateRate": 0,
+      "id": "forgive-question",
+      "kind": "results",
+      "latencyMs": 147,
+      "mode": "keyword",
+      "ndcg": 0,
+      "recall": 0,
+      "reciprocalRank": 0,
+      "returned": 30,
+      "top": [
+        "Mark 8:27–30",
+        "Luke 9:18–20",
+        "Job 22:13",
+        "Matthew 16:14",
+        "Matthew 16:15",
+        "Romans 4:3",
+        "Matthew 10:19",
+        "Proverbs 24:12",
+        "Job 21:21",
+        "Isaiah 45:9"
+      ]
+    },
+    {
+      "category": "question",
+      "duplicateRate": 0,
+      "id": "anxiety-question",
+      "kind": "results",
+      "latencyMs": 156,
+      "mode": "keyword",
+      "ndcg": 0,
+      "recall": 0,
+      "reciprocalRank": 0,
+      "returned": 30,
+      "top": [
+        "Job 22:13",
+        "Matthew 16:15",
+        "Luke 21:26",
+        "Romans 4:3",
+        "Matthew 10:19",
+        "Proverbs 24:12",
+        "Job 21:21",
+        "Isaiah 45:9",
+        "Luke 9:20",
+        "Mark 8:29"
+      ]
+    },
+    {
+      "category": "question",
+      "duplicateRate": 0,
+      "id": "enemies-question",
+      "kind": "results",
+      "latencyMs": 150,
+      "mode": "keyword",
+      "ndcg": 0,
+      "recall": 0,
+      "reciprocalRank": 0,
+      "returned": 30,
+      "top": [
+        "Job 22:13",
+        "Psalms 118:1–4",
+        "Joshua 7:8",
+        "Matthew 16:15",
+        "Romans 4:3",
+        "Psalms 136:24",
+        "Matthew 10:19",
+        "Proverbs 24:12",
+        "Job 21:21",
+        "Isaiah 45:9"
+      ]
+    },
+    {
+      "category": "question",
+      "duplicateRate": 0,
+      "id": "death-question",
+      "kind": "results",
+      "latencyMs": 195,
+      "mode": "keyword",
+      "ndcg": 0.07536325064909712,
+      "recall": 0.1,
+      "reciprocalRank": 0.1,
+      "returned": 30,
+      "top": [
+        "Philippians 2:23",
+        "Romans 14:8",
+        "Exodus 22:3",
+        "Ezra 9:10",
+        "Luke 12:54",
+        "2 Kings 7:4",
+        "Deuteronomy 5:25",
+        "1 Corinthians 15:32",
+        "Judges 13:22",
+        "Hebrews 9:27"
+      ]
+    },
+    {
+      "category": "question",
+      "duplicateRate": 0,
+      "id": "anger-question",
+      "kind": "results",
+      "latencyMs": 203,
+      "mode": "keyword",
+      "ndcg": 0,
+      "recall": 0,
+      "reciprocalRank": 0,
+      "returned": 30,
+      "top": [
+        "Malachi 1:8",
+        "Colossians 3:25",
+        "Romans 14:20",
+        "Proverbs 28:24",
+        "Job 34:10",
+        "1 Peter 2:20",
+        "Jonah 4:9",
+        "Jonah 4:4",
+        "1 Chronicles 13:11",
+        "2 Samuel 6:8"
+      ]
+    },
+    {
+      "category": "question",
+      "duplicateRate": 0,
+      "id": "poor-question",
+      "kind": "results",
+      "latencyMs": 237,
+      "mode": "keyword",
+      "ndcg": 0,
+      "recall": 0,
+      "reciprocalRank": 0,
+      "returned": 30,
+      "top": [
+        "Hosea 11:8",
+        "Numbers 14:11",
+        "1 Corinthians 16:11",
+        "Matthew 18:35",
+        "Numbers 11:15",
+        "Deuteronomy 20:15",
+        "2 Samuel 19:34",
+        "Joshua 9:20",
+        "Judges 1:24",
+        "2 Samuel 2:22"
+      ]
+    },
+    {
+      "category": "topic",
+      "duplicateRate": 0,
+      "id": "divorce-topic",
+      "kind": "results",
+      "latencyMs": 204,
+      "mode": "keyword",
+      "ndcg": 0.8499947471101571,
+      "recall": 0.8333333333333334,
+      "reciprocalRank": 1,
+      "returned": 30,
+      "top": [
+        "Matthew 5:31–32",
+        "Malachi 2:16",
+        "Deuteronomy 22:28–30",
+        "Luke 16:18",
+        "Hebrews 13:4",
+        "Mark 10:4",
+        "1 Corinthians 7:13",
+        "Matthew 19:7",
+        "Matthew 1:19",
+        "Mark 10:2"
+      ]
+    },
+    {
+      "category": "topic",
+      "duplicateRate": 0,
+      "id": "parents-topic",
+      "kind": "results",
+      "latencyMs": 187,
+      "mode": "keyword",
+      "ndcg": 0.7317065119008472,
+      "recall": 0.8571428571428571,
+      "reciprocalRank": 1,
+      "returned": 30,
+      "top": [
+        "Matthew 19:19",
+        "Mark 7:10",
+        "Matthew 15:4",
+        "Ephesians 6:2",
+        "Exodus 20:12",
+        "Luke 18:20",
+        "Matthew 15:6",
+        "Mark 10:19",
+        "Deuteronomy 5:16",
+        "John 5:23"
+      ]
+    },
+    {
+      "category": "topic",
+      "duplicateRate": 0,
+      "id": "sabbath-topic",
+      "kind": "results",
+      "latencyMs": 180,
+      "mode": "keyword",
+      "ndcg": 0.3666495063604039,
+      "recall": 0.2,
+      "reciprocalRank": 1,
+      "returned": 30,
+      "top": [
+        "Hebrews 4:9",
+        "Leviticus 25:4",
+        "Leviticus 16:31",
+        "Leviticus 23:32",
+        "Exodus 31:15",
+        "Leviticus 23:3",
+        "2 Chronicles 36:21",
+        "Luke 23:56",
+        "Hebrews 4:10",
+        "Exodus 35:2"
+      ]
+    },
+    {
+      "category": "topic",
+      "duplicateRate": 0,
+      "id": "faith-works-topic",
+      "kind": "results",
+      "latencyMs": 159,
+      "mode": "keyword",
+      "ndcg": 0.47020199776783905,
+      "recall": 0.5,
+      "reciprocalRank": 0.5,
+      "returned": 30,
+      "top": [
+        "Galatians 2:16",
+        "James 2:26",
+        "Romans 3:28",
+        "James 2:18",
+        "Romans 14:1",
+        "Romans 3:27",
+        "James 2:20",
+        "Romans 9:32",
+        "Galatians 3:2",
+        "Hebrews 6:1"
+      ]
+    },
+    {
+      "category": "topic",
+      "duplicateRate": 0,
+      "id": "worry-tomorrow-topic",
+      "kind": "results",
+      "latencyMs": 180,
+      "mode": "keyword",
+      "ndcg": 0.7763672830184426,
+      "recall": 0.6666666666666666,
+      "reciprocalRank": 1,
+      "returned": 30,
+      "top": [
+        "Matthew 6:34",
+        "Luke 12:29",
+        "Luke 12:26",
+        "Luke 12:22",
+        "Luke 12:11",
+        "Matthew 6:28",
+        "Matthew 6:25",
+        "Proverbs 27:1",
+        "Matthew 10:19",
+        "1 Samuel 9:20"
+      ]
+    },
+    {
+      "category": "topic",
+      "duplicateRate": 0,
+      "id": "gods-love-topic",
+      "kind": "results",
+      "latencyMs": 181,
+      "mode": "keyword",
+      "ndcg": 0.5244149735546533,
+      "recall": 0.5,
+      "reciprocalRank": 1,
+      "returned": 30,
+      "top": [
+        "1 John 4:9",
+        "1 John 2:15–17",
+        "1 John 4:15–21",
+        "John 15:19",
+        "Ephesians 1:4",
+        "2 Corinthians 1:12",
+        "1 Corinthians 3:19",
+        "2 Thessalonians 3:5",
+        "1 John 5:1–8",
+        "John 3:17"
+      ]
+    },
+    {
+      "category": "keyword",
+      "duplicateRate": 0,
+      "id": "mustard-seed-keyword",
+      "kind": "results",
+      "latencyMs": 157,
+      "mode": "keyword",
+      "ndcg": 0.9896062251871524,
+      "recall": 1,
+      "reciprocalRank": 1,
+      "returned": 28,
+      "top": [
+        "Mark 4:31",
+        "Matthew 13:31",
+        "Luke 13:19",
+        "Luke 17:6",
+        "Matthew 13:7",
+        "Matthew 17:20",
+        "Luke 8:7",
+        "Mark 4:7",
+        "Galatians 3:16",
+        "Leviticus 11:37"
+      ]
+    },
+    {
+      "category": "keyword",
+      "duplicateRate": 0,
+      "id": "shepherd-keyword",
+      "kind": "results",
+      "latencyMs": 183,
+      "mode": "keyword",
+      "ndcg": 0.8688109777822237,
+      "recall": 1,
+      "reciprocalRank": 1,
+      "returned": 30,
+      "top": [
+        "Psalms 23:1",
+        "Zechariah 13:7",
+        "Ezekiel 34:8",
+        "Psalms 28:7–9",
+        "John 10:14",
+        "Ezekiel 34:23",
+        "Hosea 4:16",
+        "John 21:16",
+        "John 10:2",
+        "Genesis 48:15"
+      ]
+    },
+    {
+      "category": "keyword",
+      "duplicateRate": 0,
+      "id": "way-truth-life-keyword",
+      "kind": "results",
+      "latencyMs": 179,
+      "mode": "keyword",
+      "ndcg": 1,
+      "recall": 1,
+      "reciprocalRank": 1,
+      "returned": 30,
+      "top": [
+        "John 14:6",
+        "2 Peter 2:2",
+        "Psalms 119:30",
+        "Genesis 9:5",
+        "Luke 20:21",
+        "Jeremiah 21:8",
+        "3 John 1:1–4",
+        "Matthew 7:14",
+        "Psalms 86:11",
+        "Proverbs 16:17"
+      ]
+    },
+    {
+      "category": "keyword",
+      "duplicateRate": 0,
+      "id": "jesus-wept-keyword",
+      "kind": "results",
+      "latencyMs": 186,
+      "mode": "keyword",
+      "ndcg": 1,
+      "recall": 1,
+      "reciprocalRank": 1,
+      "returned": 30,
+      "top": [
+        "John 11:35",
+        "Luke 19:41",
+        "Matthew 26:75",
+        "Genesis 45:14",
+        "2 Samuel 3:32",
+        "Mark 14:72",
+        "Luke 22:62",
+        "Genesis 29:11",
+        "Psalms 69:10",
+        "Acts 20:37"
+      ]
+    },
+    {
+      "category": "keyword",
+      "duplicateRate": 0,
+      "id": "love-patient-keyword",
+      "kind": "results",
+      "latencyMs": 185,
+      "mode": "keyword",
+      "ndcg": 1,
+      "recall": 1,
+      "reciprocalRank": 1,
+      "returned": 30,
+      "top": [
+        "1 Corinthians 13:4",
+        "Romans 12:9–13",
+        "James 5:7",
+        "James 5:8",
+        "Ecclesiastes 7:8",
+        "Job 6:11",
+        "Luke 21:19",
+        "2 Peter 3:9",
+        "Proverbs 14:29",
+        "2 Corinthians 1:6"
+      ]
+    },
+    {
+      "category": "topic",
+      "duplicateRate": 0,
+      "id": "good-samaritan-story",
+      "kind": "results",
+      "latencyMs": 163,
+      "mode": "keyword",
+      "ndcg": 0.43067655807339306,
+      "recall": 1,
+      "reciprocalRank": 0.25,
+      "returned": 30,
+      "top": [
+        "John 4:9",
+        "Luke 17:16",
+        "John 4:7",
+        "Luke 10:33",
+        "John 8:48",
+        "Acts 8:25",
+        "1 Corinthians 10:24",
+        "Psalms 119:68",
+        "Psalms 38:20",
+        "Matthew 12:35"
+      ]
+    },
+    {
+      "category": "topic",
+      "duplicateRate": 0,
+      "id": "prodigal-son-story",
+      "kind": "results",
+      "latencyMs": 181,
+      "mode": "keyword",
+      "ndcg": 0,
+      "recall": 0,
+      "reciprocalRank": 0,
+      "returned": 30,
+      "top": [
+        "Song of Songs 1:1",
+        "Psalms 137:3",
+        "Judges 5:1",
+        "1 Chronicles 6:31–38",
+        "Judges 5:12",
+        "Deuteronomy 32:44",
+        "1 Chronicles 7:17",
+        "1 Chronicles 5:14",
+        "1 Chronicles 6:28–30",
+        "1 Chronicles 6:15–21"
+      ]
+    },
+    {
+      "category": "topic",
+      "duplicateRate": 0,
+      "id": "isaac-story",
+      "kind": "results",
+      "latencyMs": 158,
+      "mode": "keyword",
+      "ndcg": 0,
+      "recall": 0,
+      "reciprocalRank": 0,
+      "returned": 30,
+      "top": [
+        "Genesis 25:19",
+        "1 Chronicles 1:34",
+        "Genesis 25:5",
+        "1 Chronicles 1:28",
+        "Matthew 1:2",
+        "Genesis 35:27",
+        "Acts 7:8",
+        "Psalms 105:9",
+        "1 Chronicles 16:16",
+        "Genesis 21:3"
+      ]
+    },
+    {
+      "category": "topic",
+      "duplicateRate": 0,
+      "id": "goliath-story",
+      "kind": "results",
+      "latencyMs": 161,
+      "mode": "keyword",
+      "ndcg": 1,
+      "recall": 1,
+      "reciprocalRank": 1,
+      "returned": 30,
+      "top": [
+        "1 Samuel 17:54",
+        "1 Samuel 17:23",
+        "1 Samuel 17:24",
+        "1 Samuel 22:10",
+        "1 Samuel 21:9",
+        "1 Samuel 17:4",
+        "1 Chronicles 20:5",
+        "2 Samuel 21:19",
+        "1 Samuel 17:8",
+        "1 Chronicles 21:21"
+      ]
+    },
+    {
+      "category": "topic",
+      "duplicateRate": 0,
+      "id": "peter-vision-story",
+      "kind": "results",
+      "latencyMs": 151,
+      "mode": "keyword",
+      "ndcg": 0.6509209298071325,
+      "recall": 1,
+      "reciprocalRank": 0.5,
+      "returned": 30,
+      "top": [
+        "Acts 10:17",
+        "Acts 11:5",
+        "Acts 10:19",
+        "Acts 10:9–16",
+        "Acts 12:9",
+        "Matthew 8:14",
+        "John 1:40",
+        "Isaiah 25:7",
+        "John 6:8",
+        "Acts 12:14"
+      ]
+    },
+    {
+      "category": "ambiguous",
+      "duplicateRate": 0,
+      "id": "light-ambiguous",
+      "kind": "results",
+      "latencyMs": 150,
+      "mode": "keyword",
+      "ndcg": 0.13120507751234178,
+      "recall": 0.2,
+      "reciprocalRank": 0.2,
+      "returned": 30,
+      "top": [
+        "Psalms 18:28",
+        "Genesis 1:16",
+        "Luke 11:33",
+        "Luke 8:16",
+        "Genesis 1:3",
+        "John 1:9",
+        "John 1:8",
+        "Psalms 36:9",
+        "Exodus 35:14",
+        "Luke 17:24"
+      ]
+    },
+    {
+      "category": "ambiguous",
+      "duplicateRate": 0,
+      "id": "grace-ambiguous",
+      "kind": "results",
+      "latencyMs": 148,
+      "mode": "keyword",
+      "ndcg": 0.09914146401217121,
+      "recall": 0.2,
+      "reciprocalRank": 0.5,
+      "returned": 30,
+      "top": [
+        "Romans 11:6",
+        "John 1:16",
+        "James 4:6",
+        "1 Corinthians 15:10",
+        "Hebrews 13:25",
+        "Hebrews 4:16",
+        "Zechariah 4:7",
+        "1 Corinthians 16:23",
+        "1 Thessalonians 5:28",
+        "Proverbs 3:34"
+      ]
+    },
+    {
+      "category": "reference",
+      "duplicateRate": 0,
+      "id": "john-3-16-reference",
+      "kind": "results",
+      "latencyMs": 76,
+      "mode": "reference",
+      "ndcg": 1,
+      "recall": 1,
+      "reciprocalRank": 1,
+      "returned": 1,
+      "top": [
+        "John 3:16"
+      ]
+    },
+    {
+      "category": "reference",
+      "duplicateRate": 0,
+      "id": "romans-8-28-reference",
+      "kind": "results",
+      "latencyMs": 59,
+      "mode": "reference",
+      "ndcg": 1,
+      "recall": 1,
+      "reciprocalRank": 1,
+      "returned": 1,
+      "top": [
+        "Romans 8:28"
+      ]
+    },
+    {
+      "category": "reference",
+      "duplicateRate": 0,
+      "id": "psalm-23-reference",
+      "kind": "results",
+      "latencyMs": 284,
+      "mode": "reference",
+      "ndcg": 1,
+      "recall": 1,
+      "reciprocalRank": 1,
+      "returned": 1,
+      "top": [
+        "Psalms 23"
+      ]
+    },
+    {
+      "category": "reference",
+      "duplicateRate": 0,
+      "id": "love-chapter-reference",
+      "kind": "results",
+      "latencyMs": 87,
+      "mode": "reference",
+      "ndcg": 1,
+      "recall": 1,
+      "reciprocalRank": 1,
+      "returned": 1,
+      "top": [
+        "1 Corinthians 13:4–7"
+      ]
+    },
+    {
+      "category": "no-result",
+      "duplicateRate": 0,
+      "id": "quantum-no-result",
+      "kind": "results",
+      "latencyMs": 32,
+      "mode": "keyword",
+      "ndcg": null,
+      "recall": null,
+      "reciprocalRank": null,
+      "returned": 0,
+      "top": []
+    },
+    {
+      "category": "no-result",
+      "duplicateRate": 0,
+      "id": "pizza-no-result",
+      "kind": "results",
+      "latencyMs": 170,
+      "mode": "keyword",
+      "ndcg": null,
+      "recall": null,
+      "reciprocalRank": null,
+      "returned": 30,
+      "top": [
+        "2 Corinthians 5:17",
+        "2 Peter 3:13",
+        "Acts 15:38",
+        "Luke 5:38",
+        "Isaiah 1:19",
+        "Job 19:19",
+        "Deuteronomy 33:15",
+        "Genesis 47:11",
+        "Hebrews 12:10",
+        "1 Samuel 15:9"
+      ]
+    }
+  ],
+  "rankingVersion": "1",
+  "summary": {
+    "duplicateRate": 0,
+    "latencyMs": {
+      "p50": 163,
+      "p95": 284
+    },
+    "mrr": 0.6109374999999999,
+    "ndcgAt10": 0.5009859733525764,
+    "noJudgmentsWithResults": 1,
+    "queries": 34,
+    "recallAt10": 0.5304315476190475
+  }
+}

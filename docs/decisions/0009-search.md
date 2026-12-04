@@ -1,6 +1,6 @@
 # 0009: Search
 
-Status: Accepted for P4.1 to P4.5, following plan sections 8 and 11. Later Phase 4 work adds sections here.
+Status: Accepted for P4.1 to P4.6, following plan sections 8, 11 and 12. Later Phase 4 work adds sections here.
 
 ## References and queries (P4.1)
 
@@ -60,3 +60,11 @@ Status: Accepted for P4.1 to P4.5, following plan sections 8 and 11. Later Phase
 - No query is stored or logged. Limit rows hold only the limit's name, the visitor id, a value and a time. Tests check that a search adds no rows to the app's tables and logs nothing of the query, even when embedding fails. A daily cron deletes limit rows created more than a day ago (`convex/crons.ts`). Every limit refills within a minute, so this only clears old visitor ids.
 - `search:reference` is a query, so it cannot count against limits. It reads a few rows and calls no provider.
 - Not yet: budget alerts, usage monitoring and per-IP limits (P8.2, P8.3).
+
+## Evaluation (P4.6)
+
+- A query set with graded judgments (`evaluation/search-queries.json`) is scored by `searchEvaluation:run`. It is internal and runs the public search's path without its limits. `scripts/evaluate-search.mjs` saves each report in `evaluation/reports/`. Method and results are in [the search evaluation](../search-evaluation.md).
+- Metrics: Recall@10, MRR, nDCG@10, duplicate rate, and p50/p95 latency inside the action. Results and judgments are compared as verse spans. Each judgment is credited once, so slices of one passage are not counted as several answers.
+- The set is a draft until a person reviews it, and every report records the set's status. Quality thresholds wait for a reviewed set and a hybrid baseline, as plan section 12 says. Fixed targets already hold: exact references resolve, and no verse is generated.
+- The curated aliases (pork, swine, pig) and the fusion weights stay as they are until a hybrid baseline exists. That needs the full embedding run (P3.4).
+
