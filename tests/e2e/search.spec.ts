@@ -85,6 +85,19 @@ test("says when nothing matches", async ({ page }) => {
   await expect(results(page).getByRole("heading", { name: "No passages found" })).toBeVisible();
 });
 
+test("asks a visitor to wait after too many searches", async ({ page }) => {
+  // One tab may search 10 times at once (`convex/lib/search/limits.ts`).
+  for (let i = 0; i < 10; i++) {
+    await page.goto("/search?q=pig");
+    await expect(status(page)).toHaveText("2 passages, keyword only");
+  }
+  await page.goto("/search?q=pig");
+  const alert = results(page).getByRole("alert");
+  await expect(alert).toContainText("Too many searches");
+  await expect(alert).toContainText(/Wait [1-3] seconds?, then try again/);
+  await expect(page.getByRole("searchbox")).toHaveValue("pig");
+});
+
 test("an empty search asks for a query", async ({ page }) => {
   await page.goto("/search");
   await expect(page.getByRole("heading", { name: "Search the Bible" })).toBeVisible();

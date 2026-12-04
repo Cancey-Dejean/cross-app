@@ -2,10 +2,15 @@
 // fixtures; vectors are made-up unit vectors, and OpenAI is faked.
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
+import { ConvexError } from "convex/values";
+
 import { api, internal } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { OPENAI_EMBEDDINGS_URL } from "../../convex/lib/embeddings/providers/openai";
 import { keywordText } from "../../convex/lib/search/corpus";
+import { isRateLimited } from "../../convex/lib/search/errors";
+import { SEARCH_LIMITS, searchLimiter } from "../../convex/lib/search/limits";
+import schema from "../../convex/schema";
 import { scopeOf } from "../../convex/lib/search/filters";
 import { fixture } from "./fixtures";
 import { type Backend, modelIdentity, rows } from "./seed";
@@ -369,10 +374,14 @@ describe("ranked results", () => {
   });
 });
 
+/** A visitor id like the ones browsers send. */
+const VISITOR = "00000000-0000-4000-8000-000000000001";
+
+function search(t: Backend, query: string, filters = {}, visitor = VISITOR) {
+  return t.action(api.search.search, { query, filters, visitor });
+}
+
 describe("the public search", () => {
-  function search(t: Backend, query: string, filters = {}) {
-    return t.action(api.search.search, { query, filters });
-  }
 
   test("looks up a reference as one labelled result, ignoring filters", async () => {
     const t = await corpus();
@@ -453,5 +462,114 @@ describe("the public search", () => {
   test("the reference lookup says when a query is not a reference", async () => {
     const t = await corpus();
     expect(await t.query(api.search.reference, { query: "eating pork" })).toBeNull();
+  });
+});
+
+describe("limits", () => {
+  /** What a refused search throws, or `undefined` if it was not refused. */
+  async function refusal(promise: Promise<unknown>) {
+    const error = await promise.then(
+      () => undefined,
+      (reason: unknown) => reason,
+    );
+    expect(error).toBeInstanceOf(ConvexError);
+    const { data } = error as { data: unknown };
+    expect(isRateLimited(data)).toBe(true);
+    return data as { retryAfterSeconds: number };
+  }
+
+  /** Spends a shared limit, whichever shards hold it. */
+  async function useUp(t: Backend, name: "allSearches" | "queryEmbeddings") {
+    await t.run(async (ctx) => {
+      let spent = 0;
+      for (let tries = 0; spent < SEARCH_LIMITS[name].rate && tries < 10_000; tries++) {
+        if ((await searchLimiter.limit(ctx, name)).ok) spent++;
+      }
+      expect(spent).toBe(SEARCH_LIMITS[name].rate);
+      expect((await searchLimiter.limit(ctx, name)).ok).toBe(false);
+    });
+  }
+
+  test("a visitor may search 10 times at once, then waits a few seconds", async () => {
+    const t = await corpus();
+    for (let i = 0; i < 10; i++) {
+      expect(await search(t, "Mk 7:6")).toMatchObject({ kind: "results" });
+    }
+    const { retryAfterSeconds } = await refusal(search(t, "Mk 7:6"));
+    expect(retryAfterSeconds).toBeGreaterThanOrEqual(1);
+    expect(retryAfterSeconds).toBeLessThanOrEqual(3);
+    // Another visitor has their own allowance.
+    const other = "00000000-0000-4000-8000-000000000002";
+    expect(await search(t, "Mk 7:6", {}, other)).toMatchObject({ kind: "results" });
+  });
+
+  test("everyone waits once the shared limit is spent, and a refusal costs the visitor nothing", async () => {
+    const t = await corpus();
+    await useUp(t, "allSearches");
+    await refusal(search(t, "Mk 7:6"));
+    const { value } = await t.run((ctx) =>
+      searchLimiter.getValue(ctx, "visitorSearches", { key: VISITOR }),
+    );
+    expect(value).toBe(SEARCH_LIMITS.visitorSearches.capacity);
+  });
+
+  test("refuses a visitor id that is not a random id", async () => {
+    const t = await corpus();
+    await expect(search(t, "Mk 7:6", {}, "anyone")).rejects.toThrow("Invalid visitor id");
+  });
+
+  test("only text searches embed the query", async () => {
+    const t = await corpus();
+    await activeModel(t, { "PSA.3.1": 0 });
+    await search(t, "Mk 7:6");
+    expect(sent).toEqual([]);
+    await search(t, "lord");
+    expect(sent).toHaveLength(1);
+  });
+
+  test("keyword results, with nothing sent to OpenAI, once the embedding limit is spent", async () => {
+    const t = await corpus();
+    await activeModel(t, { "PSA.3.1": 0 });
+    await useUp(t, "queryEmbeddings");
+    const result = await search(t, "lord");
+    expect(result).toMatchObject({ kind: "results", mode: "keyword" });
+    expect(result.kind === "results" && result.results.length).toBeGreaterThan(0);
+    expect(sent).toEqual([]);
+  });
+
+  test("internal ranking for evaluation is not counted", async () => {
+    const t = await corpus();
+    await activeModel(t, { "PSA.3.1": 0 });
+    await useUp(t, "queryEmbeddings");
+    const result = await t.action(internal.search.ranked, { query: "lord", filters: {} });
+    expect(result.mode).toBe("hybrid");
+  });
+
+  test("searching stores and logs nothing of the query", async () => {
+    const t = await corpus();
+    await activeModel(t, { "PSA.3.1": 0 });
+    const tables = Object.keys(schema.tables) as (keyof typeof schema.tables)[];
+    const count = async () =>
+      Object.fromEntries(
+        await Promise.all(tables.map(async (name) => [name, (await rows(t, name)).length])),
+      );
+    const before = await count();
+    const logged = (["log", "info", "warn", "error", "debug"] as const).map((level) =>
+      vi.spyOn(console, level).mockImplementation(() => {}),
+    );
+    await search(t, "lord private question");
+    vi.stubEnv("OPENAI_API_KEY", "");
+    await search(t, "lord private question");
+    expect(await count()).toEqual(before);
+    for (const spy of logged) {
+      expect(JSON.stringify(spy.mock.calls)).not.toContain("private question");
+    }
+  });
+
+  test("the daily cleanup keeps limits that are still running", async () => {
+    const t = await corpus();
+    for (let i = 0; i < 10; i++) await search(t, "Mk 7:6");
+    await t.mutation(internal.searchLimits.clearOld, {});
+    await refusal(search(t, "Mk 7:6"));
   });
 });

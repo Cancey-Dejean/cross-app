@@ -210,6 +210,7 @@ test("search.ts makes public only the search and the reference lookup", async ()
 test("every function outside reader.ts and search.ts is internal", async () => {
   const modules = await Promise.all([
     import("../../convex/searchFilters"),
+    import("../../convex/searchLimits"),
     import("../../convex/scriptures"),
     import("../../convex/embeddingAdmin"),
     import("../../convex/embeddingSearch"),

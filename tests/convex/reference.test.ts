@@ -121,6 +121,8 @@ describe("queries", () => {
     ["a", "too-short"],
     ["   a  ", "too-short"],
     ["x".repeat(201), "too-long"],
+    // Refused before normalizing, though the spaces would collapse.
+    [`pork${" ".repeat(2000)}`, "too-long"],
     ["?!", "no-words"],
   ])("refuse %j as %s", (query, reason) => {
     expect(checkQuery(query)).toMatchObject({ ok: false, reason });

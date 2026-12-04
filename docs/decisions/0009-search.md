@@ -1,6 +1,6 @@
 # 0009: Search
 
-Status: Accepted for P4.1 to P4.4, following plan section 8. Later Phase 4 work adds sections here.
+Status: Accepted for P4.1 to P4.5, following plan sections 8 and 11. Later Phase 4 work adds sections here.
 
 ## References and queries (P4.1)
 
@@ -35,13 +35,28 @@ Status: Accepted for P4.1 to P4.4, following plan section 8. Later Phase 4 work 
 
 ## Search pages (P4.4)
 
-- Two public functions, and only these (tested): the action `search:search` for the pages, and the query `search:reference`, which the landing page calls on the server for its featured passage. Every other search function is internal. `search:search` has no limits until P4.5.
+- Two public functions, and only these (tested): the action `search:search` for the pages, and the query `search:reference`, which the landing page calls on the server for its featured passage. Every other search function is internal. `search:search` is limited (P4.5).
 - `search:search` resolves a reference first and ignores the filters for it, since a reference names its own book. Anything else goes through `search:ranked`. The answer is an invalid query, a reference that was not found (with the reason), or results with their mode: `hybrid`, `keyword` or `reference`.
 - A reference is shown from the BSB unless another approved translation has more of its verses: Mark 7:16 comes from the WEB. Each result carries its exact passage text, its translation, the verses to mark and a link to the reader at its first verse. Nothing is generated.
 - Hybrid results are grouped by how they were found. **Direct passages** were found by keyword search, alone or with search by meaning, so they use the searched words. **Related passages** were found by meaning alone. Keyword-only results sit under **Keyword matches**, and a reference under **Reference**.
 - The address holds the whole state: `q`, testament `t`, book `b`, open passage `p`, `read` for the narrow-screen panel, and `all` after Show more. Back and forward move through it. A new search clears the rest, and choosing a filter closes the open passage.
 - Searches run from the browser, not while the page renders, and `/search` is not indexed. A narrow screen opens a passage in a bottom panel; from 1024px the chapter shows beside the results, with the matched verses marked.
 - Announcements: one status line gives the count and mode (“2 passages, keyword only”), the results region is `aria-busy` while searching, and errors are alerts.
-- A rate-limited search shows the wait from a `ConvexError` with `{ code: "rate-limited", retryAfterSeconds }` (`convex/lib/search/errors.ts`). P4.5 throws it.
+- A rate-limited search shows the wait from a `ConvexError` with `{ code: "rate-limited", retryAfterSeconds }` (`convex/lib/search/errors.ts`).
 - Not yet: Compare and Cross-references on each result. They wait for the comparison (P5.2) and the graph (Phase 6); results link to the chapter instead.
 - The landing page says questions and topics are sent to OpenAI. In the code, only a text query that is not a reference is embedded, and only while a model is active.
+
+## Protecting the search (P4.5)
+
+- Limits use the Convex rate limiter component (`@convex-dev/rate-limiter`, installed in `convex/convex.config.ts`), configured in `convex/lib/search/limits.ts`. Each public search first runs `searchLimits:admitSearch`, which takes one search from two token buckets:
+  - **Each visitor:** 10 at once, then 20 a minute (one every 3 seconds).
+  - **Everyone together:** 600 a minute, in 10 shards so busy minutes don't conflict.
+  Past either, it throws `rate-limited` with the wait in whole seconds, at least 1, and the page says how long. A refused search is undone in full, so it costs the visitor nothing.
+- A visitor is a random id the browser keeps in session storage for one tab (`src/lib/visitor.ts`). It ends with the tab and says nothing about the person. It is not a security boundary: a caller can send a new id each time. The shared limits are what bound cost. Limits by IP address need a server in front of Convex and wait for P8.2.
+- Query embeddings, the only part that costs money per search, have their own shared limit: 300 a minute, in 5 shards. Past it, search goes on with keyword results and says so, as when the provider fails (`degradedReason: "embedding-limit"`). References never embed. The internal `search:candidates` and `search:ranked`, used for evaluation, are not counted.
+- A query embedding gets 5 seconds and a 200 KB response; past either, search goes on with keyword results. Batch embedding keeps its 60 seconds.
+- Input bounds: a raw query over 2,000 characters is refused before it is normalized. Then the 2 to 200 character rule applies. Filters are checked as before, and the visitor id must be a UUID.
+- Keys stay on the server. Only Convex functions read `OPENAI_API_KEY`, from their environment. A test checks that the web app's code never names it and that no `NEXT_PUBLIC_` variable holds a key, secret or token.
+- No query is stored or logged. Limit rows hold only the limit's name, the visitor id, a value and a time. Tests check that a search adds no rows to the app's tables and logs nothing of the query, even when embedding fails. A daily cron deletes limit rows created more than a day ago (`convex/crons.ts`). Every limit refills within a minute, so this only clears old visitor ids.
+- `search:reference` is a query, so it cannot count against limits. It reads a few rows and calls no provider.
+- Not yet: budget alerts, usage monitoring and per-IP limits (P8.2, P8.3).

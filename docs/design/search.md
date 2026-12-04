@@ -19,7 +19,7 @@ In the prototype, the empty hash stands for `/` and `#search?q=…` for `/search
 | Loading | Show state: Loading | Row and pane placeholders, “Searching…”; no pulsing with reduced motion |
 | Keyword only (degraded) | Show state: Keyword only | Notice above results, keyword matches only, retry |
 | Search failed | Show state: Search failed | Question kept, retry |
-| Rate limited | Show state: Rate limited | Question kept, retry; `[wait time]` comes from the service |
+| Rate limited | Show state: Rate limited | Question kept, retry; the wait comes from the service's limit, in whole seconds ([ADR 0009](../decisions/0009-search.md)) |
 
 ## Result row
 
