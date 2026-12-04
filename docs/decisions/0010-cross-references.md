@@ -7,7 +7,7 @@ Status: Proposed for P6.1 ([issue 41](https://github.com/Cancey-Dejean/cross-app
 - `convex/lib/ingest/datasets.ts` mirrors [ADR 0005](0005-source-allowlist.md), which approved the OpenBible.info cross-references (`open-cross-ref`), not for embeddings. Change the record first.
 - The importer checks the allowlist before parsing, then checks that the payload names the same dataset, the reviewed license address (CC BY 4.0) and the API's change notice ("Changes were made to the data to fit the Free Use Bible API format."). CC BY 4.0 asks us to keep earlier change notes, so a different notice is a reason to review the terms again, and the chapter is rejected.
 - Requests go only to `https://bible.helloao.org/api/d/<approved id>/…`, built from known book codes and chapter numbers.
-- No credit wording is approved, so the allowlist entry has none. Nothing may show the links until it is (P6.2).
+- Credit wording was approved on 2026-12-04 for P6.2 ([ADR 0005](0005-source-allowlist.md#credit-wording)). Without it, nothing may show the links.
 
 ## What is stored
 
@@ -57,7 +57,7 @@ A chapter in a shape the parser has not seen (an unknown field on a verse entry,
 
 ## Open questions (owner)
 
-- Cross-reference credit wording, needed before P6.2 shows any link.
-- How to use `score`. The file calls it "Votes" (-85 to 1,321). In the eight sampled chapters the API's score equalled the file's votes for 2,622 of 5,518 references, and most others were a few lower, so the API's looks like an older snapshot of the same votes. It is stored as given and not yet used to rank or filter. Fixture scores run from -2 to 186.
+- ~~Cross-reference credit wording~~: approved 2026-12-04 ([ADR 0005](0005-source-allowlist.md#credit-wording)).
+- How to use `score`. The file calls it "Votes" (-85 to 1,321). In the eight sampled chapters the API's score equalled the file's votes for 2,622 of 5,518 references, and most others were a few lower, so the API's looks like an older snapshot of the same votes. It is stored as given and not used to rank or filter. P6.2 orders by `rank`, the dataset's own order, by the owner's decision of 2026-12-04 ([ADR 0011](0011-related-passages.md)). Fixture scores run from -2 to 186.
 - Cross-chapter ranges, and the 96 the API shows as ordinary ranges: keep importing from the API (559 quarantined, and up to 96 possibly stored with the wrong end), or import from [OpenBible.info's own file](https://a.openbible.info/data/cross-references.zip), which gives all 655 in full with current votes. The file is the same dataset from its creator, but ADR 0005 reviewed the API's copy, so whether that approval covers the file is the owner's decision. It would also need its own parser and download step.
 - Whether the full dataset fits the storage plan, and whether to import all of it.

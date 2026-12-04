@@ -9,7 +9,7 @@ import type { SearchHit } from "../../../convex/lib/search/hits";
 import { LoadingRows } from "./loading";
 import { ReadingPane } from "./reading-pane";
 import { ReadingPanel } from "./reading-panel";
-import { ResultList } from "./result-list";
+import { LinkedList, ResultList } from "./result-list";
 import { SearchField } from "./search-field";
 import { SearchFilters } from "./search-filters";
 import {
@@ -52,9 +52,12 @@ export function SearchResults({ state }: { state: SearchState }) {
   const filtered = Boolean(state.t || state.b);
   const isReference = mode === "reference" || response?.kind === "reference-not-found";
 
+  const linked: SearchHit[] = response?.kind === "results" ? response.linked : [];
+  const linkedCredit = response?.kind === "results" ? response.linkedCredit : null;
+
   const visible = state.all ? results : results.slice(0, FIRST_PAGE);
   const hidden = results.length - visible.length;
-  const chosen = visible.find((hit) => hit.key === state.p) ?? null;
+  const chosen = [...visible, ...linked].find((hit) => hit.key === state.p) ?? null;
   // The wide pane always shows something. A narrow screen waits for a choice.
   const active = chosen ?? (wide ? (visible[0] ?? null) : null);
 
@@ -113,6 +116,14 @@ export function SearchResults({ state }: { state: SearchState }) {
                 Show {hidden} more {hidden === 1 ? "passage" : "passages"}
               </Button>
             </div>
+          )}
+          {mode && visible.length > 0 && (
+            <LinkedList
+              hits={linked}
+              credit={linkedCredit}
+              state={state}
+              activeKey={active?.key ?? null}
+            />
           )}
         </section>
 
