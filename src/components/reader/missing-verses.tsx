@@ -1,6 +1,12 @@
 import { cn } from "@/lib/utils";
 
-import { chapterHref, type ChapterData, type ReaderItem } from "./chapter-items";
+import {
+  placeHref,
+  placeIn,
+  samePlace,
+  type ChapterData,
+  type ReaderItem,
+} from "./chapter-items";
 
 /** Clears the pinned bar when the browser jumps to a verse. */
 export const verseAnchor = "scroll-mt-36 sm:scroll-mt-24";
@@ -19,6 +25,8 @@ export function MissingVerses({
   const targeted = target !== null && numbers.includes(target);
   const wanted = targeted ? target : numbers[0];
   const other = data.translations.find((t) => item.elsewhere.includes(t.slug));
+  // The same canonical verse there, which may have another number.
+  const place = other && placeIn(data.counterparts, wanted, other.slug);
   const range =
     numbers.length > 1 ? `${numbers[0]}–${numbers.at(-1)}` : `${numbers[0]}`;
   return (
@@ -37,12 +45,14 @@ export function MissingVerses({
         The {data.translation.shortName} has no {data.book.name} {data.chapter}:
         {range}
       </strong>
-      {other && (
+      {place && !place.missing && (
         <a
-          href={chapterHref(other.slug, data.book.slug, data.chapter, wanted)}
+          href={placeHref(place)}
           className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4 lg:min-h-8"
         >
-          Read verse {wanted} in the {other.shortName}
+          {samePlace(place, { book: data.book.slug, chapter: data.chapter }, wanted)
+            ? `Read verse ${wanted} in the ${place.shortName}`
+            : `Read ${place.bookTitle} ${place.chapter}:${place.verse} in the ${place.shortName}`}
         </a>
       )}
     </aside>

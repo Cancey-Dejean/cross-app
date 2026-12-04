@@ -19,6 +19,8 @@ These mirror the plan's `/bible/…` and `/compare/…` routes, with `/designs` 
 
 **In the app (Phase 2):** the reader at `/bible/…` differs from this prototype as listed in [ADR 0008](../decisions/0008-ingestion-and-reader.md#reader).
 
+**In the app (Phase 5, P5.1):** the switch keeps the canonical verse, which may have another number in the other translation. The selected verse's bar also names how the other translations differ there, such as "Mark 7:16 · not in the BSB". This wording is not in the prototype and has not been reviewed as design. See [ADR 0008](../decisions/0008-ingestion-and-reader.md#translation-switch-phase-5-p51).
+
 ## Comparison
 
 - One row per verse number. From 1024px, translations are columns with pinned names; below that, they stack under each verse and are labeled.

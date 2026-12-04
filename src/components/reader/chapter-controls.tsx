@@ -1,9 +1,7 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-
 import { chapterHref, type ChapterData } from "./chapter-items";
-import { useTargetVerse } from "./use-target-verse";
+import { TranslationSwitch } from "./translation-switch";
 
 type Book = { slug: string; title: string; chapters: number[] };
 
@@ -17,14 +15,19 @@ export function ChapterControls({
   translation,
   book,
   chapter,
+  counterparts,
 }: {
   books: Book[];
+  /** Translations that have this chapter. */
   translations: ChapterData["translations"];
+  /** The slug of the translation on screen. */
   translation: string;
+  /** The book's slug. */
   book: string;
   chapter: number;
+  /** Where each verse of the page is in the other translations. */
+  counterparts: ChapterData["counterparts"];
 }) {
-  const target = useTargetVerse();
   const chapters = books.find((b) => b.slug === book)?.chapters ?? [chapter];
   const go = (slug: string, number: number) =>
     window.location.assign(chapterHref(translation, slug, number));
@@ -66,27 +69,13 @@ export function ChapterControls({
             ))}
           </select>
         </label>
-        <nav
-          aria-label="Translation"
-          className="flex rounded-lg border border-input p-0.5"
-        >
-          {translations.map((t) => (
-            // A plain link: the same verse stays targeted in the new translation.
-            <a
-              key={t.slug}
-              href={chapterHref(t.slug, book, chapter, target)}
-              aria-current={t.slug === translation ? "page" : undefined}
-              aria-label={`${t.shortName}, ${t.name}`}
-              className={cn(
-                "inline-flex min-h-10 min-w-12 items-center justify-center rounded-md px-2 text-sm font-medium hover:bg-muted lg:min-h-8",
-                t.slug === translation &&
-                  "bg-primary text-primary-foreground hover:bg-primary",
-              )}
-            >
-              {t.shortName}
-            </a>
-          ))}
-        </nav>
+        <TranslationSwitch
+          translations={translations}
+          translation={translation}
+          book={book}
+          chapter={chapter}
+          counterparts={counterparts}
+        />
       </div>
     </section>
   );

@@ -10,12 +10,14 @@ import { clearTargetVerse } from "./use-target-verse";
 /** Actions for the targeted verse, within thumb reach on phones. */
 export function VerseBar({
   label,
-  missing,
+  notes,
   takeFocus,
   onClear,
 }: {
+  /** The verse's reference, such as Mark 7:16. */
   label: string;
-  missing: boolean;
+  /** How translations differ here, such as "not in the BSB". */
+  notes: string[];
   takeFocus: boolean;
   onClear: () => void;
 }) {
@@ -42,12 +44,12 @@ export function VerseBar({
       <div className="mx-auto flex max-w-2xl flex-wrap items-center gap-2">
         <p className="w-full text-sm font-semibold sm:mr-auto sm:w-auto">
           {label}
-          {missing && (
-            <span className="font-normal text-muted-foreground">
+          {notes.map((note) => (
+            <span key={note} className="font-normal text-muted-foreground">
               {" "}
-              · not in this translation
+              · {note}
             </span>
-          )}
+          ))}
         </p>
         <Button ref={copy} className="h-11 lg:h-9" onClick={copyLink}>
           <Link2 data-icon="inline-start" aria-hidden />

@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { ChapterBody } from "./chapter-body";
-import { anchorsOf, chapterItems, type ChapterData } from "./chapter-items";
+import { anchorsOf, chapterItems, numberingNotes, type ChapterData } from "./chapter-items";
 import { useInitialVerseScroll, useTargetVerse } from "./use-target-verse";
 import { VerseBar } from "./verse-bar";
 
@@ -40,7 +40,10 @@ export function ChapterText({ data }: { data: ChapterData }) {
         <VerseBar
           key={`${data.translation.slug}-${selected}`}
           label={`${data.book.name} ${data.chapter}:${selected}`}
-          missing={selectedMissing}
+          notes={[
+            ...(selectedMissing ? ["not in this translation"] : []),
+            ...numberingNotes(data, selected),
+          ]}
           takeFocus={keyboardPick === selected}
           onClear={() => {
             // Return focus to the verse that was selected.

@@ -6,8 +6,9 @@ import type { FunctionReturnType } from "convex/server";
 
 import type { api } from "../../../convex/_generated/api";
 import { joinParts, type Segment } from "../../../convex/lib/ingest/parse";
+import { chapterHref } from "../../../convex/lib/links";
 
-export { chapterHref } from "../../../convex/lib/links";
+export { chapterHref };
 
 export type ChapterData = NonNullable<FunctionReturnType<typeof api.reader.chapter>>;
 
@@ -158,4 +159,55 @@ export function anchorsOf(items: ReaderItem[]) {
           : [],
     ),
   );
+}
+
+export type Place = ChapterData["counterparts"][number]["places"][number];
+
+/** Where the verse at `#verse-N` on this page is in another translation. */
+export function placeIn(
+  counterparts: ChapterData["counterparts"],
+  anchor: number | null,
+  translation: string,
+): Place | undefined {
+  return counterparts
+    .find((c) => c.anchor === anchor)
+    ?.places.find((p) => p.translation === translation);
+}
+
+/** Whether a place has the page's book, chapter and verse number. */
+export const samePlace = (
+  place: Place,
+  page: { book: string; chapter: number },
+  verse: number,
+) => place.book === page.book && place.chapter === page.chapter && place.verse === verse;
+
+/** The reader address of a place. */
+export const placeHref = (place: Place) =>
+  chapterHref(place.translation, place.book, place.chapter, place.verse);
+
+/**
+ * The translation switch's address: the same canonical verse in the other
+ * translation. A number the page doesn't know keeps its number, so the other
+ * translation can say it has no such verse.
+ */
+export function switchHref(
+  page: { book: string; chapter: number; counterparts: ChapterData["counterparts"] },
+  translation: string,
+  target: number | null,
+) {
+  const place = placeIn(page.counterparts, target, translation);
+  return place
+    ? placeHref(place)
+    : chapterHref(translation, page.book, page.chapter, target);
+}
+
+/** How the other translations differ at this verse, in words: gaps and other numbers. */
+export function numberingNotes(data: ChapterData, anchor: number): string[] {
+  const counterpart = data.counterparts.find((c) => c.anchor === anchor);
+  return (counterpart?.places ?? []).flatMap((place) => {
+    if (place.missing) return [`not in the ${place.shortName}`];
+    return samePlace(place, { book: data.book.slug, chapter: data.chapter }, anchor)
+      ? []
+      : [`${place.bookTitle} ${place.chapter}:${place.verse} in the ${place.shortName}`];
+  });
 }

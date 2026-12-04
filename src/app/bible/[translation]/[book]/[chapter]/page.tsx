@@ -60,6 +60,7 @@ export default async function ChapterPage({ params }: Props) {
         translation={data.translation.slug}
         book={data.book.slug}
         chapter={data.chapter}
+        counterparts={data.counterparts}
       />
       <main className="mx-auto w-full max-w-2xl px-5 py-8 pb-36">
         <h1 className="text-3xl font-bold">

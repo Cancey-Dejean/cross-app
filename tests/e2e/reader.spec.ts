@@ -1,24 +1,11 @@
 // Reads the committed fixtures from a throwaway local backend. The pages are
 // never edited while they load: React can undo changes made before it starts.
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import { axe } from "./axe";
+import { bar, expectTarget, verseLink } from "./reader-page";
 
 const MARK = "/bible/bsb/mark/7";
-const verse = (page: Page, n: number) => page.locator(`#verse-${n}`);
-const verseLink = (page: Page, n: number) =>
-  page.getByRole("link", { name: `Verse ${n}, link`, exact: true });
-const bar = (page: Page) => page.getByRole("region", { name: "Selected verse" });
-
-/** The targeted verse is highlighted and in view, below the pinned bar. */
-async function expectTarget(page: Page, n: number) {
-  await expect(verse(page, n).locator("mark").first()).toBeVisible();
-  await expect(verseLink(page, n)).toBeInViewport();
-  const controls = page.getByRole("region", { name: "Chapter controls" });
-  const top = (await verseLink(page, n).boundingBox())!.y;
-  const pinned = (await controls.boundingBox())!;
-  expect(top).toBeGreaterThanOrEqual(pinned.y + pinned.height);
-}
 
 test("a direct load goes to the verse, and so does a refresh", async ({ page }) => {
   await page.goto(`${MARK}#verse-31`);

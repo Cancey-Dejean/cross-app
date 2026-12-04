@@ -152,9 +152,19 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] Hybrid baseline, after the full embedding run (P3.4)
 - [ ] Aliases (pork, swine, pig) and fusion weights decided from the hybrid baseline
 
+## Phase 5: Comparison
+
+### P5.1 Translation switcher (#38)
+- [x] Switching translation keeps the canonical verse, through `verseMappings`, not the verse number ([ADR 0008](decisions/0008-ingestion-and-reader.md#translation-switch-phase-5-p51))
+- [x] A verse the other translation lacks lands on its missing-verse note, and the verse bar says so before the switch ("not in the BSB")
+- [x] Alternate numbering named in the verse bar ("Mark 7:15 in the BSB"); mapped, unmapped, alternate and cross-chapter cases tested with convex-test (alternate ones synthetic)
+- [x] Back and forward, keyboard, 375 px, axe and console checks in the browser tests
+- [ ] Verse bar numbering notes reviewed as design (new wording, no new layout)
+- [ ] Real Safari and VoiceOver
+
 ## Later phases
 
-- [ ] **5 Comparison:** translation switcher, parallel view, context
+- [ ] **5 Comparison:** parallel view, context
 - [ ] **6 Relationships:** cross-reference import, related passages, graph
 - [ ] **7 Migration:** backfill, validation, activation and rollback
 - [ ] **8 Production:** deployment, rate limits, monitoring, privacy and licensing documents, runbook
@@ -173,6 +183,7 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | No combined verse or alternate canon seen in either full translation; the owner's review of the unmatched-verse report is pending | Before #26 is closed |
 | Four numbers that are footnote-only in WEB have no text in either translation: the reader skips them, and a link to one says the chapter has no such verse | Undecided |
 | The approved design does not cover a heading inside a verse; it is drawn like a section heading | Next UI review |
+| The verse bar's numbering notes ("not in the BSB", "Mark 7:15 in the BSB") are new wording that the approved design does not show | Next UI review |
 | Unknown reader addresses answer 200 with the not-found page | Phase 8 |
 | Footnotes are stored but not shown (not designed) | Undecided |
 | Reader database reads may use up the free monthly allowance | Phase 8 |
