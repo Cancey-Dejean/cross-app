@@ -11,7 +11,11 @@ import { readableTranslations } from "../translations";
 import { formatReference } from "./reference";
 import type { Resolved } from "./resolve";
 
-export type MatchType = "hybrid" | "keyword" | "semantic" | "reference";
+/**
+ * How a result was found. `crossReference`: a published cross-reference of
+ * another result (`convex/lib/related.ts`), not a match for the query.
+ */
+export type MatchType = "hybrid" | "keyword" | "semantic" | "reference" | "crossReference";
 
 export type SearchHit = {
   /** Stable within one response: the passage key, or the reference label. */
@@ -28,7 +32,11 @@ export type SearchHit = {
   marked: { from: number; to: number | null };
   /** The chapter reader at the first marked verse. */
   href: string;
+  /** Its first and last canonical verse keys, such as `MRK.7.18`. */
+  span: { start: string; end: string };
   matchType: MatchType;
+  /** For a cross-reference: the label of the result that lists it. */
+  linkedFrom?: string;
 };
 
 function translationOf(row: Doc<"translations">) {
@@ -69,6 +77,7 @@ export async function passageHit(
     chapter: { book: book.slug, number: start.chapter, title: book.title },
     marked: { from: start.verse, to: end.verse },
     href: chapterHref(translation.slug, book.slug, start.chapter, start.verse),
+    span: { start: passage.startVerseKey, end: passage.endVerseKey },
     matchType,
   };
 }
@@ -116,6 +125,7 @@ export async function referenceHit(
     chapter: { book: book.slug, number: start.chapter, title: book.title },
     marked: { from, to },
     href: chapterHref(best.translation.slug, book.slug, start.chapter, start.verse),
+    span: { start: verses[0].key, end: verses[verses.length - 1].key },
     matchType: "reference",
   };
 }
