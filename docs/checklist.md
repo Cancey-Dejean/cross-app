@@ -174,9 +174,14 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] Whether search results keep Open chapter beside Compare (owner)
 - [ ] Real Safari and VoiceOver
 
+### P5.3 Surrounding context and result links (#40)
+- [x] Context view: the reading pane (from 1024px) and bottom panel show the result's whole chapter with only its verses marked, scrolled to the first one (built in P4.4, [the approved design](design/search.md))
+- [x] Each search result has Read in context and Compare (Compare from P5.2), and Open chapter until the owner decides on it
+- [x] Search, context and compare flow end to end in `tests/e2e/flow.spec.ts`: search, Read in context, Compare, Open chapter, then Back to the same question and open result; a verse the BSB lacks explained from search to comparison; the same path by keyboard (Chromium, 375 px and WebKit)
+- [ ] Real Safari and VoiceOver
+
 ## Later phases
 
-- [ ] **5 Comparison:** context
 - [ ] **6 Relationships:** cross-reference import, related passages, graph
 - [ ] **7 Migration:** backfill, validation, activation and rollback
 - [ ] **8 Production:** deployment, rate limits, monitoring, privacy and licensing documents, runbook
