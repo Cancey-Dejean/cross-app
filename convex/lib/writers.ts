@@ -142,6 +142,7 @@ export async function upsertCrossReference(
   await requireDoc(ctx, args.sourceVerseId);
   await requireDoc(ctx, args.targetStartVerseId);
   await requireDoc(ctx, args.targetEndVerseId);
+  await requireDoc(ctx, args.importId);
   const existing = await ctx.db
     .query("crossReferences")
     .withIndex("by_source", (q) =>
