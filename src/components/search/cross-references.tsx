@@ -5,6 +5,8 @@ import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 import { api } from "../../../convex/_generated/api";
+import { verseLabel } from "../../../convex/lib/explore";
+import { exploreHref } from "../../../convex/lib/links";
 import type { SearchHit } from "../../../convex/lib/search/hits";
 import { CrossReferenceCredit } from "./cross-reference-credit";
 
@@ -57,6 +59,10 @@ export function CrossReferences({ hit, id }: { hit: SearchHit; id: string }) {
             ? `The first ${answer.items.length} of ${answer.total}, in OpenBible.info’s order.`
             : "In OpenBible.info’s order."}
         </p>
+        {/* The graph starts from one verse: the passage's first. */}
+        <a href={exploreHref(hit.span.start)} className={`-ml-2 self-start ${buttonClass}`}>
+          Open graph from {verseLabel(hit.span.start)}
+        </a>
         {answer.credit && <CrossReferenceCredit credit={answer.credit} />}
       </>
     );

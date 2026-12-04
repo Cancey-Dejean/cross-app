@@ -66,6 +66,8 @@ test("works by keyboard", async ({ page, browserName }) => {
   await page.keyboard.press(tab);
   await expect(bar(page).getByRole("link", { name: "Compare" })).toBeFocused();
   await page.keyboard.press(tab);
+  await expect(bar(page).getByRole("link", { name: "Cross-references" })).toBeFocused();
+  await page.keyboard.press(tab);
   await expect(page.getByRole("button", { name: "Clear selected verse" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(bar(page)).toBeHidden();

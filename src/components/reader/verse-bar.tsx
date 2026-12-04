@@ -12,6 +12,7 @@ export function VerseBar({
   label,
   notes,
   compareHref,
+  exploreHref,
   takeFocus,
   onClear,
 }: {
@@ -21,6 +22,8 @@ export function VerseBar({
   notes: string[];
   /** The comparison of this verse in every translation. */
   compareHref: string;
+  /** The cross-reference graph from this verse, if it may be shown. */
+  exploreHref: string | null;
   takeFocus: boolean;
   onClear: () => void;
 }) {
@@ -65,6 +68,14 @@ export function VerseBar({
         >
           Compare
         </a>
+        {exploreHref && (
+          <a
+            href={exploreHref}
+            className={buttonVariants({ variant: "outline", className: "h-11 border-input lg:h-9" })}
+          >
+            Cross-references
+          </a>
+        )}
         <Button
           variant="ghost"
           aria-label="Clear selected verse"

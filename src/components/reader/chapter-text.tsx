@@ -7,6 +7,7 @@ import {
   anchorsOf,
   chapterItems,
   compareHrefFor,
+  exploreHrefFor,
   numberingNotes,
   type ChapterData,
 } from "./chapter-items";
@@ -54,6 +55,7 @@ export function ChapterText({ data }: { data: ChapterData }) {
             { book: data.book.slug, chapter: data.chapter, counterparts: data.counterparts },
             selected,
           )}
+          exploreHref={exploreHrefFor(data.counterparts, selected)}
           takeFocus={keyboardPick === selected}
           onClear={() => {
             // Return focus to the verse that was selected.

@@ -34,3 +34,8 @@ export function compareHref(
   const anchor = range?.to === null ? `#verse-${range.from}` : "";
   return `/compare/${book}/${chapter}${query ? `?${query}` : ""}${anchor}`;
 }
+
+/** The cross-reference graph from one canonical verse, such as `MRK.7.19`. */
+export function exploreHref(verseKey: string) {
+  return `/explore/${verseKey}`;
+}

@@ -39,6 +39,7 @@ Reference, translation, exact verse text (first three lines; the whole passage i
 - **Privacy note (2026-12-03):** kept as written. Only text queries that are not references are sent to OpenAI, and only while a model is active.
 - **Result actions:** Compare and Cross-references are left out until the comparison (P5.2) and the graph (Phase 6) exist. Each result has **Read in context** and **Open chapter** instead. **P5.2 added Compare**; Open chapter stays until Cross-references exist or the owner decides otherwise.
 - **Cross-references (P6.2, 2026-12-04, not yet reviewed as design):** until the graph exists (P6.3), **Cross-references** opens a short list under the result rather than the graph. Search also adds a **Linked by cross-reference** group after the results. See [ADR 0011](../decisions/0011-related-passages.md).
+- **Graph (P6.3, 2026-12-04, not yet reviewed as design):** the list ends with **Open graph from** the passage's first verse, rather than the button opening the graph. See [ADR 0012](../decisions/0012-graph-explorer.md).
 
 ## Mobbin basis
 
