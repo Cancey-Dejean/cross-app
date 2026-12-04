@@ -184,7 +184,7 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] A second import changes nothing; a chapter is rewritten when its content changes or a reference newly resolves, and dropped references are removed (tested)
 - [x] Resumable run with bounded requests, retries, checkpoints and a failure log (tested against a fake source)
 - [x] Fixture: three real chapters (Leviticus 11, Deuteronomy 14, Mark 7), unchanged from the API (checked against it on 2026-12-04)
-- [ ] Owner's decision on cross-chapter ranges (quarantined for now)
+- [ ] Owner's decision on cross-chapter ranges: the API hides 96 of 655, so some may be stored with the wrong end; OpenBible.info's own file gives them in full ([ADR 0010](decisions/0010-cross-references.md#quarantine-reasons))
 - [ ] Storage plan before a full import: edges alone are estimated at about 120 MB as JSON, possibly about 280 MB with indexes ([cost](decisions/0010-cross-references.md#cost))
 - [ ] Full import on the dev deployment, after scripture (owner's approval)
 - [ ] Credit wording approved, before P6.2 shows any link
@@ -205,8 +205,8 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | KJV UK rights unverified; the KJV stays disabled | Before the KJV is ever enabled |
 | Which countries the app serves (affects KJV) | Before the KJV is ever enabled |
 | Cross-reference credit wording; the allowlist has none, so no link may be shown | Before P6.2 shows any link |
-| Meaning of the cross-reference `score`: stored as given, not used to rank or filter; fixture scores run from -2 to 186 | Before P6.2 orders or filters by it |
-| Cross-chapter cross-reference ranges: the API keeps only the end verse (`ROM 4:24`, `endVerse` 1), so they are quarantined ([ADR 0010](decisions/0010-cross-references.md#quarantine-reasons)) | Owner's decision, before a full import |
+| How to use the cross-reference `score`: it appears to be an older snapshot of OpenBible.info's votes (-85 to 1,321 in its file); stored as given, not used to rank or filter | Before P6.2 orders or filters by it |
+| Cross-chapter cross-reference ranges: the API keeps only the end verse. It shows 559 of 655 as ending before they start (quarantined); 96 look like ordinary ranges, and some would be stored with the wrong end (Leviticus 1:1–5:6 as 1:1–6). OpenBible.info's own file gives all of them in full ([ADR 0010](decisions/0010-cross-references.md#quarantine-reasons)) | Owner's decision: API or OpenBible.info's file, before a full import |
 | Cross-references may need about 280 MB with indexes (estimate), about all of the Free plan's remaining space | Before a full cross-reference import |
 | No combined verse or alternate canon seen in either full translation; the owner's review of the unmatched-verse report is pending | Before #26 is closed |
 | Four numbers that are footnote-only in WEB have no text in either translation: the reader skips them, and a link to one says the chapter has no such verse | Undecided |

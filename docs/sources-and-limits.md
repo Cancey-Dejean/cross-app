@@ -30,7 +30,7 @@ Checked against the 20 sample files then committed in `src/app/designs/_data/` (
 | Verse content parts | Plain strings, or objects with `text` and optional `poem` or `wordsOfJesus`, footnote references (`noteId`) and line breaks. The docs also list inline headings |
 | Footnotes | `noteId`, `caller`, `reference`, `text` |
 | Hashes | Translation and book metadata include `sha256`. What exactly is hashed was not checked |
-| Cross-references | Per verse: `references` of `book`, `chapter`, `verse`, optional `endVerse`, and `score`. The docs say they are sorted by score. The meaning of `score` is **not stated** by the API docs or by OpenBible.info |
+| Cross-references | Per verse: `references` of `book`, `chapter`, `verse`, optional `endVerse`, and `score`. The docs say they are sorted by score. The meaning of `score` is **not stated** by the API docs or by OpenBible.info. OpenBible.info's own file calls the same numbers "Votes" (see below) |
 
 **Missing verses are real.** BSB Mark 7 in the samples has no verse 16, while KJV and WEB are numbered through it, and its `numberOfVerses` is 36. Never infer verse numbers from a count or assume translations align. The API metadata also gives different totals: BSB 31,086, KJV 31,102 and WEB 31,103 verses.
 
@@ -51,6 +51,8 @@ Checked against the 20 sample files then committed in `src/app/designs/_data/` (
 Not verified: how combined verses or alternate canons appear.
 
 **Cross-chapter cross-reference ranges** (eight live chapters read on 2026-12-04 for P6.1: Genesis 1 and 2, Isaiah 52 and 53, Matthew 5, John 1, Psalm 119, Revelation 22). A range into the next chapter keeps only its end verse number: Isaiah 53:11 lists `ROM 4:24` with `endVerse` 1. Eight of the 5,518 references had an `endVerse` not after `verse`. Scores in these chapters and the fixtures are whole numbers, some below zero. The importer quarantines such ranges ([ADR 0010](decisions/0010-cross-references.md)).
+
+**OpenBible.info's own file** ([OpenBible.info's own file](https://a.openbible.info/data/cross-references.zip), about 2 MB, read 2026-12-04, dated 2026-11-30). One tab-separated file: "From Verse", "To Verse", "Votes", with a CC BY header. It has the same 344,799 references as the API. Sources are single verses; targets are written in full (`Rom.4.24-Rom.5.1`). 655 target ranges leave their chapter (623 into the next, 14 further, 18 into another book). The API's one-chapter form shows 559 of them as ending before they start and makes **96 look like ordinary ranges**: the live API gives Leviticus 7:37's reference to Leviticus 1:1–5:6 as `LEV 1:1`, `endVerse` 6. The file's votes run from -85 to 1,321. In the eight sampled chapters, the API's `score` equalled the votes for 2,622 of 5,518 references, and most others were a few lower: it looks like an older snapshot of the votes. Not reviewed as a source in its own right.
 
 ## Translations
 
@@ -252,6 +254,6 @@ For private repositories, the page states included compute as money: US$12 a mon
 
 - KJV online display, quotation limits and credit wording in the UK
 - Whether AO Lab's terms apply to the API host
-- The meaning and range of cross-reference `score`
-- The end chapter of a cross-chapter cross-reference range (the API drops it), combined verses and alternate canons
+- How cross-reference `score` (OpenBible.info's votes, apparently an older snapshot) should be used
+- Combined verses and alternate canons; whether ADR 0005's approval covers OpenBible.info's own file
 - How Convex measures vector storage

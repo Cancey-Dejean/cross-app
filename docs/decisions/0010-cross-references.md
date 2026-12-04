@@ -38,6 +38,11 @@ A chapter in a shape the parser has not seen (an unknown field on a verse entry,
 
 **Cross-chapter ranges.** The API gives a range as one chapter with an `endVerse`. A range into the next chapter keeps only the end verse number, so the end chapter is lost. Live chapters read on 2026-12-04 show it: Isaiah 53:11 lists `ROM 4:24`, `endVerse` 1 (presumably Romans 4:24–5:1), and Matthew 5:7 lists `EPH 4:32`, `endVerse` 1. Eight live chapters (Genesis 1 and 2, Isaiah 52 and 53, Matthew 5, John 1, Psalm 119, Revelation 22) held eight such references among 5,518. The fixtures have none. They are quarantined: reading them as "into the next chapter" would be a guess.
 
+**What OpenBible.info's own file shows** (read 2026-12-04). [OpenBible.info's own file](https://a.openbible.info/data/cross-references.zip), dated 2026-11-30, is one tab-separated file of "From Verse", "To Verse" and "Votes" with the same 344,799 references. It writes every range with both ends, such as `Rom.4.24-Rom.5.1`, and every source is a single verse.
+- All eight sampled cases are ranges into the next chapter there, such as Romans 4:24–5:1 and Ephesians 4:32–5:1.
+- 655 target ranges leave their chapter: 623 into the next chapter, 14 across several chapters (Leviticus 1:1–5:6) and 18 into another book (Leviticus 27:34–Numbers 1:1). Reading every such range as "into the next chapter" would be wrong for 32.
+- **The API's form shows only 559 of them**: those whose end verse is not after the start. The other 96 look like ranges inside one chapter. Leviticus 7:37 lists Leviticus 1:1–5:6 in the file, and the live API gives `LEV 1:1`, `endVerse` 6. This importer stores that as Leviticus 1:1–6, which is wrong. Where the end verse is past the start chapter's last verse (Leviticus 7:21 gives `LEV 12:1`, `endVerse` 59, for Leviticus 12:1–13:59), it is quarantined as `unknownTargetEnd` instead. The API alone cannot tell these apart; how many of the 96 would be stored wrongly was not counted.
+
 ## Importing
 
 - `crossReferences:chapter` writes one chapter in one transaction. It resolves every reference first, then hashes what it would write. If the hash matches the stored chapter's, nothing is written, so the retrieval date stays. Otherwise it updates the chapter record, inserts new edges, replaces edges whose score or rank changed, deletes edges the dataset dropped or that no longer resolve, and replaces the chapter's quarantined references.
@@ -53,6 +58,6 @@ A chapter in a shape the parser has not seen (an unknown field on a verse entry,
 ## Open questions (owner)
 
 - Cross-reference credit wording, needed before P6.2 shows any link.
-- What `score` means. It is stored as given and not yet used to rank or filter. Fixture scores run from -2 to 186.
-- Cross-chapter ranges: keep them quarantined, read them as running into the next chapter, or store only their first verse.
+- How to use `score`. The file calls it "Votes" (-85 to 1,321). In the eight sampled chapters the API's score equalled the file's votes for 2,622 of 5,518 references, and most others were a few lower, so the API's looks like an older snapshot of the same votes. It is stored as given and not yet used to rank or filter. Fixture scores run from -2 to 186.
+- Cross-chapter ranges, and the 96 the API shows as ordinary ranges: keep importing from the API (559 quarantined, and up to 96 possibly stored with the wrong end), or import from [OpenBible.info's own file](https://a.openbible.info/data/cross-references.zip), which gives all 655 in full with current votes. The file is the same dataset from its creator, but ADR 0005 reviewed the API's copy, so whether that approval covers the file is the owner's decision. It would also need its own parser and download step.
 - Whether the full dataset fits the storage plan, and whether to import all of it.

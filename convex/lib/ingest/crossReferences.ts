@@ -35,6 +35,9 @@ export type Target = {
  * - `crossChapterRange`: `endVerse` is not after `verse`. The API gives one
  *   chapter for a range, so a range into the next chapter (such as Romans
  *   4:24–5:1, given as `ROM 4:24`, `endVerse` 1) has no known end.
+ *   Some ranges past their chapter look ordinary in this form and cannot be
+ *   caught here: Leviticus 1:1–5:6 arrives as `LEV 1:1`, `endVerse` 6
+ *   (docs/decisions/0010).
  */
 export type ReferenceProblem = "invalidReference" | "crossChapterRange";
 
