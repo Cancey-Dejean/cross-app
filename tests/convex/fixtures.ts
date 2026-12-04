@@ -55,3 +55,17 @@ export const synthetic = (
     type,
     evidence: "synthetic, for tests",
   }));
+
+const crossReferenceRoot = join(process.cwd(), "tests/fixtures/cross-references");
+
+/** A committed cross-reference chapter: a real, unchanged API response. */
+export function crossReferenceFixture(name: string, datasetId = "open-cross-ref") {
+  return {
+    datasetId,
+    payload: readFileSync(join(crossReferenceRoot, datasetId, `${name}.json`), "utf8"),
+    sourceUrl: `https://bible.helloao.org/api/d/${datasetId}/${name.replace("-", "/")}.json`,
+    retrievedAt: RETRIEVED_AT,
+  };
+}
+
+export const CROSS_REFERENCE_FIXTURES = ["DEU-14", "LEV-11", "MRK-7"];

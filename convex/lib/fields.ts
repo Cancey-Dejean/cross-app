@@ -153,8 +153,8 @@ export const translationBook = {
   chapters: v.array(v.number()),
 };
 
-export const importRun = {
-  translationCode: v.string(),
+/** A resumable run's checkpoint and counts. */
+const runProgress = {
   status: v.union(
     v.literal("running"),
     v.literal("completed"),
@@ -170,6 +170,11 @@ export const importRun = {
   startedAt: v.number(),
   updatedAt: v.number(),
   errorSummary: v.optional(v.string()),
+};
+
+export const importRun = {
+  translationCode: v.string(),
+  ...runProgress,
 };
 
 export const importFailure = {
@@ -208,15 +213,79 @@ export const passage = {
   testament: v.optional(testament),
 };
 
+/**
+ * A published link from one canonical verse to a verse or a run of verses, in
+ * the dataset's direction. Every edge points at the chapter import it came
+ * from, which holds its provenance.
+ */
 export const crossReference = {
   sourceVerseId: v.id("verses"),
   targetStartVerseId: v.id("verses"),
   /** Equals the start for a single verse. */
   targetEndVerseId: v.id("verses"),
   dataset: v.string(),
-  /** As supplied by the dataset. Its meaning is not documented. */
+  /** As supplied by the dataset. Its meaning is not documented; it may be negative. */
   score: v.optional(v.number()),
   relationType: v.union(v.literal("published"), v.literal("semantic")),
+  /** Position in the dataset's list for the source verse, from 0. */
+  rank: v.number(),
+  /** Provenance: the chapter import that wrote this edge. */
+  importId: v.id("crossReferenceChapters"),
+};
+
+/** One imported chapter of a cross-reference dataset, and where it came from. */
+export const crossReferenceChapter = {
+  dataset: v.string(),
+  bookKey: v.string(),
+  number: v.number(),
+  /** The dataset's own SHA-256 of its whole content, as the payload gave it. */
+  datasetVersion: v.string(),
+  /** Covers the parsed chapter and how each reference resolved. */
+  contentHash: v.string(),
+  edges: v.number(),
+  quarantined: v.number(),
+  provenance,
+};
+
+/** Why a reference was quarantined instead of stored as an edge. */
+export const quarantineReason = v.union(
+  /** An unknown field, a book outside the canon, or a bad number. */
+  v.literal("invalidReference"),
+  /** `endVerse` is not after `verse`: the range's end chapter is not given. */
+  v.literal("crossChapterRange"),
+  /** No canonical verse has the source verse's key. */
+  v.literal("unknownSourceVerse"),
+  /** No canonical verse has the target's key. */
+  v.literal("unknownTargetVerse"),
+  /** No canonical verse has the key of the range's last verse. */
+  v.literal("unknownTargetEnd"),
+  /** The same target is listed again for the same verse. */
+  v.literal("duplicate"),
+);
+
+/** A reference the importer could not resolve. Nothing is guessed for it. */
+export const crossReferenceQuarantine = {
+  importId: v.id("crossReferenceChapters"),
+  dataset: v.string(),
+  /** The source verse in the dataset's numbering, written as a canonical key. */
+  sourceKey: v.string(),
+  rank: v.number(),
+  /** The reference exactly as the dataset gave it, as JSON. */
+  reference: v.string(),
+  reason: quarantineReason,
+};
+
+export const crossReferenceRun = {
+  dataset: v.string(),
+  ...runProgress,
+};
+
+export const crossReferenceFailure = {
+  runId: v.id("crossReferenceRuns"),
+  chapterKey: v.string(),
+  sourceUrl: v.string(),
+  error: v.string(),
+  at: v.number(),
 };
 
 export const embeddingModelIdentity = {

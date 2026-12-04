@@ -174,6 +174,21 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] Whether search results keep Open chapter beside Compare (owner)
 - [ ] Real Safari and VoiceOver
 
+## Phase 6: Relationships
+
+### P6.1 Import cross-references (#41)
+- [x] Importer for the approved dataset (`open-cross-ref`): checked against the allowlist, the reviewed license address and the API's change notice before anything is written ([ADR 0010](decisions/0010-cross-references.md))
+- [x] Each edge keeps the dataset's direction, its raw score and its place in the dataset's list, and points at its chapter's import record: source address, retrieval date and dataset version (tested)
+- [x] References resolve only to existing canonical verses, by key; the importer creates no verse (tested)
+- [x] Unreadable, cross-chapter, repeated and unresolved references are quarantined with the reason and the reference as given, and listed by `reports:quarantinedCrossReferences` (tested)
+- [x] A second import changes nothing; a chapter is rewritten when its content changes or a reference newly resolves, and dropped references are removed (tested)
+- [x] Resumable run with bounded requests, retries, checkpoints and a failure log (tested against a fake source)
+- [x] Fixture: three real chapters (Leviticus 11, Deuteronomy 14, Mark 7), unchanged from the API (checked against it on 2026-12-04)
+- [ ] Owner's decision on cross-chapter ranges (quarantined for now)
+- [ ] Storage plan before a full import: edges alone are estimated at about 120 MB as JSON, possibly about 280 MB with indexes ([cost](decisions/0010-cross-references.md#cost))
+- [ ] Full import on the dev deployment, after scripture (owner's approval)
+- [ ] Credit wording approved, before P6.2 shows any link
+
 ## Later phases
 
 - [ ] **5 Comparison:** context
@@ -189,9 +204,10 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | KJV samples remain public in Git history (no longer on `main` since the Phase 1 merge; `design/phase-0` deleted on 2026-12-03) | Owner's decision |
 | KJV UK rights unverified; the KJV stays disabled | Before the KJV is ever enabled |
 | Which countries the app serves (affects KJV) | Before the KJV is ever enabled |
-| Cross-reference credit wording | Phase 6 |
-| Meaning of the cross-reference `score` | Phase 6 |
-| Cross-chapter cross-reference ranges | Phase 6 |
+| Cross-reference credit wording; the allowlist has none, so no link may be shown | Before P6.2 shows any link |
+| Meaning of the cross-reference `score`: stored as given, not used to rank or filter; fixture scores run from -2 to 186 | Before P6.2 orders or filters by it |
+| Cross-chapter cross-reference ranges: the API keeps only the end verse (`ROM 4:24`, `endVerse` 1), so they are quarantined ([ADR 0010](decisions/0010-cross-references.md#quarantine-reasons)) | Owner's decision, before a full import |
+| Cross-references may need about 280 MB with indexes (estimate), about all of the Free plan's remaining space | Before a full cross-reference import |
 | No combined verse or alternate canon seen in either full translation; the owner's review of the unmatched-verse report is pending | Before #26 is closed |
 | Four numbers that are footnote-only in WEB have no text in either translation: the reader skips them, and a link to one says the chapter has no such verse | Undecided |
 | The approved design does not cover a heading inside a verse; it is drawn like a section heading | Next UI review |

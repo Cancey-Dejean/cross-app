@@ -4,6 +4,7 @@
  */
 import { API_ORIGIN, requireApproved } from "./allowlist";
 import { findBook } from "./books";
+import { requireApprovedDataset } from "./datasets";
 import { fetchBody } from "../http";
 import { PayloadError } from "./parse";
 
@@ -19,6 +20,21 @@ export function chapterUrl(code: string, bookKey: string, chapter: number) {
     throw new Error(`"${bookKey} ${chapter}" is not a chapter`);
   }
   return `${API_ORIGIN}/api/${requireApproved(code).code}/${bookKey}/${chapter}.json`;
+}
+
+export function crossReferenceBooksUrl(datasetId: string) {
+  return `${API_ORIGIN}/api/d/${requireApprovedDataset(datasetId).id}/books.json`;
+}
+
+export function crossReferenceChapterUrl(
+  datasetId: string,
+  bookKey: string,
+  chapter: number,
+) {
+  if (!findBook(bookKey) || !Number.isInteger(chapter) || chapter < 1) {
+    throw new Error(`"${bookKey} ${chapter}" is not a chapter`);
+  }
+  return `${API_ORIGIN}/api/d/${requireApprovedDataset(datasetId).id}/${bookKey}/${chapter}.json`;
 }
 
 export function fetchText(url: string) {

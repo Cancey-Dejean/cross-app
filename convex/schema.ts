@@ -2,8 +2,8 @@
  * Initial data model (plan section 6; docs/decisions/0002 and 0003).
  *
  * Convex indexes are not unique constraints. Write each table only through its
- * upsert in `lib/writers.ts`, `ingestion.ts`, `fullImport.ts` or
- * `embeddingAdmin.ts`.
+ * upsert in `lib/writers.ts`, `ingestion.ts`, `fullImport.ts`,
+ * `crossReferences.ts` or `embeddingAdmin.ts`.
  */
 import { defineSchema, defineTable } from "convex/server";
 
@@ -69,7 +69,27 @@ export default defineSchema({
       "targetStartVerseId",
       "targetEndVerseId",
     ])
-    .index("by_target", ["targetStartVerseId"]),
+    .index("by_target", ["targetStartVerseId"])
+    .index("by_import", ["importId"]),
+
+  crossReferenceChapters: defineTable(fields.crossReferenceChapter).index(
+    "by_dataset_and_chapter",
+    ["dataset", "bookKey", "number"],
+  ),
+
+  crossReferenceQuarantine: defineTable(fields.crossReferenceQuarantine)
+    .index("by_import", ["importId"])
+    .index("by_dataset_and_reason", ["dataset", "reason"]),
+
+  crossReferenceRuns: defineTable(fields.crossReferenceRun).index(
+    "by_dataset",
+    ["dataset"],
+  ),
+
+  crossReferenceFailures: defineTable(fields.crossReferenceFailure).index(
+    "by_run",
+    ["runId"],
+  ),
 
   embeddingModels: defineTable(fields.embeddingModel).index("by_identity", [
     "provider",

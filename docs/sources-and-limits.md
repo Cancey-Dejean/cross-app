@@ -48,7 +48,9 @@ Checked against the 20 sample files then committed in `src/app/designs/_data/` (
 - WEB only: Matthew 17:21, 18:11, 23:14; Mark 7:16, 9:44, 9:46, 11:26, 15:28; Luke 23:17; John 5:4; Acts 28:29; Romans 14:24–26, 16:24.
 - Not in the report, because neither translation has text for them: Luke 17:36; Acts 8:37, 15:34, 24:7 (each footnote-only in WEB).
 
-Not verified: whether a cross-reference range can cross a chapter boundary (`endVerse` is a single number in the samples), and how combined verses or alternate canons appear.
+Not verified: how combined verses or alternate canons appear.
+
+**Cross-chapter cross-reference ranges** (eight live chapters read on 2026-12-04 for P6.1: Genesis 1 and 2, Isaiah 52 and 53, Matthew 5, John 1, Psalm 119, Revelation 22). A range into the next chapter keeps only its end verse number: Isaiah 53:11 lists `ROM 4:24` with `endVerse` 1. Eight of the 5,518 references had an `endVerse` not after `verse`. Scores in these chapters and the fixtures are whole numbers, some below zero. The importer quarantines such ranges ([ADR 0010](decisions/0010-cross-references.md)).
 
 ## Translations
 
@@ -251,5 +253,5 @@ For private repositories, the page states included compute as money: US$12 a mon
 - KJV online display, quotation limits and credit wording in the UK
 - Whether AO Lab's terms apply to the API host
 - The meaning and range of cross-reference `score`
-- Cross-chapter cross-reference ranges, combined verses and alternate canons
+- The end chapter of a cross-chapter cross-reference range (the API drops it), combined verses and alternate canons
 - How Convex measures vector storage
