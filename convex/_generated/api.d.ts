@@ -15,6 +15,7 @@ import type * as embeddingJobs from "../embeddingJobs.js";
 import type * as embeddingSearch from "../embeddingSearch.js";
 import type * as fullImport from "../fullImport.js";
 import type * as ingestion from "../ingestion.js";
+import type * as lib_counterparts from "../lib/counterparts.js";
 import type * as lib_embeddings_corpus from "../lib/embeddings/corpus.js";
 import type * as lib_embeddings_coverage from "../lib/embeddings/coverage.js";
 import type * as lib_embeddings_factory from "../lib/embeddings/factory.js";
@@ -78,6 +79,7 @@ declare const fullApi: ApiFromModules<{
   embeddingSearch: typeof embeddingSearch;
   fullImport: typeof fullImport;
   ingestion: typeof ingestion;
+  "lib/counterparts": typeof lib_counterparts;
   "lib/embeddings/corpus": typeof lib_embeddings_corpus;
   "lib/embeddings/coverage": typeof lib_embeddings_coverage;
   "lib/embeddings/factory": typeof lib_embeddings_factory;

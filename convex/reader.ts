@@ -4,8 +4,9 @@
  */
 import { v } from "convex/values";
 
-import type { Doc } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { query, type QueryCtx } from "./_generated/server";
+import { counterpartsOf, type Holder } from "./lib/counterparts";
 import { findBook } from "./lib/ingest/books";
 import { readableTranslations } from "./lib/translations";
 
@@ -60,7 +61,21 @@ export const chapter = query({
       .withIndex("by_slug", (q) => q.eq("slug", args.book))
       .unique();
     if (!book) return null;
-    const content = await chapterContent(ctx, current, book.key, args.chapter);
+    // Chapter layouts are read more than once: for the page, for which
+    // translations have the chapter, and for where a verse is missing.
+    const layouts = new Map<string, Promise<Doc<"chapterContents"> | null>>();
+    const contentOf = (
+      translation: Doc<"translations">,
+      bookKey: string,
+      chapter: number,
+    ) => {
+      const key = `${translation._id}/${bookKey}/${chapter}`;
+      if (!layouts.has(key)) {
+        layouts.set(key, chapterContent(ctx, translation, bookKey, chapter));
+      }
+      return layouts.get(key)!;
+    };
+    const content = await contentOf(current, book.key, args.chapter);
     const canonicalChapter = await ctx.db
       .query("chapters")
       .withIndex("by_book_and_number", (q) =>
@@ -79,6 +94,7 @@ export const chapter = query({
     // For each canonical verse, the translation's own text that covers it.
     const numbers = [];
     const texts = new Map<string, Doc<"verseTexts">>();
+    const holders = new Map<Id<"verses">, Holder[]>();
     for (const verse of canonical) {
       const mappings = await ctx.db
         .query("verseMappings")
@@ -86,9 +102,14 @@ export const chapter = query({
         .collect();
       let source: string | null = null;
       const elsewhere: string[] = [];
+      const held: Holder[] = [];
+      holders.set(verse._id, held);
       for (const mapping of mappings) {
         const row = await ctx.db.get(mapping.verseTextId);
         if (!row) continue;
+        if (translations.some((t) => t._id === row.translationId)) {
+          held.push({ translationId: row.translationId, sourceReference: row.sourceReference });
+        }
         if (row.translationId === current._id) {
           source = row.sourceReference;
           texts.set(row.sourceReference, row);
@@ -120,7 +141,7 @@ export const chapter = query({
 
     const available = [];
     for (const translation of translations) {
-      if (await chapterContent(ctx, translation, book.key, args.chapter)) {
+      if (await contentOf(translation, book.key, args.chapter)) {
         available.push({
           slug: translation.slug,
           shortName: translation.shortName,
@@ -128,6 +149,18 @@ export const chapter = query({
         });
       }
     }
+
+    const counterparts = await counterpartsOf(ctx, {
+      current,
+      translations,
+      canonical,
+      holders,
+      texts,
+      own: content.blocks.flatMap((b) =>
+        b.type === "verse" ? [b.sourceReference] : [],
+      ),
+      contentOf,
+    });
 
     return {
       translation: {
@@ -146,6 +179,7 @@ export const chapter = query({
       })),
       numbers,
       translations: available,
+      counterparts,
     };
   },
 });
