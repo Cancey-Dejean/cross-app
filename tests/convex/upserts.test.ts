@@ -9,6 +9,19 @@ import { testBackend } from "./setup";
 describe("repeat writes", () => {
   test("create no duplicates in any table with an upsert", async () => {
     const t = testBackend();
+    // A placeholder chapter import for the edge's provenance.
+    const importId = await t.run((ctx) =>
+      ctx.db.insert("crossReferenceChapters", {
+        dataset: "test",
+        bookKey: "TST",
+        number: 1,
+        datasetVersion: "test",
+        contentHash: "hash-1",
+        edges: 1,
+        quarantined: 0,
+        provenance: { sourceUrl: "https://example.test/xref", retrievedAt: 0 },
+      }),
+    );
     const write = async () => {
       const ids = await seed(t);
       await t.mutation(internal.scriptures.upsertVerseMapping, {
@@ -24,6 +37,8 @@ describe("repeat writes", () => {
         dataset: "test",
         relationType: "published",
         score: 1,
+        rank: 0,
+        importId,
       });
       await t.mutation(internal.embeddingAdmin.upsertEmbedding1536, {
         passageId: ids.passageId,

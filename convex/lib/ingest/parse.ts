@@ -58,37 +58,37 @@ export class PayloadError extends Error {
   }
 }
 
-type Json = Record<string, unknown>;
+export type Json = Record<string, unknown>;
 
 function fail(message: string): never {
   throw new PayloadError(message);
 }
 
-function object(value: unknown, path: string): Json {
+export function object(value: unknown, path: string): Json {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     fail(`${path} is not an object`);
   }
   return value as Json;
 }
 
-function list(value: unknown, path: string): unknown[] {
+export function list(value: unknown, path: string): unknown[] {
   if (!Array.isArray(value)) fail(`${path} is not a list`);
   return value;
 }
 
-function text(value: unknown, path: string): string {
+export function text(value: unknown, path: string): string {
   if (typeof value !== "string" || !value.trim()) fail(`${path} is not text`);
   return value;
 }
 
-function positive(value: unknown, path: string): number {
+export function positive(value: unknown, path: string): number {
   if (!Number.isInteger(value) || (value as number) < 1) {
     fail(`${path} is not a positive whole number`);
   }
   return value as number;
 }
 
-function onlyKeys(value: Json, allowed: string[], path: string) {
+export function onlyKeys(value: Json, allowed: string[], path: string) {
   const extra = Object.keys(value).filter((key) => !allowed.includes(key));
   if (extra.length) fail(`${path} has unknown field(s): ${extra.join(", ")}`);
 }

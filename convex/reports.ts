@@ -1,7 +1,9 @@
 /** Internal checks to run after an import. */
 import { paginationOptsValidator } from "convex/server";
+import { v } from "convex/values";
 
 import { internalQuery } from "./_generated/server";
+import { quarantineReason } from "./lib/fields";
 
 /**
  * Canonical verses that not every stored translation covers. Matching numbers is
@@ -33,5 +35,34 @@ export const unmatchedVerses = internalQuery({
       if (missingFrom.length) unmatched.push({ key: verse.key, missingFrom });
     }
     return { unmatched, isDone: page.isDone, continueCursor: page.continueCursor };
+  },
+});
+
+/**
+ * Cross-references the importer quarantined, for review, with the reason and
+ * the reference as the dataset gave it. Read page by page until `isDone`.
+ */
+export const quarantinedCrossReferences = internalQuery({
+  args: {
+    dataset: v.string(),
+    reason: quarantineReason,
+    paginationOpts: paginationOptsValidator,
+  },
+  handler: async (ctx, { dataset, reason, paginationOpts }) => {
+    const page = await ctx.db
+      .query("crossReferenceQuarantine")
+      .withIndex("by_dataset_and_reason", (q) =>
+        q.eq("dataset", dataset).eq("reason", reason),
+      )
+      .paginate(paginationOpts);
+    return {
+      quarantined: page.page.map(({ sourceKey, rank, reference }) => ({
+        sourceKey,
+        rank,
+        reference,
+      })),
+      isDone: page.isDone,
+      continueCursor: page.continueCursor,
+    };
   },
 });

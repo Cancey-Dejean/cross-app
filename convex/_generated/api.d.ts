@@ -10,6 +10,7 @@
 
 import type * as compare from "../compare.js";
 import type * as crons from "../crons.js";
+import type * as crossReferences from "../crossReferences.js";
 import type * as embeddingAdmin from "../embeddingAdmin.js";
 import type * as embeddingCoverage from "../embeddingCoverage.js";
 import type * as embeddingJobs from "../embeddingJobs.js";
@@ -30,8 +31,11 @@ import type * as lib_embeddings_vectors from "../lib/embeddings/vectors.js";
 import type * as lib_fields from "../lib/fields.js";
 import type * as lib_http from "../lib/http.js";
 import type * as lib_importChapter from "../lib/importChapter.js";
+import type * as lib_importCrossReferences from "../lib/importCrossReferences.js";
 import type * as lib_ingest_allowlist from "../lib/ingest/allowlist.js";
 import type * as lib_ingest_books from "../lib/ingest/books.js";
+import type * as lib_ingest_crossReferences from "../lib/ingest/crossReferences.js";
+import type * as lib_ingest_datasets from "../lib/ingest/datasets.js";
 import type * as lib_ingest_hash from "../lib/ingest/hash.js";
 import type * as lib_ingest_parse from "../lib/ingest/parse.js";
 import type * as lib_ingest_source from "../lib/ingest/source.js";
@@ -76,6 +80,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   compare: typeof compare;
   crons: typeof crons;
+  crossReferences: typeof crossReferences;
   embeddingAdmin: typeof embeddingAdmin;
   embeddingCoverage: typeof embeddingCoverage;
   embeddingJobs: typeof embeddingJobs;
@@ -96,8 +101,11 @@ declare const fullApi: ApiFromModules<{
   "lib/fields": typeof lib_fields;
   "lib/http": typeof lib_http;
   "lib/importChapter": typeof lib_importChapter;
+  "lib/importCrossReferences": typeof lib_importCrossReferences;
   "lib/ingest/allowlist": typeof lib_ingest_allowlist;
   "lib/ingest/books": typeof lib_ingest_books;
+  "lib/ingest/crossReferences": typeof lib_ingest_crossReferences;
+  "lib/ingest/datasets": typeof lib_ingest_datasets;
   "lib/ingest/hash": typeof lib_ingest_hash;
   "lib/ingest/parse": typeof lib_ingest_parse;
   "lib/ingest/source": typeof lib_ingest_source;
