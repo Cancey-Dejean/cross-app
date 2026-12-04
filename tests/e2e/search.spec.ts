@@ -86,14 +86,18 @@ test("says when nothing matches", async ({ page }) => {
 });
 
 test("asks a visitor to wait after too many searches", async ({ page }) => {
-  // One tab may search 10 times at once (`convex/lib/search/limits.ts`).
+  // One tab may search 10 times at once, then once every 3 seconds
+  // (`convex/lib/search/limits.ts`). A slow browser can earn a search back
+  // while it makes the first 10, so it searches again until it is refused.
   for (let i = 0; i < 10; i++) {
     await page.goto("/search?q=pig");
     await expect(status(page)).toHaveText("2 passages, keyword only");
   }
-  await page.goto("/search?q=pig");
   const alert = results(page).getByRole("alert");
-  await expect(alert).toContainText("Too many searches");
+  await expect(async () => {
+    await page.goto("/search?q=pig");
+    await expect(alert).toContainText("Too many searches", { timeout: 1000 });
+  }).toPass({ intervals: [0], timeout: 20_000 });
   await expect(alert).toContainText(/Wait [1-3] seconds?, then try again/);
   await expect(page.getByRole("searchbox")).toHaveValue("pig");
 });
