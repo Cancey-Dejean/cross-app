@@ -27,4 +27,6 @@ test("nothing is listed or linked without approved credit wording", async () => 
     visitor: "00000000-0000-4000-8000-000000000003",
   });
   expect(result).toMatchObject({ kind: "results", linked: [], linkedCredit: null });
+  expect(await t.query(api.explore.graph, { verseKey: "MRK.7.19" })).toEqual({ status: "unavailable" });
+  expect(await t.query(api.explore.origin, { verseKey: "MRK.7.19" })).toBeNull();
 });
