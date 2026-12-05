@@ -143,7 +143,10 @@ async function serving() {
   const activeId = await backfill(t, ACTIVE);
   // Activated as P3.4 would have: this file tests the target's gates.
   await t.run((ctx) => ctx.db.patch(activeId, { status: "ready" }));
-  await t.mutation(admin.activateModel, { modelConfigId: activeId });
+  await t.mutation(internal.embeddingCutover.switchModel, {
+    modelConfigId: activeId,
+    expectedActiveModelConfigId: null,
+  });
   return { t, activeId };
 }
 

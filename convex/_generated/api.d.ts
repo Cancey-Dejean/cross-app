@@ -13,6 +13,7 @@ import type * as crons from "../crons.js";
 import type * as crossReferences from "../crossReferences.js";
 import type * as embeddingAdmin from "../embeddingAdmin.js";
 import type * as embeddingCoverage from "../embeddingCoverage.js";
+import type * as embeddingCutover from "../embeddingCutover.js";
 import type * as embeddingJobs from "../embeddingJobs.js";
 import type * as embeddingMigration from "../embeddingMigration.js";
 import type * as embeddingSearch from "../embeddingSearch.js";
@@ -88,6 +89,7 @@ declare const fullApi: ApiFromModules<{
   crossReferences: typeof crossReferences;
   embeddingAdmin: typeof embeddingAdmin;
   embeddingCoverage: typeof embeddingCoverage;
+  embeddingCutover: typeof embeddingCutover;
   embeddingJobs: typeof embeddingJobs;
   embeddingMigration: typeof embeddingMigration;
   embeddingSearch: typeof embeddingSearch;

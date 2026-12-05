@@ -102,16 +102,17 @@ export default defineSchema({
   // One table per vector size, so models of different sizes are never mixed.
   embeddings_1536: defineTable(fields.embedding)
     .index("by_passage_and_model", ["passageId", "modelConfigId"])
+    // For deleting a retired model's vectors (P7.3).
+    .index("by_model", ["modelConfigId"])
     .vectorIndex("by_vector", {
       vectorField: "vector",
       dimensions: fields.EMBEDDING_DIMENSIONS,
       filterFields: ["modelConfigId", "bookScope", "testamentScope"],
     }),
 
-  embeddingRecords: defineTable(fields.embeddingRecord).index(
-    "by_passage_and_model",
-    ["passageId", "modelConfigId"],
-  ),
+  embeddingRecords: defineTable(fields.embeddingRecord)
+    .index("by_passage_and_model", ["passageId", "modelConfigId"])
+    .index("by_model", ["modelConfigId"]),
 
   embeddingJobs: defineTable(fields.embeddingJob)
     .index("by_model", ["modelConfigId"])

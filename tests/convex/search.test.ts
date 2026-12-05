@@ -84,7 +84,10 @@ async function activeModel(t: Backend, vectors: Record<string, number>) {
   }
   await t.run((ctx) => ctx.db.patch(modelConfigId, { status: "ready" }));
   await t.mutation(admin.ensureSearchConfig, { rankingConfigVersion: "test" });
-  await t.mutation(admin.activateModel, { modelConfigId });
+  await t.mutation(internal.embeddingCutover.switchModel, {
+    modelConfigId,
+    expectedActiveModelConfigId: null,
+  });
   return modelConfigId;
 }
 

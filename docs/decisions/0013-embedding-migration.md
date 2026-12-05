@@ -1,6 +1,6 @@
 # 0013: Embedding model migration
 
-Status: Proposed for P7.1 ([issue 45](https://github.com/Cancey-Dejean/cross-app/issues/45)) and P7.2 ([issue 46](https://github.com/Cancey-Dejean/cross-app/issues/46)), 2026-12-04. It follows plan section 10, steps 1 to 6: register the new model as `building`, use a compatible index, backfill while the current model serves search, then check coverage and quality before the model is marked `ready`. Activation, rollback and cleanup (P7.3) come later. It builds on [ADR 0004](0004-embeddings.md).
+Status: Proposed for P7.1 ([issue 45](https://github.com/Cancey-Dejean/cross-app/issues/45)), P7.2 ([issue 46](https://github.com/Cancey-Dejean/cross-app/issues/46)) and P7.3 ([issue 47](https://github.com/Cancey-Dejean/cross-app/issues/47)), 2026-12-04. It follows plan section 10, steps 1 to 9: register the new model as `building`, use a compatible index, backfill while the current model serves search, check coverage and quality before the model is marked `ready`, then activate it, keep the old model for rollback, and delete old vectors only on purpose. It builds on [ADR 0004](0004-embeddings.md).
 
 ## Target model (P7.1)
 
@@ -41,17 +41,36 @@ Status: Proposed for P7.1 ([issue 45](https://github.com/Cancey-Dejean/cross-app
 - **No fabricated verses:** results are passages read from the database, and labels are scored as verse spans. Nothing in validation writes scripture.
 - **Draft set:** gates may pass on the draft query set (owner's choice, 2026-12-04). The report records its version and review status.
 - **Cost:** the report gives the tokens the target's backfill jobs reported and each side's query tokens. Prices are not stored in code; convert them with the pricing page (about US$0.02 and US$0.13 per million tokens as of 2026-12-04).
-- **A race:** the gates are measured in separate transactions from the status change. `setReady` refuses if search changed models meanwhile. Coverage can still change between the check and `ready`, so activation (P7.3) checks it again.
+- **A race:** the gates are measured in separate transactions from the status change. `setReady` refuses if search changed models meanwhile. Coverage can still change between the check and `ready`, so activation checks it again (below).
+
+## Activation, rollback and cleanup (P7.3)
+
+All in `convex/embeddingCutover.ts`.
+
+- **Activation:** `activate` takes a `ready`, allowlisted model with no job pending or running, and checks its coverage of everything search reads again, because passages may have changed since validation. If coverage is incomplete, nothing changes and the result lists a few passages that need a vector. Otherwise `switchModel` sets `searchConfig.activeModelConfigId` in one transaction and keeps the model it replaces as `previousModelConfigId`, the rollback target. `switchModel` refuses if search changed models since the checks. It replaces `embeddingAdmin:activateModel`, which skipped the coverage check.
+- **Requests in flight:** each search request reads the active model once and uses it for its query vector and its vector search (ADR 0004), so a request that started before the switch finishes on the model it started with.
+- **Caches:** there is no query cache to namespace or invalidate (plan section 10, step 8). Search runs as a Convex action on every request; actions are not cached, and the search page keeps only the latest answer for the query on screen (`use-search.ts`). The landing page's sample passage is a reference lookup, which reads no vectors. Any cache added later must key on the model, its preprocessing version and the corpus.
+- **Rollback:** `rollback` switches back to the rollback target, and the model it leaves becomes the new rollback target, so a rollback can be undone the same way. The old model's vectors are not kept current after activation: a passage that changes later gets a new vector for the active model only. So rollback checks the old model's coverage, and refuses if it is incomplete unless `allowIncomplete` is passed (owner's choice, 2026-12-04). Forced, search uses the old model at once: passages without a current vector are still found by keyword search, and the result lists a few for a catch-up with `embeddingJobs:start` (`startBackfill` refuses the active model).
+- **Cleanup:** two deliberate steps (owner's choice, 2026-12-04), with no waiting period in code:
+  - `retire` marks a model `retired`. It refuses the model that serves search, a model with a job pending or running, and the rollback target unless `endRollback` is passed, which also clears `previousModelConfigId`. A retired model gets no new vectors and cannot be activated or backfilled again. Retiring deletes nothing.
+  - `cleanup` deletes a retired model's vectors and their records, 128 of each per transaction, and schedules the next batch until none are left. Running it again carries on. The model's record and its jobs stay, as history. Two new indexes (`by_model` on `embeddings_1536` and `embeddingRecords`) let it find a model's rows.
+- **Monitoring after activation:** run `scripts/evaluate-search.mjs` on the newly active model and compare it with the validation report; watch the share of searches in `keyword` mode. Roll back if either falls short.
+- **A smaller race:** activation checks coverage, then switches in a separate transaction. A passage changed in between keeps a stale vector until the next catch-up job; keyword search still finds it.
+- Tested in `tests/convex/cutover.test.ts` with the same fixture and a fake OpenAI in which each model favors a different passage, so the first result shows which model answered: activation, a passage changed since validation blocking it until a catch-up, the first model replacing keyword search, refusals, rollback and undoing it, a forced rollback with a stale passage, retiring, and a cleanup over more than one batch that leaves the active model's vectors alone. The tests fail when activation skips the coverage check, when the switch forgets the replaced model, or when retiring ignores the rollback target.
 
 ## Commands
 
-Each costs money and storage, so each needs the owner's approval on the cloud.
+Each costs money, storage, or changes what visitors get, so each needs the owner's approval on the cloud. `retire` with `endRollback`, and `cleanup`, cannot be undone: the vectors would have to be embedded again.
 
 ```bash
 npx convex run embeddingMigration:startBackfill '{"provider":"openai","model":"text-embedding-3-large","dimensions":1536,"revision":"2026-12-04","preprocessingVersion":"1","maxVectors":500}'
 npx convex run embeddingMigration:status '{"modelConfigId":"<target id>"}'
 npx convex run embeddingJobs:resume '{"jobId":"<job id>","maxVectors":null}'
 node scripts/validate-model.mjs --model <target id> --label 3-large
+npx convex run embeddingCutover:activate '{"modelConfigId":"<target id>"}'
+npx convex run embeddingCutover:rollback '{}'
+npx convex run embeddingCutover:retire '{"modelConfigId":"<old id>","endRollback":true}'
+npx convex run embeddingCutover:cleanup '{"modelConfigId":"<old id>"}'
 ```
 
 `validate-model.mjs` sends the committed query set and saves the report in `evaluation/reports/`. When coverage is complete, it embeds each text query once per model: about 60 OpenAI requests.
@@ -62,4 +81,6 @@ node scripts/validate-model.mjs --model <target id> --label 3-large
 - Storage: a second full set of vectors is another estimated 450 MB, on top of the first model's, which does not fit the free plan yet ([capacity risk](../sources-and-limits.md)). Measure with the trial batch first.
 - The account's rate limits for the large model, and whether a backfill's requests count against the same allowance as search queries.
 - The dev deployment has no active model yet: the first model's full run waits on the same storage plan, so search there still runs in keyword mode. The guarantee above is tested, not yet observed on the cloud.
+- Activation and rollback on a deployment: tested with `convex-test` only. On the cloud, the two new indexes are built when the schema is pushed.
+- How long the cleanup takes for a full set of vectors (about 290 batches for the BSB).
 - Whether the tolerances suit real runs: none has been validated on a deployment, and the dev deployment's latency varies from run to run. Revisit them with the first real validation and after the owner reviews the query set.

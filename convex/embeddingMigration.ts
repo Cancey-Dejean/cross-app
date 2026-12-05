@@ -7,9 +7,10 @@
  * passages whose text changed. Search keeps reading the active model the
  * whole time: it pins one model per request and filters every vector search
  * on it, so the target's vectors are never compared with a query until the
- * target is activated (P7.3). `validate` checks coverage, then runs the
- * evaluation set on the target and on what search serves now, and marks the
- * target `ready` only when every gate passes (`lib/embeddings/gates.ts`).
+ * target is activated (`embeddingCutover.ts`). `validate` checks coverage,
+ * then runs the evaluation set on the target and on what search serves now,
+ * and marks the target `ready` only when every gate passes
+ * (`lib/embeddings/gates.ts`).
  * Real provider calls cost money: a backfill or a validation on the cloud
  * needs the owner's approval.
  */
