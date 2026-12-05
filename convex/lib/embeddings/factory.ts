@@ -22,6 +22,18 @@ export const ALLOWED_MODELS: readonly AllowedModel[] = [
     preprocessingVersion: "1",
     routingKey: "embeddings_1536",
   },
+  // Phase 7 target (owner's choice, 2026-12-04): the larger model, shortened to
+  // the same size by the API's `dimensions`, so it shares the table and index.
+  // Its vectors are not comparable with the first entry's: every search still
+  // names one model. ADR 0013.
+  {
+    provider: "openai",
+    model: "text-embedding-3-large",
+    dimensions: EMBEDDING_DIMENSIONS,
+    revision: "2026-12-04",
+    preprocessingVersion: "1",
+    routingKey: "embeddings_1536",
+  },
 ];
 
 const IDENTITY_KEYS = [

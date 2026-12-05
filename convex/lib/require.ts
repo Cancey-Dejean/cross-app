@@ -1,9 +1,9 @@
 import type { Doc, Id, TableNames } from "../_generated/dataModel";
-import type { MutationCtx } from "../_generated/server";
+import type { QueryCtx } from "../_generated/server";
 
-/** Returns the referenced document, or fails the whole transaction. */
+/** Returns the referenced document, or fails the whole transaction or query. */
 export async function requireDoc<Table extends TableNames>(
-  ctx: MutationCtx,
+  ctx: QueryCtx,
   id: Id<Table>,
 ): Promise<Doc<Table>> {
   const doc = await ctx.db.get(id);
