@@ -28,7 +28,11 @@ export default defineConfig({
   webServer: {
     command: `pnpm build && pnpm start --port ${PORT}`,
     url: `http://localhost:${PORT}`,
-    env: { NEXT_PUBLIC_CONVEX_URL: convexUrl },
+    // The throwaway backend's gateway secret, for `/api/search` (ADR 0015).
+    env: {
+      NEXT_PUBLIC_CONVEX_URL: convexUrl,
+      SEARCH_GATEWAY_SECRET: process.env.SEARCH_GATEWAY_SECRET ?? "",
+    },
     reuseExistingServer: false,
     timeout: 180_000,
   },

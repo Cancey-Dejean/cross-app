@@ -14,5 +14,6 @@
 | [0010](0010-cross-references.md) | Cross-reference import | Proposed (P6.1) |
 | [0013](0013-embedding-migration.md) | Embedding model migration | Proposed (P7.1 to P7.3) |
 | [0014](0014-admin-access.md) | Admin access and the embeddings dashboard | Proposed (P7.4, P7.5) |
+| [0015](0015-security-and-cost-controls.md) | Security and cost controls before production | Proposed (P8.2) |
 
 "Accepted" records a choice made in the implementation plan, the approved design or the approved Phase 1 plan. Open questions are in the [checklist](../checklist.md).

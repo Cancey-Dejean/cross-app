@@ -263,10 +263,13 @@ describe("search during a backfill", () => {
   test("the public search answers from the active model throughout", async () => {
     const { t } = await serving();
     await backfill(t, 20);
+    const gateway = "test-gateway-secret-0123456789abcdef";
+    vi.stubEnv("SEARCH_GATEWAY_SECRET", gateway);
     const result = await t.action(api.search.search, {
       query: "lord",
       filters: {},
       visitor: "00000000-0000-4000-8000-000000000001",
+      gateway,
     });
     expect(result).toMatchObject({ kind: "results", mode: "hybrid" });
     expect(result.kind === "results" && result.results[0]).toMatchObject({

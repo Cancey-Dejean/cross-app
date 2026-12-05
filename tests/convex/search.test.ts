@@ -41,10 +41,14 @@ function fakeOpenAi() {
   });
 }
 
+/** The secret `/api/search` and Convex share in these tests. */
+const GATEWAY = "test-gateway-secret-0123456789abcdef";
+
 beforeEach(() => {
   queryAxis = 0;
   sent = [];
   vi.stubEnv("OPENAI_API_KEY", "sk-test-not-a-real-key");
+  vi.stubEnv("SEARCH_GATEWAY_SECRET", GATEWAY);
   fakeOpenAi();
 });
 afterEach(() => {
@@ -380,11 +384,48 @@ describe("ranked results", () => {
 /** A visitor id like the ones browsers send. */
 const VISITOR = "00000000-0000-4000-8000-000000000001";
 
-function search(t: Backend, query: string, filters = {}, visitor = VISITOR) {
-  return t.action(api.search.search, { query, filters, visitor });
+function search(
+  t: Backend,
+  query: string,
+  filters = {},
+  visitor = VISITOR,
+  extra: { address?: string; gateway?: string } = {},
+) {
+  return t.action(api.search.search, { query, filters, visitor, gateway: GATEWAY, ...extra });
 }
 
+/** Keyed hashes of two addresses, as `/api/search` sends them. */
+const ADDRESS = "a".repeat(64);
+const OTHER_ADDRESS = "b".repeat(64);
+
 describe("the public search", () => {
+  test("answers only the web app's server, with the gateway secret", async () => {
+    const t = await corpus();
+    await expect(search(t, "Mk 7:6", {}, VISITOR, { gateway: "guess" })).rejects.toThrow(
+      "Search is answered only through the web app",
+    );
+    await expect(
+      search(t, "Mk 7:6", {}, VISITOR, { gateway: GATEWAY.slice(0, -1) }),
+    ).rejects.toThrow("only through the web app");
+    // Nothing was counted for the refused calls.
+    const { value } = await t.run((ctx) =>
+      searchLimiter.getValue(ctx, "visitorSearches", { key: VISITOR }),
+    );
+    expect(value).toBe(SEARCH_LIMITS.visitorSearches.capacity);
+  });
+
+  test("refuses every call when no gateway secret is set", async () => {
+    const t = await corpus();
+    vi.stubEnv("SEARCH_GATEWAY_SECRET", "");
+    await expect(search(t, "Mk 7:6", {}, VISITOR, { gateway: "" })).rejects.toThrow(
+      "Search is not set up",
+    );
+    vi.stubEnv("SEARCH_GATEWAY_SECRET", "too-short");
+    await expect(search(t, "Mk 7:6", {}, VISITOR, { gateway: "too-short" })).rejects.toThrow(
+      "Search is not set up",
+    );
+  });
+
 
   test("looks up a reference as one labelled result, ignoring filters", async () => {
     const t = await corpus();
@@ -519,6 +560,44 @@ describe("limits", () => {
   test("refuses a visitor id that is not a random id", async () => {
     const t = await corpus();
     await expect(search(t, "Mk 7:6", {}, "anyone")).rejects.toThrow("Invalid visitor id");
+  });
+
+  test("an address may search 30 times at once, whichever tabs it uses", async () => {
+    const t = await corpus();
+    const visitor = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
+    for (let i = 0; i < SEARCH_LIMITS.addressSearches.capacity; i++) {
+      // A new tab each time, so only the address limit counts.
+      const result = await search(t, "Mk 7:6", {}, visitor(i + 10), { address: ADDRESS });
+      expect(result).toMatchObject({ kind: "results" });
+    }
+    const { retryAfterSeconds } = await refusal(
+      search(t, "Mk 7:6", {}, visitor(99), { address: ADDRESS }),
+    );
+    expect(retryAfterSeconds).toBeGreaterThanOrEqual(1);
+    // Another address has its own allowance.
+    expect(
+      await search(t, "Mk 7:6", {}, visitor(99), { address: OTHER_ADDRESS }),
+    ).toMatchObject({ kind: "results" });
+  });
+
+  test("a refusal by the address limit costs the visitor nothing", async () => {
+    const t = await corpus();
+    await t.run(async (ctx) => {
+      const { capacity } = SEARCH_LIMITS.addressSearches;
+      await searchLimiter.limit(ctx, "addressSearches", { key: ADDRESS, count: capacity });
+    });
+    await refusal(search(t, "Mk 7:6", {}, VISITOR, { address: ADDRESS }));
+    const { value } = await t.run((ctx) =>
+      searchLimiter.getValue(ctx, "visitorSearches", { key: VISITOR }),
+    );
+    expect(value).toBe(SEARCH_LIMITS.visitorSearches.capacity);
+  });
+
+  test("refuses an address that is not a keyed hash", async () => {
+    const t = await corpus();
+    await expect(
+      search(t, "Mk 7:6", {}, VISITOR, { address: "203.0.113.7" }),
+    ).rejects.toThrow("Invalid address key");
   });
 
   test("only text searches embed the query", async () => {
