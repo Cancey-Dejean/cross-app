@@ -64,7 +64,7 @@ describe("factory", () => {
 
   test.each([
     ["dimensions", { dimensions: 512 }],
-    ["model", { model: "text-embedding-3-large" }],
+    ["model", { model: "text-embedding-ada-002" }],
     ["revision", { revision: "other" }],
     ["preprocessing version", { preprocessingVersion: "2" }],
     ["provider", { provider: "ollama" }],
@@ -80,6 +80,36 @@ describe("factory", () => {
       expect(() => createProvider(MODEL, env)).toThrow("OPENAI_API_KEY is not set");
     },
   );
+});
+
+describe("the Phase 7 target", () => {
+  const TARGET = ALLOWED_MODELS.find((model) => model.model === "text-embedding-3-large")!;
+
+  test("is the larger model at the same size, sharing the first model's table", () => {
+    expect(TARGET).toMatchObject({
+      provider: "openai",
+      dimensions: MODEL.dimensions,
+      routingKey: MODEL.routingKey,
+    });
+  });
+
+  test("asks the API for its own model, shortened to 1,536 numbers", async () => {
+    const send = success([vector(1)], { model: TARGET.model });
+    const { vectors } = await createProvider(TARGET, ENV, send).embedDocuments(["first"]);
+    expect(vectors).toEqual([vector(1)]);
+    expect(JSON.parse(String(send.mock.calls[0][1]?.body))).toMatchObject({
+      model: "text-embedding-3-large",
+      dimensions: 1536,
+    });
+  });
+
+  test("refuses a reply from the first model", async () => {
+    const send = success([vector(1)]);
+    const error = await rejection(
+      createProvider(TARGET, ENV, send).embedDocuments(["first"]),
+    );
+    expect(error.message).toMatch(/got text-embedding-3-small/);
+  });
 });
 
 describe("OpenAI request", () => {

@@ -4,6 +4,12 @@
  */
 export const SEARCH_TRANSLATION = "BSB";
 
+/**
+ * The passage kinds that get vectors: all of them (owner's decision,
+ * 2026-12-03). A model must cover these before it can serve search.
+ */
+export const SEARCH_KINDS = ["verse", "context"] as const;
+
 /** Convex full-text search reads at most 16 terms of a query. */
 export const MAX_KEYWORD_TERMS = 16;
 

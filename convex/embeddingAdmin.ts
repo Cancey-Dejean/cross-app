@@ -1,11 +1,12 @@
 /**
  * The only writers of the model registry, vectors and search settings. All are
- * internal. Jobs come in P3.4; rollback and cleanup in Phase 7.
+ * internal. Jobs are in `embeddingJobs.ts` and backfills of a new model in
+ * `embeddingMigration.ts`; rollback and cleanup come in P7.3.
  */
 import { v } from "convex/values";
 
-import { internalMutation, type MutationCtx } from "./_generated/server";
-import { findAllowedModel } from "./lib/embeddings/factory";
+import { internalMutation } from "./_generated/server";
+import { getSearchConfig, register } from "./lib/embeddings/models";
 import { requireAllowedModel } from "./lib/embeddings/registry";
 import { writeEmbedding } from "./lib/embeddings/store";
 import * as fields from "./lib/fields";
@@ -18,47 +19,13 @@ import { requireDoc } from "./lib/require";
  */
 export const registerModel = internalMutation({
   args: fields.embeddingModelIdentity,
-  handler: async (ctx, args) => {
-    const allowed = findAllowedModel(args);
-    if (!allowed) {
-      throw new Error(`Model configuration ${args.provider}/${args.model} is not allowlisted`);
-    }
-    const existing = await ctx.db
-      .query("embeddingModels")
-      .withIndex("by_identity", (q) =>
-        q
-          .eq("provider", args.provider)
-          .eq("model", args.model)
-          .eq("dimensions", args.dimensions)
-          .eq("revision", args.revision)
-          .eq("preprocessingVersion", args.preprocessingVersion),
-      )
-      .unique();
-    if (existing) {
-      if (existing.routingKey !== allowed.routingKey) {
-        throw new Error("A model configuration's routing key cannot change");
-      }
-      return existing._id;
-    }
-    return await ctx.db.insert("embeddingModels", {
-      ...args,
-      routingKey: allowed.routingKey,
-      status: "building",
-    });
-  },
+  handler: (ctx, args) => register(ctx, args),
 });
 
 export const upsertEmbedding1536 = internalMutation({
   args: fields.embeddingInput,
   handler: writeEmbedding,
 });
-
-async function getSearchConfig(ctx: MutationCtx) {
-  return await ctx.db
-    .query("searchConfig")
-    .withIndex("by_key", (q) => q.eq("key", "default"))
-    .unique();
-}
 
 /** Creates the single settings record if it is missing. It activates nothing. */
 export const ensureSearchConfig = internalMutation({

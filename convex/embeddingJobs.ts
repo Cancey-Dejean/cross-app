@@ -15,8 +15,9 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalAction, internalMutation, internalQuery } from "./_generated/server";
 import { passagesAfter, vectorState } from "./lib/embeddings/corpus";
-import { type Coverage, measureCoverage, scope } from "./lib/embeddings/coverage";
+import { scope } from "./lib/embeddings/coverage";
 import { createProvider } from "./lib/embeddings/factory";
+import { startJob } from "./lib/embeddings/jobs";
 import { documentText } from "./lib/embeddings/preprocess";
 import { requireAllowedModel } from "./lib/embeddings/registry";
 import { writeEmbedding } from "./lib/embeddings/store";
@@ -47,15 +48,7 @@ type Batch = {
  */
 export const start = internalAction({
   args: { ...scope, maxVectors: v.optional(v.number()) },
-  handler: async (ctx, args): Promise<{ jobId: Id<"embeddingJobs">; coverage: Coverage }> => {
-    const { modelConfigId, translationCode, kinds } = args;
-    const coverage = await measureCoverage(ctx, { modelConfigId, translationCode, kinds });
-    const jobId: Id<"embeddingJobs"> = await ctx.runMutation(internal.embeddingJobs.create, {
-      ...args,
-      total: coverage.stale + coverage.missing,
-    });
-    return { jobId, coverage };
-  },
+  handler: (ctx, args) => startJob(ctx, args),
 });
 
 export const create = internalMutation({

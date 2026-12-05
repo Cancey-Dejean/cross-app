@@ -189,11 +189,22 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] Full import on the dev deployment, after scripture (owner's approval)
 - [ ] Credit wording approved, before P6.2 shows any link
 
+## Phase 7: Migration
+
+### P7.1 Register a target model and backfill (#45)
+- [x] Owner's choice of target (2026-12-04): `text-embedding-3-large` at 1,536 dimensions, allowlisted beside the first model and sharing its table and index; no schema change ([ADR 0013](decisions/0013-embedding-migration.md))
+- [x] `embeddingMigration:startBackfill` registers the target as `building` and starts a resumable job over everything search reads (BSB, verse and context); it refuses the active model, a retired model and one not allowlisted (tested)
+- [x] Search stays on the active model during a backfill: the same ranked results before, during and after it, within a book or testament, through the public search, and when the target's requests fail; the test fails without the model filter (tested)
+- [x] `embeddingMigration:status`: the target's jobs, its coverage of search's corpus, and whether search uses it (tested)
+- [ ] Trial batch of the target on the dev deployment (`maxVectors`), to confirm the reply names `text-embedding-3-large` and to measure storage (owner's approval: about US$0.24 for the whole corpus, and a second set of vectors)
+- [ ] Storage plan for two sets of vectors, after the first model's ([capacity risk](sources-and-limits.md))
+- [ ] Full backfill on the dev deployment while the first model serves search (owner's approval; needs the first model active)
+
 ## Later phases
 
 - [ ] **5 Comparison:** context
 - [ ] **6 Relationships:** cross-reference import, related passages, graph
-- [ ] **7 Migration:** backfill, validation, activation and rollback
+- [ ] **7 Migration:** validation (P7.2), activation and rollback (P7.3)
 - [ ] **8 Production:** deployment, rate limits, monitoring, privacy and licensing documents, runbook
 - [ ] **9 Optional:** accounts, highlights, notes, bookmarks, reading plans
 
