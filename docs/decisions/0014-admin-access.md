@@ -56,4 +56,4 @@ Status: Proposed for P7.4 ([issue 48](https://github.com/Cancey-Dejean/cross-app
 
 - Clerk is a dependency now, for the admin pages only ([ADR 0001](0001-stack-and-versions.md)).
 - `adminEmbeddings.ts` adds two public functions and `adminEmbeddingActions.ts` eight; every one checks the caller (tested in `tests/convex/adminEmbeddings.test.ts`, `tests/convex/adminEmbeddingActions.test.ts` and `tests/convex/upserts.test.ts`). An administrator's Clerk account can now change what search serves and delete vectors, so it should have a second factor.
-- The new functions reach the dev deployment only when it is pushed (`npx convex dev`), with the owner's approval.
+- The actions were pushed to the dev deployment on 2026-12-05, with the owner's approval.

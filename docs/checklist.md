@@ -242,7 +242,8 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] Validation runs on the committed query set, bundled with the functions; the page cannot send another (tested)
 - [x] Confirmations: optional limit on vectors for a backfill or resume; requests counted before a validation; `allowIncomplete` for a rollback; `endRollback` for retiring the rollback target; the model's name typed before deleting vectors
 - [x] `/designs/admin` shows the buttons and opens the confirmations
-- [ ] Functions pushed to the dev deployment, and one action tried there signed in (owner's approval)
+- [x] Functions pushed to the dev deployment (owner's approval, 2026-12-05): all eight listed as public by `convex function-spec`
+- [ ] One action tried there signed in, by the owner
 - [ ] Second factor on the administrator's Clerk account
 - [ ] Buttons and confirmations reviewed as design
 
