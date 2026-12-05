@@ -23,7 +23,7 @@ Status: Accepted, 2026-11-29
 ## Registry and vector search (P3.2)
 
 - `registerModel` accepts only an allowlisted identity and takes the routing key from the allowlist. Vectors cannot be written for a retired model or one that is no longer allowlisted.
-- `activateModel` sets `searchConfig.activeModelConfigId` only for a `ready`, allowlisted model, and moves the old value to `previousModelConfigId`. Nothing marks a model `ready` yet: that waits for the coverage check in P3.4.
+- `activateModel` sets `searchConfig.activeModelConfigId` only for a `ready`, allowlisted model, and moves the old value to `previousModelConfigId`. Nothing marks a model `ready` yet: that waits for the coverage check in P3.4. (Replaced in P7.3 by `embeddingCutover:activate`, which checks coverage again before switching; ADR 0013.)
 - All vector searches go through `nearestPassages` (`convex/lib/embeddings/registry.ts`). It takes one model, checks the query vector against that model's dimensions, and filters the vector index on `modelConfigId`, or on a book or testament scope that also names the model (ADR 0009). When results are turned into passages, any row from another model is dropped as a second guard.
 - A search request reads the active model once (`embeddingSearch.activeModel`), embeds its query with that model and searches with the same model, so it stays on one model if another is activated meanwhile.
 - `embeddingSearch.nearest` searches a named model, including one that is still `building`, for checks and evaluation (plan section 10, step 5).
@@ -47,7 +47,7 @@ Status: Accepted, 2026-11-29
 - Corpus (owner's decision, 2026-12-03): BSB only, both `verse` and `context` passages. Other translations reach search through the canonical verse mapping. Our estimate for this is about 36,000 vectors and 450 MB, above the free plan's remaining space; the trial batch measures the real size first.
 - The text sent for a passage is its `searchText` (`preprocessingVersion` 1, `lib/embeddings/preprocess.ts`).
 - Every vector has a small `embeddingRecords` row (passage, model, hash), written and deleted with it by `lib/embeddings/store.ts`, the only writer of vectors. Coverage and the skip check read these rows. A vector row holds 1,536 numbers, so reading vectors to check coverage would cost about as much database I/O as writing them.
-- `embeddingCoverage:check` counts current, out-of-date and missing vectors for a scope, with a few example keys. `embeddingCoverage:markReady` marks a `building` model `ready` only when every passage in scope has a current vector, and there is at least one. Coverage is measured before the status is set, in separate transactions. Run it once no job for the model is running, and again before activating. Activation also waits on the Phase 4 quality checks.
+- `embeddingCoverage:check` counts current, out-of-date and missing vectors for a scope, with a few example keys. `embeddingCoverage:markReady` marked a `building` model `ready` only when every passage in scope had a current vector, and there was at least one. P7.2 replaced it with `embeddingMigration:validate`, which checks the same coverage over everything search reads and adds the quality gates ([ADR 0013](0013-embedding-migration.md#validation-p72)).
 
 ## Risk
 

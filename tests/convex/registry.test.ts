@@ -9,6 +9,7 @@ import { testBackend } from "./setup";
 
 const admin = internal.embeddingAdmin;
 const search = internal.embeddingSearch;
+const cutover = internal.embeddingCutover;
 
 /** A unit vector of 1,536 numbers pointing along one axis. */
 function axis(index: number) {
@@ -104,9 +105,9 @@ describe("activation", () => {
 
   test("a building model cannot be activated", async () => {
     const { t, modelConfigId } = await setUp();
-    await expect(t.mutation(admin.activateModel, { modelConfigId })).rejects.toThrow(
-      "building, not ready",
-    );
+    await expect(
+      t.mutation(cutover.switchModel, { modelConfigId, expectedActiveModelConfigId: null }),
+    ).rejects.toThrow("building, not ready");
     expect(await t.query(search.activeModel, {})).toBeNull();
   });
 
@@ -114,9 +115,9 @@ describe("activation", () => {
     const t = testBackend();
     const modelConfigId = await t.mutation(admin.registerModel, modelIdentity());
     await setStatus(t, modelConfigId, "ready");
-    await expect(t.mutation(admin.activateModel, { modelConfigId })).rejects.toThrow(
-      "Search settings do not exist",
-    );
+    await expect(
+      t.mutation(cutover.switchModel, { modelConfigId, expectedActiveModelConfigId: null }),
+    ).rejects.toThrow("Search settings do not exist");
   });
 
   test("a ready model becomes active and keeps the one it replaced", async () => {
@@ -128,8 +129,15 @@ describe("activation", () => {
     });
     await setStatus(t, modelConfigId, "ready");
 
-    await t.mutation(admin.activateModel, { modelConfigId });
-    await t.mutation(admin.activateModel, { modelConfigId });
+    await t.mutation(cutover.switchModel, {
+      modelConfigId,
+      expectedActiveModelConfigId: older,
+    });
+    // Switching to the active model changes nothing.
+    await t.mutation(cutover.switchModel, {
+      modelConfigId,
+      expectedActiveModelConfigId: modelConfigId,
+    });
 
     const [config] = await rows(t, "searchConfig");
     expect(config.activeModelConfigId).toBe(modelConfigId);
@@ -141,7 +149,10 @@ describe("activation", () => {
     const { t } = await setUp();
     const unlisted = await insertUnlistedModel(t);
     await expect(
-      t.mutation(admin.activateModel, { modelConfigId: unlisted }),
+      t.mutation(cutover.switchModel, {
+        modelConfigId: unlisted,
+        expectedActiveModelConfigId: null,
+      }),
     ).rejects.toThrow("not allowlisted");
   });
 });
