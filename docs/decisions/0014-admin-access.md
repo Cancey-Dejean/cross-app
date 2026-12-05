@@ -1,11 +1,12 @@
 # 0014: Admin access and the embeddings dashboard
 
-Status: Proposed for P7.4 ([issue 48](https://github.com/Cancey-Dejean/cross-app/issues/48)), 2026-12-05. The issue asks for a protected `/admin/embeddings` page that shows status, coverage and failures, where "only authorized administrators can run actions". It is the optional dashboard of plan section 10, after [ADR 0013](0013-embedding-migration.md).
+Status: Proposed for P7.4 ([issue 48](https://github.com/Cancey-Dejean/cross-app/issues/48)), 2026-12-05; actions added in P7.5, the same day. The issue asks for a protected `/admin/embeddings` page that shows status, coverage and failures, where "only authorized administrators can run actions". It is the optional dashboard of plan section 10, after [ADR 0013](0013-embedding-migration.md).
 
 ## Owner's choices (2026-12-05)
 
 - **Sign-in:** Clerk, with an allowlist of administrators on the Convex deployment.
 - **Scope:** read-only first. The dashboard shows models, jobs, failures and coverage. It cannot start, resume, validate, activate, roll back, retire or clean up; those stay internal functions run from the command line (ADR 0013).
+- **Actions (P7.5, 2026-12-05):** the owner chose to add them next, each behind a confirmation ([Actions](#actions-p75)).
 - **Design:** built on the Study Desk foundation ([ADR 0006](0006-ui-foundation.md)), with shadcn's `sidebar-02` block for the layout.
 
 ## Who is an administrator
@@ -32,7 +33,17 @@ Status: Proposed for P7.4 ([issue 48](https://github.com/Cancey-Dejean/cross-app
 - `adminEmbeddings:overview` (a query, so the page updates live) returns the search settings, up to 50 models with their role (serving search, rollback target) and last successful indexing, and the 100 newest jobs with their progress, failures and error. It reads the small rows, never vectors.
 - `adminEmbeddings:coverage` (an action) measures one model's coverage of everything search reads, as `validate` does, on request. It reads `embeddingRecords` only and sends nothing to OpenAI.
 - The page shows failed jobs first, then cards for the model serving search, the rollback target and the last successful indexing, then the models and jobs tables.
-- `/designs/admin` (development only) shows the dashboard with sample data, without sign-in.
+- `/designs/admin` (development only) shows the dashboard with sample data, without sign-in. Its action buttons open the real confirmations; confirming one is refused, because the preview has no sign-in.
+
+## Actions (P7.5)
+
+- `convex/adminEmbeddingActions.ts` holds eight public functions: `startBackfill`, `pauseJob`, `resumeJob`, `validate`, `activate`, `rollback`, `retire` and `cleanup`. Each calls `asAdmin` (`convex/lib/admin.ts`), which checks for an administrator before anything else, then calls the internal function the command line uses (ADR 0013) with the same arguments. The wrappers add no rule and skip none: every refusal, such as activating a model that is not `ready` or retiring the rollback target, comes from the internal step.
+- A deployment hides a plain `Error`'s message from the browser. `asAdmin` passes a refusal from the step on as a `ConvexError` with `{ code: "failed", message }`, so the page can say why; refusals for who is calling keep `signed-out` and `forbidden`.
+- `validate` takes only the model. It runs on the committed query set (`evaluation/search-queries.json`), which is bundled with the functions (`convex/lib/search/querySet.ts`): the page cannot send another set, and the dashboard and `scripts/validate-model.mjs` use the same one. The report is shown in the dialog but not saved in `evaluation/reports/`; the script remains the way to keep one. The local backend (`scripts/with-local-backend.mjs`) copies that file beside `convex/` for the bundle.
+- `adminEmbeddings:overview` also returns the allowlisted models with no record (which a backfill would register), the query set's version, status and size, and each job's `maxVectors`.
+- **Where each action appears.** A model's row: Backfill (allowlisted, neither active nor retired; a second run catches up), Validate (building), Activate (ready, not active), Retire (neither active nor retired), Delete vectors (retired). The rollback card: Roll back, when a model serves search. A job's row: Pause (running) and Resume (paused or failed). Below the models: Start backfill, for each allowlisted model with no record. The active model gets none; a catch-up for it stays on the command line (`embeddingJobs:start`).
+- **Confirmations.** Nothing runs before the confirmation, and the dialog stays open with the result or the reason it was refused. Each says what changes and whether OpenAI is called: Backfill and Resume take an optional limit on vectors, for a trial; Validate states the number of requests (up to two per query); Roll back offers to switch despite incomplete coverage (`allowIncomplete`); Retire on the rollback target needs "give up rolling back" ticked (`endRollback`); Delete vectors needs the model's name typed, because it cannot be undone.
+- A real deployment still needs the owner's approval before a backfill, a validation, a cutover or a cleanup (ADR 0013); the confirmation is where an administrator gives it.
 
 ## Setting it up (owner)
 
@@ -44,5 +55,5 @@ Status: Proposed for P7.4 ([issue 48](https://github.com/Cancey-Dejean/cross-app
 ## Consequences
 
 - Clerk is a dependency now, for the admin pages only ([ADR 0001](0001-stack-and-versions.md)).
-- `adminEmbeddings.ts` adds two public functions; both check the caller (tested in `tests/convex/adminEmbeddings.test.ts` and `tests/convex/upserts.test.ts`).
-- Actions on the dashboard are a later step. Each would call the internal functions after `requireAdmin`, and need its own confirmation; activation, rollback and cleanup also need the owner's approval on a real deployment (ADR 0013).
+- `adminEmbeddings.ts` adds two public functions and `adminEmbeddingActions.ts` eight; every one checks the caller (tested in `tests/convex/adminEmbeddings.test.ts`, `tests/convex/adminEmbeddingActions.test.ts` and `tests/convex/upserts.test.ts`). An administrator's Clerk account can now change what search serves and delete vectors, so it should have a second factor.
+- The new functions reach the dev deployment only when it is pushed (`npx convex dev`), with the owner's approval.

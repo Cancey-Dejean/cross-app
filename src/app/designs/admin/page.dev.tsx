@@ -66,6 +66,7 @@ const SAMPLE: AdminOverview = {
       tokens: 25_000,
       updatedAt: now - 2 * 60 * 60 * 1000,
       translationCode: "BSB",
+      maxVectors: 500,
       startedAt: now - 3 * 60 * 60 * 1000,
       completedAt: null,
       errorSummary: null,
@@ -83,6 +84,7 @@ const SAMPLE: AdminOverview = {
       tokens: 6_400,
       updatedAt: now - day + 60_000,
       translationCode: "BSB",
+      maxVectors: null,
       startedAt: now - day,
       completedAt: null,
       errorSummary: "OpenAI answered 429 after 3 retries",
@@ -100,14 +102,21 @@ const SAMPLE: AdminOverview = {
       tokens: 1_825_950,
       updatedAt: now - 2 * day,
       translationCode: "BSB",
+      maxVectors: null,
       startedAt: now - 2 * day - 3_600_000,
       completedAt: now - 2 * day,
       errorSummary: null,
     },
   ],
+  unregistered: [],
+  querySet: { version: "1", status: "draft", queries: 34 },
 };
 
-/** The embeddings dashboard with sample data (P7.4). Development only. */
+/**
+ * The embeddings dashboard with sample data (P7.4, actions P7.5). Development
+ * only. Its action buttons open the real confirmations; confirming one asks
+ * Convex without a sign-in, so it is refused and changes nothing.
+ */
 export default function AdminDesign() {
   return (
     <ConvexClientProvider>

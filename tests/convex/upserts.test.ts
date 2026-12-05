@@ -238,7 +238,29 @@ test("adminEmbeddings.ts makes public only the dashboard's two reads", async () 
   expect((admin.coverage as unknown as Record<string, unknown>).isAction).toBe(true);
 });
 
-test("every function outside reader.ts, search.ts and adminEmbeddings.ts is internal", async () => {
+test("adminEmbeddingActions.ts makes public only the dashboard's actions", async () => {
+  const actions = await import("../../convex/adminEmbeddingActions");
+  const kinds = Object.fromEntries(
+    Object.entries(actions).map(([name, value]) => {
+      const fn = value as unknown as Record<string, unknown>;
+      expect(fn.isInternal).toBeFalsy();
+      return [name, fn.isMutation ? "mutation" : fn.isAction ? "action" : "other"];
+    }),
+  );
+  // Each checks for an administrator (tests/convex/adminEmbeddingActions.test.ts).
+  expect(kinds).toEqual({
+    startBackfill: "action",
+    pauseJob: "mutation",
+    resumeJob: "mutation",
+    validate: "action",
+    activate: "action",
+    rollback: "action",
+    retire: "mutation",
+    cleanup: "mutation",
+  });
+});
+
+test("every function outside reader.ts, search.ts and the admin files is internal", async () => {
   const modules = await Promise.all([
     import("../../convex/searchFilters"),
     import("../../convex/searchLimits"),

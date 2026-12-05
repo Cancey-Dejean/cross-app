@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as adminEmbeddingActions from "../adminEmbeddingActions.js";
 import type * as adminEmbeddings from "../adminEmbeddings.js";
 import type * as compare from "../compare.js";
 import type * as crons from "../crons.js";
@@ -63,6 +64,7 @@ import type * as lib_search_filters from "../lib/search/filters.js";
 import type * as lib_search_hits from "../lib/search/hits.js";
 import type * as lib_search_limits from "../lib/search/limits.js";
 import type * as lib_search_query from "../lib/search/query.js";
+import type * as lib_search_querySet from "../lib/search/querySet.js";
 import type * as lib_search_rankFusion from "../lib/search/rankFusion.js";
 import type * as lib_search_reference from "../lib/search/reference.js";
 import type * as lib_search_resolve from "../lib/search/resolve.js";
@@ -86,6 +88,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  adminEmbeddingActions: typeof adminEmbeddingActions;
   adminEmbeddings: typeof adminEmbeddings;
   compare: typeof compare;
   crons: typeof crons;
@@ -141,6 +144,7 @@ declare const fullApi: ApiFromModules<{
   "lib/search/hits": typeof lib_search_hits;
   "lib/search/limits": typeof lib_search_limits;
   "lib/search/query": typeof lib_search_query;
+  "lib/search/querySet": typeof lib_search_querySet;
   "lib/search/rankFusion": typeof lib_search_rankFusion;
   "lib/search/reference": typeof lib_search_reference;
   "lib/search/resolve": typeof lib_search_resolve;

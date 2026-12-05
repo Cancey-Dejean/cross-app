@@ -197,6 +197,8 @@ describe("what an administrator sees", () => {
       settings: null,
       models: [],
       jobs: [],
+      unregistered: expect.any(Array),
+      querySet: expect.objectContaining({ queries: expect.any(Number) }),
     });
   });
 
