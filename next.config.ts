@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
   pageExtensions: [...(isDev ? ["dev.tsx"] : []), "tsx", "ts", "jsx", "js"],
   cacheComponents: true,
   partialPrefetching: true,
+  // /admin has one page so far. Redirecting here, before the proxy runs, means
+  // no page renders only to redirect (ADR 0014).
+  async redirects() {
+    return [{ source: "/admin", destination: "/admin/embeddings", permanent: false }];
+  },
   turbopack: {
     rules: {
       "*.css": {

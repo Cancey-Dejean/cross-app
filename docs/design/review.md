@@ -76,7 +76,8 @@ Screens were designed and checked at 1280px and 375px in their own tasks. Widths
 | Attribution and rights | Placeholder on reader and comparison; KJV rights can differ by country | License review done in Phase 1 ([ADR 0005](../decisions/0005-source-allowlist.md)). Final attribution wording in Phase 2 |
 | Rate-limit wait and “direct” label | `[wait time]` placeholder; “direct” only means the sample text names pigs | Define in Phase 4 |
 | `skills/` instructions | Some assumed TanStack routes, a component registry and Vite+ | Resolved in Phase 1: 7 folders removed and 5 skills updated |
-| Not designed | Embeddings admin dashboard, accounts and study tools, dark mode | Designed with their phases, or later |
+| Not designed | Accounts and study tools, dark mode | Designed with their phases, or later |
+| Built without a design | Embeddings admin dashboard (P7.4): the foundation's tokens and shadcn's `sidebar-02`, previewed at `/designs/admin` ([ADR 0014](../decisions/0014-admin-access.md)) | Next UI review |
 
 ## Approval
 
