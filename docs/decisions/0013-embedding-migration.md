@@ -1,6 +1,6 @@
 # 0013: Embedding model migration
 
-Status: Proposed for P7.1 ([issue 45](https://github.com/Cancey-Dejean/cross-app/issues/45)), 2026-12-04. It follows plan section 10, steps 1 to 3: register the new model as `building`, use a compatible index, and backfill while the current model serves search. Validation (P7.2), activation, rollback and cleanup (P7.3) come later. It builds on [ADR 0004](0004-embeddings.md).
+Status: Proposed for P7.1 ([issue 45](https://github.com/Cancey-Dejean/cross-app/issues/45)) and P7.2 ([issue 46](https://github.com/Cancey-Dejean/cross-app/issues/46)), 2026-12-04. It follows plan section 10, steps 1 to 6: register the new model as `building`, use a compatible index, backfill while the current model serves search, then check coverage and quality before the model is marked `ready`. Activation, rollback and cleanup (P7.3) come later. It builds on [ADR 0004](0004-embeddings.md).
 
 ## Target model (P7.1)
 
@@ -15,7 +15,7 @@ Status: Proposed for P7.1 ([issue 45](https://github.com/Cancey-Dejean/cross-app
 - It refuses the model search uses now, a retired model and one that is not allowlisted. It works before any model is active (the first build is the same job). Starting it again finds the same target, and the job skips passages that already have a current vector.
 - `maxVectors` pauses the job for a measured trial batch. The job is then carried on with `embeddingJobs:resume`, and a failed job resumes from its last checkpoint, as before.
 - `embeddingMigration:status` lists the model's jobs and its coverage of the same corpus, and says whether search uses it. It reads the small `embeddingRecords` rows, never the vectors.
-- The target becomes neither `ready` nor active. `embeddingCoverage:markReady` still exists, but P7.2 adds the gates that must pass first.
+- The target becomes neither `ready` nor active: only `validate` marks it `ready` (below).
 
 ## Why search stays available
 
@@ -25,6 +25,24 @@ Status: Proposed for P7.1 ([issue 45](https://github.com/Cancey-Dejean/cross-app
 - A job runs one batch of up to 64 passages at a time, so it adds little database load while search runs.
 - Tested in `tests/convex/migration.test.ts`, where every vector the fake returns for the target is the query's own vector: a target vector reaching a search would tie for the best match. Ranked results are identical before, during (a paused trial batch) and after the backfill, within a book or testament, through the public search, and when the target's requests fail. The test fails when the model filter is removed from the vector search.
 
+## Validation (P7.2)
+
+`embeddingMigration:validate` takes the target and the evaluation set, and marks the target `ready` only when every gate passes (`convex/lib/embeddings/gates.ts`). It never lowers a status, and never changes `searchConfig`.
+
+- **Coverage first:** every passage search reads must have a vector made from its present text, and there must be at least one. If not, the set is not run and nothing is sent to OpenAI: the report lists a few passages that need a vector.
+- **Catch-up:** a passage whose text changed after the backfill has a stale vector, which fails coverage. Running `startBackfill` again is the catch-up: its job embeds only stale and missing passages. Passages deleted at the source take their vectors with them (`deleteEmbeddingsOf`). A job still pending or running makes `validate` refuse, so coverage is not measured mid-job.
+- **Compared with what search serves now:** the active model, or keyword search alone before one is active. Each query runs on both, taking turns to go first so that a slow moment or a cold start does not fall on one side. Search pins the model for evaluation only; the public search always reads the active one.
+- **Gates:**
+  - `errors`: no text query fell back to keyword search with the target.
+  - `references`: every reference query resolved as a reference, with a relevant result first; a set without reference queries fails.
+  - `recall`, `mrr`, `ndcg`: each at most 0.02 below what search serves now (owner's choice, 2026-12-04: 34 draft queries are a small, noisy sample).
+  - `duplicates`: the duplicate rate at most 0.02 above.
+  - `latency`: p95 at most 1.5 times the active model's. Against keyword search alone it is reported, not gated, because a query vector adds a request to the provider.
+- **No fabricated verses:** results are passages read from the database, and labels are scored as verse spans. Nothing in validation writes scripture.
+- **Draft set:** gates may pass on the draft query set (owner's choice, 2026-12-04). The report records its version and review status.
+- **Cost:** the report gives the tokens the target's backfill jobs reported and each side's query tokens. Prices are not stored in code; convert them with the pricing page (about US$0.02 and US$0.13 per million tokens as of 2026-12-04).
+- **A race:** the gates are measured in separate transactions from the status change. `setReady` refuses if search changed models meanwhile. Coverage can still change between the check and `ready`, so activation (P7.3) checks it again.
+
 ## Commands
 
 Each costs money and storage, so each needs the owner's approval on the cloud.
@@ -33,7 +51,10 @@ Each costs money and storage, so each needs the owner's approval on the cloud.
 npx convex run embeddingMigration:startBackfill '{"provider":"openai","model":"text-embedding-3-large","dimensions":1536,"revision":"2026-12-04","preprocessingVersion":"1","maxVectors":500}'
 npx convex run embeddingMigration:status '{"modelConfigId":"<target id>"}'
 npx convex run embeddingJobs:resume '{"jobId":"<job id>","maxVectors":null}'
+node scripts/validate-model.mjs --model <target id> --label 3-large
 ```
+
+`validate-model.mjs` sends the committed query set and saves the report in `evaluation/reports/`. When coverage is complete, it embeds each text query once per model: about 60 OpenAI requests.
 
 ## Not yet verified
 
@@ -41,3 +62,4 @@ npx convex run embeddingJobs:resume '{"jobId":"<job id>","maxVectors":null}'
 - Storage: a second full set of vectors is another estimated 450 MB, on top of the first model's, which does not fit the free plan yet ([capacity risk](../sources-and-limits.md)). Measure with the trial batch first.
 - The account's rate limits for the large model, and whether a backfill's requests count against the same allowance as search queries.
 - The dev deployment has no active model yet: the first model's full run waits on the same storage plan, so search there still runs in keyword mode. The guarantee above is tested, not yet observed on the cloud.
+- Whether the tolerances suit real runs: none has been validated on a deployment, and the dev deployment's latency varies from run to run. Revisit them with the first real validation and after the owner reviews the query set.

@@ -279,26 +279,3 @@ describe("refusals", () => {
     expect(requests).toEqual([]);
   });
 });
-
-describe("marking a model ready", () => {
-  test("happens only when every passage in scope has a current vector", async () => {
-    const { t, modelConfigId } = await corpus("ROM-14");
-    await run(t, scope(modelConfigId, ["verse"]));
-
-    const partial = await t.action(coverage.markReady, scope(modelConfigId));
-    expect(partial).toMatchObject({ ready: false, missing: 4 });
-    expect((await rows(t, "embeddingModels"))[0].status).toBe("building");
-
-    const verses = await t.action(coverage.markReady, scope(modelConfigId, ["verse"]));
-    expect(verses).toMatchObject({ ready: true, passages: 23 });
-    expect((await rows(t, "embeddingModels"))[0].status).toBe("ready");
-  });
-
-  test("never for an empty corpus", async () => {
-    const { t, modelConfigId } = await corpus();
-    expect(await t.action(coverage.markReady, scope(modelConfigId))).toMatchObject({
-      ready: false,
-      passages: 0,
-    });
-  });
-});
