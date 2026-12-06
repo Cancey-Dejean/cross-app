@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { filtersOf, searchHref, type SearchState } from "@/lib/search-url";
@@ -44,7 +45,14 @@ function statusText(search: SearchStatus, shown: number) {
 export function SearchResults({ state }: { state: SearchState }) {
   const wide = useWide();
   const filters = filtersOf(state);
-  const { state: search, retry } = useSearch(state.q, filters.testament, filters.bookKey);
+  const { state: search, retry: searchAgain } = useSearch(state.q, filters.testament, filters.bookKey);
+  // "Try again" disappears while the search runs: focus goes to the question,
+  // and the status line below it says what came back.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const retry = () => {
+    heading.current?.focus();
+    searchAgain();
+  };
 
   const response = search.status === "done" ? search.response : null;
   const results: SearchHit[] = response?.kind === "results" ? response.results : [];
@@ -76,7 +84,11 @@ export function SearchResults({ state }: { state: SearchState }) {
           className="flex min-w-0 flex-col border-border lg:h-[calc(100dvh-4.5rem)] lg:overflow-y-auto lg:border-r"
         >
           <div className="flex flex-col gap-3 border-b border-border p-4">
-            <h1 className="text-lg font-semibold text-balance break-words">
+            <h1
+              ref={heading}
+              tabIndex={-1}
+              className="text-lg font-semibold text-balance break-words outline-none"
+            >
               {state.q || "Search"}
             </h1>
             {state.q && !isReference && <SearchFilters state={state} />}
