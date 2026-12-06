@@ -2,8 +2,10 @@
 
 import { searchHref, type SearchState } from "@/lib/search-url";
 
+import type { CrossReferenceCredit as Credit } from "../../../convex/lib/related";
 import type { SearchHit } from "../../../convex/lib/search/hits";
 import type { SearchResponse } from "../../../convex/search";
+import { CrossReferenceCredit } from "./cross-reference-credit";
 import { ResultRow } from "./result-row";
 
 type Mode = Extract<SearchResponse, { kind: "results" }>["mode"];
@@ -37,6 +39,56 @@ const MATCH_LABELS: Partial<Record<Mode, string>> = {
   reference: "Exact reference",
 };
 
+function GroupHeading({ title, note }: { title: string; note?: string }) {
+  return (
+    // A heavy rule under each heading separates the groups.
+    <div className="border-b-2 border-foreground px-4 pt-5 pb-2">
+      <h2 className="text-sm font-semibold">{title}</h2>
+      {note && <p className="text-xs text-muted-foreground">{note}</p>}
+    </div>
+  );
+}
+
+/**
+ * Search's one-hop expansion: published cross-references of the first
+ * results, apart from them, each naming the result that lists it.
+ */
+export function LinkedList({
+  hits,
+  credit,
+  state,
+  activeKey,
+}: {
+  hits: SearchHit[];
+  credit: Credit | null;
+  state: SearchState;
+  activeKey: string | null;
+}) {
+  if (!hits.length || !credit) return null;
+  return (
+    <div className="flex flex-col">
+      <GroupHeading
+        title="Linked by cross-reference"
+        note="OpenBible.info lists these as cross-references of the first results. They may not use your words."
+      />
+      <ul>
+        {hits.map((hit) => (
+          <ResultRow
+            key={hit.key}
+            hit={hit}
+            openHref={searchHref({ ...state, p: hit.key, read: true })}
+            selected={activeKey === hit.key}
+            matchLabel={hit.linkedFrom && `Cross-reference of ${hit.linkedFrom}`}
+          />
+        ))}
+      </ul>
+      <div className="px-4 py-3">
+        <CrossReferenceCredit credit={credit} />
+      </div>
+    </div>
+  );
+}
+
 /** The shown results under their headings. */
 export function ResultList({
   mode,
@@ -52,11 +104,7 @@ export function ResultList({
 }) {
   return groupsOf(mode, hits).map((group) => (
     <div key={group.title} className="flex flex-col">
-      {/* A heavy rule under each heading separates the groups. */}
-      <div className="border-b-2 border-foreground px-4 pt-5 pb-2">
-        <h2 className="text-sm font-semibold">{group.title}</h2>
-        {group.note && <p className="text-xs text-muted-foreground">{group.note}</p>}
-      </div>
+      <GroupHeading title={group.title} note={group.note} />
       <ul>
         {group.hits.map((hit) => (
           <ResultRow
