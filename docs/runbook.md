@@ -2,7 +2,7 @@
 
 P8.5 ([issue 53](https://github.com/Cancey-Dejean/cross-app/issues/53)), 2026-12-05. How to set up, change, watch and recover the running app. The reasons behind each step are in the [decision records](decisions/README.md); this page links to them rather than repeating them.
 
-**Status.** There is no production deployment yet: that is P8.1 ([issue 49](https://github.com/Cancey-Dejean/cross-app/issues/49)). The steps for production below are the plan for it, written from the code and the providers' documentation, and **none has been run against production**. Steps marked *(dev)* have been run on the cloud development deployment. Correct this page as P8.1 runs them.
+**Status.** Production runs since 2026-12-05 (P8.1, [issue 49](https://github.com/Cancey-Dejean/cross-app/issues/49)) at <https://cross-app-tawny.vercel.app>, with **no scripture yet**: search and the reader wait for [step 6](#first-production-setup-p81). [First production setup](#first-production-setup-p81) marks each step done or still to do. Procedures marked *(dev)* have been run on the cloud development deployment only.
 
 ## Rules
 
@@ -15,8 +15,8 @@ P8.5 ([issue 53](https://github.com/Cancey-Dejean/cross-app/issues/53)), 2026-12
 
 | Part | Where | What it does | Its state |
 |---|---|---|---|
-| Web app | Vercel (production: P8.1) | Pages, `/api/search` (adds the gateway secret and the address hash), `src/proxy.ts` for `/admin` | None |
-| Functions and data | Convex, project `cross-ref-app` | Scripture, passages, vectors, search, limits, counts, jobs, admin checks | Everything |
+| Web app | Vercel project `cross-app`; production <https://cross-app-tawny.vercel.app>, built from `main` only | Pages, `/api/search` (adds the gateway secret and the address hash), `src/proxy.ts` for `/admin` | None |
+| Functions and data | Convex project `cross-ref-app`: development `watchful-rooster-819`, production `small-pelican-10` | Scripture, passages, vectors, search, limits, counts, jobs, admin checks | Everything |
 | Embeddings | OpenAI | Passage vectors (jobs) and query vectors (search) | None kept by the app |
 | Admin sign-in | Clerk, application "Cross Ref" | Signs in administrators for `/admin` only | Admin accounts |
 | Scripture and cross-references | Free Use Bible API | Read only while importing; never at search time | None |
@@ -29,9 +29,10 @@ Each secret has a different value in development and production ([ADR 0015](deci
 | Name | Set on | Secret | Notes |
 |---|---|---|---|
 | `CONVEX_DEPLOYMENT`, `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL` | `.env.local` (written by `npx convex dev`); Vercel gets the URL from `npx convex deploy` | No | The URL is public |
-| `CONVEX_DEPLOY_KEY` | Vercel, Production only | Yes | A production deploy key from the Convex dashboard; lets the build push functions |
+| `CONVEX_DEPLOY_KEY` | Vercel, Production only | Yes | The production deploy key `vercel-production`; lets the build push functions |
+| `ENABLE_EXPERIMENTAL_COREPACK` | Vercel, Production | No | `1`, so the build uses the pnpm in `package.json` (`packageManager`), not the one Vercel picks from the lockfile |
 | `SEARCH_GATEWAY_SECRET` | Convex **and** Vercel (or `.env.local`), the same value | Yes | At least 32 characters: `openssl rand -hex 32`. Without it search answers "not set up" |
-| `OPENAI_API_KEY` | Convex only | Yes | A separate OpenAI project and key for production, with a budget |
+| `OPENAI_API_KEY` | Convex only | Yes | A separate OpenAI project and key for production, with a budget. Not set on production yet (step 9) |
 | `CLERK_JWT_ISSUER_DOMAIN` | Convex only | No | The Clerk instance's Frontend API URL |
 | `ADMIN_USER_IDS` | Convex only | No, but private | Clerk user IDs, comma-separated |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Vercel or `.env.local` | No | Leave empty to keep `/admin` off |
@@ -49,24 +50,36 @@ npx convex env set SEARCH_GATEWAY_SECRET <value>
 
 ## First production setup (P8.1)
 
-In this order. Each step says what to check before going on.
+In this order. Each step says what to check before going on. Steps 1 to 4 and 8 ran on 2026-12-05; the rest wait for the owner.
 
-1. **Convex production deployment.** In the Convex dashboard, create the production deployment of `cross-ref-app`, then generate a production deploy key (Deployment Settings, General) with the `deployment:deploy` permission.
-2. **Vercel project.** Import the GitHub repository. Set the build command to `npx convex deploy --cmd 'pnpm build'`, and `CONVEX_DEPLOY_KEY` for **Production only**. `npx convex deploy` pushes the functions and schema, then builds the site with `NEXT_PUBLIC_CONVEX_URL` pointing at production ([Convex on Vercel](https://docs.convex.dev/production/hosting/vercel), read 2026-12-05).
-   - Preview deployments get no deploy key this way, so their build fails. P8.1 decides: a Convex preview deploy key, or previews that do not run `convex deploy`. Never give previews the production key.
-3. **Secrets on Convex production:**
+1. **Convex production deployment** *(done)*. `small-pelican-10` already existed. The deploy key was made and handed to Vercel in one pipe, so it was never shown:
    ```bash
-   npx convex env set --prod SEARCH_GATEWAY_SECRET <new value>
+   npx convex deployment token create vercel-production --prod | grep '^prod:' | vercel env add CONVEX_DEPLOY_KEY production --sensitive
    ```
+2. **Vercel project** *(done)*. `vercel project add cross-app`, `vercel link --project cross-app`, then `vercel git connect` for `Cancey-Dejean/cross-app`.
+   - `vercel.json` holds the build command, `npx convex deploy --cmd 'pnpm build'`, and builds `main` only (`git.deploymentEnabled`). `npx convex deploy` builds the site with `NEXT_PUBLIC_CONVEX_URL` pointing at production, then pushes the functions and schema ([Convex on Vercel](https://docs.convex.dev/production/hosting/vercel), read 2026-12-05).
+   - The project settings repeat the build command (with Node 24.x) and add an Ignored Build Step, `if [ "$VERCEL_GIT_COMMIT_REF" = "main" ]; then exit 1; else exit 0; fi`, so a branch without `vercel.json` does not build either.
+   - **No previews.** Pull requests get no Vercel build, so no preview needs a Convex key. CI checks pull requests instead. Never give a preview the production key.
+   - `ENABLE_EXPERIMENTAL_COREPACK=1` on Production (see [Settings](#settings-and-secrets)).
+3. **Secrets** *(done)*. A new gateway secret, piped to both sides so it was never shown:
    ```bash
-   npx convex env set --prod OPENAI_API_KEY <production project key>
+   SECRET=$(openssl rand -hex 32)
+   printf '%s' "$SECRET" | npx convex env set --prod SEARCH_GATEWAY_SECRET
+   printf '%s' "$SECRET" | vercel env add SEARCH_GATEWAY_SECRET production --sensitive
+   unset SECRET
    ```
-   Clerk's two (step 5) come later. Set `SEARCH_GATEWAY_SECRET` on Vercel (Production) with the same value.
-4. **First deployment.** Deploy from Vercel. Check: the home page loads, and `/search?q=pig` answers (with no passages yet) rather than "Search didn’t finish", which would mean the gateway secret is wrong.
+   Run the four lines in one shell. Changing the secret later: the same, with `vercel env update` for Vercel, then redeploy; search fails between the two.
+   `OPENAI_API_KEY` was removed from production (`npx convex env remove --prod OPENAI_API_KEY`): it held a key that was not a production project's. The owner sets a production key before step 9, by piping it in rather than typing it on the command line (`pbpaste | npx convex env set --prod OPENAI_API_KEY`). Clerk's values (step 5) come later.
+4. **First deployment** *(done)*. A Git deployment of `main` (`f4bce1c`). Checked:
+   - The home page loads at <https://cross-app-tawny.vercel.app>. The deployment's own URLs and `cross-app-canceydejeans-projects.vercel.app` ask for a Vercel sign-in (Vercel Authentication, the default); only the production domain is public.
+   - `/admin/embeddings` says sign-in is not set up.
+   - `/search?q=pig` reaches Convex: the Vercel log says "Search failed in Convex", not "not set up", so the gateway secret matches. With no scripture, it shows "Search didn’t finish", and Convex logs `Translation "BSB" has no recorded approval`. Expected until step 6; the reader pages say "not found" until then too.
 5. **Admin sign-in.** Create Clerk's production instance and follow [ADR 0014, Setting it up](decisions/0014-admin-access.md#setting-it-up-owner) with `--prod`: the production keys on Vercel, `CLERK_JWT_ISSUER_DOMAIN` and then `ADMIN_USER_IDS` on Convex. Turn on a second factor for the administrator's account. Re-run axe on `/admin/sign-in` with the production keys (see the checklist's open issue).
-6. **Scripture** (owner's approval). See [Importing scripture](#importing-scripture). Check the counts against `books.json`: 31,086 BSB verse texts and 31,098 WEB ones plus 5 footnote-only verses ([sources and limits](sources-and-limits.md)).
+6. **Scripture** (owner's approval, and storage first). See [Importing scripture](#importing-scripture), with `--prod`. Check the counts against `books.json`: 31,086 BSB verse texts and 31,098 WEB ones plus 5 footnote-only verses ([sources and limits](sources-and-limits.md)).
+   - **Storage, measured 2026-12-05.** Convex counts rows and indexes, each index as another copy of its table, against the team's whole allowance: 0.5 GB on the Free plan ([limits](https://docs.convex.dev/production/state/limits), read 2026-12-05). The development deployment's export holds 101 MB of documents (both translations, partial vectors), about 280 MB counted that way. Production's scripture alone would be about 225 MB, so both together come to about 0.5 GB. P8.1 did not import. The owner decides first: free space on development (its vectors, about 57 MB counted that way, or one translation), or a paid plan.
+   - The import's writes count toward Database I/O as well: 1 GB a month on the Free plan, with 0.28 GB already used in December.
 7. **Cross-references** (owner's approval, and the owner's open questions in [ADR 0010](decisions/0010-cross-references.md#open-questions-owner), including storage). See [Importing cross-references](#importing-cross-references).
-8. **Search settings,** once:
+8. **Search settings,** once *(done)*:
    ```bash
    npx convex run --prod embeddingAdmin:ensureSearchConfig '{"rankingConfigVersion":"1"}'
    ```
@@ -78,7 +91,7 @@ In this order. Each step says what to check before going on.
 
 ## Changing the app
 
-- Merge to `main`. Vercel builds it: `npx convex deploy` pushes Convex's functions and schema first, then builds the site. CI must pass first.
+- Merge to `main`. Vercel builds it: `npx convex deploy` builds the site, then pushes Convex's functions and schema, and Vercel serves the new site after that. A failed build pushes nothing. CI must pass first.
 - **A schema change is checked against the data already stored.** A push that the data does not fit fails, and the site is not deployed. Make new fields optional, backfill, then require them.
 - **Convex is pushed before the new site goes live,** so old pages still open in browsers talk to the new functions for a while. Keep public functions' arguments and answers compatible for one release.
 
@@ -86,8 +99,9 @@ In this order. Each step says what to check before going on.
 
 - `/`, `/search?q=pig`, `/bible/bsb/mark/7#verse-19`, `/compare/mark/7?verses=19`, `/explore/MRK.7.19` and `/no/such/page` load, with no errors in the browser console.
 - `/search?q=pig` does not say "Search didn’t finish". It says "keyword only" only if no model is active.
-- `/admin/embeddings` asks to sign in.
-- Convex's logs (dashboard) show no new errors.
+- `/admin/embeddings` asks to sign in (until step 5: says sign-in is not set up).
+- Convex's logs (dashboard, or `npx convex logs --prod`) show no new errors.
+- Use <https://cross-app-tawny.vercel.app>: other URLs of the project ask for a Vercel sign-in.
 
 ### Undoing a deployment
 
@@ -255,7 +269,7 @@ None of them reach a cloud deployment, OpenAI or the Free Use Bible API. Set `CO
 
 ## Not verified yet
 
-- Every production step above (P8.1).
+- Production steps 5 to 7 and 9 to 12, and the checks in [After each deployment](#after-each-deployment) that need scripture.
 - A restore on a cloud deployment.
-- That previews and production stay apart on Vercel with the setup chosen in P8.1.
+- That a push to a branch other than `main` builds nothing on Vercel: set up on 2026-12-05, not yet seen happen.
 - How long a full backfill, cleanup or cross-reference import takes on a cloud deployment.

@@ -19,7 +19,7 @@ Visitors do not sign in. The public pages set no cookies, load no analytics or a
 
 Reading the Bible, comparing translations and following cross-references send nothing about the visitor beyond the request for the page and its data.
 
-**The question is in the page's address** (`/search?q=…`), so it is in the browser's history, in any link someone shares, and in the requests Vercel serves. The app's own code does not log it, but Vercel's request logs were not checked for whether they keep query strings, or for how long.
+**The question is in the page's address** (`/search?q=…`), so it is in the browser's history, in any link someone shares, and in the requests Vercel serves. The app's own code does not log it. Vercel's runtime logs for production show the path, `/search`, without the query (checked 2026-12-05 with `vercel logs --json`); whether any other Vercel record keeps it, and for how long, was not checked.
 
 ## Administrators
 
@@ -55,6 +55,6 @@ The home page says: "Questions and topics are sent to OpenAI to find passages by
 ## Open
 
 - Whether to publish a privacy notice or policy, and where. A page would be new UI and needs a design.
-- Vercel's request logs: whether they keep the `?q=` query string, and for how long, on the plan P8.1 chooses.
+- Vercel: its runtime logs show no `?q=` (2026-12-05); whether any other record keeps it, and for how long, on the Hobby plan.
 - OpenAI's data controls for the production project (P8.1): check the retention settings available to it.
 - Which countries the app serves (also needed for the KJV question in [licensing](licensing.md)).

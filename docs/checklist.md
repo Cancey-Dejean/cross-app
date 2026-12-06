@@ -290,6 +290,21 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 
 ## Phase 8: Production
 
+### P8.1 Deploy to Vercel and Convex (#49)
+- [x] Owner's choices (2026-12-05): deploy, then import only if storage allows; admin off in production; production builds only; the OpenAI key removed from production until a production key exists
+- [x] Vercel project `cross-app` linked to the GitHub repository; production <https://cross-app-tawny.vercel.app>, first deployed from `main` (`f4bce1c`) on 2026-12-05
+- [x] `vercel.json`: build command `npx convex deploy --cmd 'pnpm build'` and `main` only; the project's Ignored Build Step also skips every other branch; no previews, so no preview needs a Convex key
+- [x] Separate production credentials: a production deploy key (`vercel-production`) and a new gateway secret, each piped from one command to the next, never shown; Vercel holds them as sensitive, Production only. The development key and secret are unchanged
+- [x] `OPENAI_API_KEY` removed from Convex production; no Clerk keys in production, so `/admin` says sign-in is not set up
+- [x] The build uses pnpm 12.23.0 through Corepack (`ENABLE_EXPERIMENTAL_COREPACK=1`) and Node 24
+- [x] Checked on production: the home page, the admin page (sign-in not set up), unknown addresses (404), and search reaching Convex with the right secret. With no scripture, search says "Search didn’t finish" (Convex: no recorded approval for BSB) and reader pages say not found
+- [x] Found: the runbook expected search to answer on an empty deployment; it refuses until a translation is approved and imported. Runbook corrected
+- [x] Production search settings created (`embeddingAdmin:ensureSearchConfig`)
+- [x] Storage measured before importing: development holds 101 MB of documents, about 280 MB counted with indexes; production's scripture would add about 225 MB, about all of the Free plan's 0.5 GB. Not imported
+- [ ] Owner: free space or change plan, then approve and import BSB and WEB on production (runbook step 6)
+- [ ] Owner: a production OpenAI project, key and budget; Clerk production with a domain the owner holds (runbook steps 5 and 9)
+- [ ] A push to a branch other than `main` seen to build nothing on Vercel
+
 ### P8.2 Security and cost controls (#50)
 - [x] Search goes through `/api/search`, which adds a keyed hash of the caller's IP address; Convex's search answers only with the gateway secret, so it cannot be called around the limit ([ADR 0015](decisions/0015-security-and-cost-controls.md)) (tested; the tests fail without the check)
 - [x] Each IP address: 30 searches at once, then 60 a minute, beside the visitor and shared limits; the address is read only on Vercel and never reaches Convex (tested)
@@ -297,7 +312,7 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] Timeouts, size limits and concurrency caps reviewed; the most the limits can cost in query embeddings estimated ([ADR 0015](decisions/0015-security-and-cost-controls.md#what-the-limits-cost-at-most))
 - [x] Secrets reviewed: each read only where it is needed (tested); no keys found in any branch's history; `SEARCH_GATEWAY_SECRET` added to `.env.example`
 - [x] `pnpm test:e2e` gives its throwaway backend and the app a fresh gateway secret; the browser tests search through the route
-- [ ] `SEARCH_GATEWAY_SECRET` set in `.env.local` and on the dev deployment before these functions are pushed there (owner's approval: search there refuses calls until then)
+- [x] `SEARCH_GATEWAY_SECRET` set in `.env.local` and on the dev deployment (found set during P8.1, 2026-12-05)
 - [ ] Budget alerts in the OpenAI, Convex and Vercel dashboards, with separate production keys (owner, with P8.1)
 
 ### P8.3 Monitoring and backups (#51)
@@ -332,14 +347,14 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] [Licensing](licensing.md): what each source allows and requires, where the credits appear, and what is still open
 - [x] README brought up to date (it still described Phase 2), with setup including the gateway secret; `.env.example`'s OpenAI note corrected
 - [x] The runbook's Convex commands checked against `convex-test` with their documented arguments; every link and anchor in the new documents checked
-- [ ] The production steps run and corrected in P8.1
+- [x] The production steps run so far (1 to 4 and 8) and corrected in P8.1; the rest wait for the owner
 - [ ] Owner: whether to publish a privacy notice, and a license for the app's own code (the repository is public without one)
 
 ## Later phases
 
 - [ ] **6 Relationships:** cross-reference import, related passages, graph
 - [x] **7 Migration:** optional protected `/admin/embeddings` dashboard (read-only in P7.4, actions in P7.5)
-- [ ] **8 Production:** deployment (P8.1); rate limits and security controls in P8.2, monitoring and backups in P8.3, the end-to-end pass in P8.4, privacy and licensing documents and the runbook in P8.5
+- [ ] **8 Production:** deployed without scripture (P8.1, import waits for storage); rate limits and security controls in P8.2, monitoring and backups in P8.3, the end-to-end pass in P8.4, privacy and licensing documents and the runbook in P8.5
 - [ ] **9 Optional:** accounts, highlights, notes, bookmarks, reading plans
 
 ## Unresolved issues
@@ -349,12 +364,13 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | KJV samples remain public in Git history (no longer on `main` since the Phase 1 merge; `design/phase-0` deleted on 2026-12-03) | Owner's decision |
 | KJV UK rights unverified; the KJV stays disabled | Before the KJV is ever enabled |
 | Which countries the app serves (affects KJV) | Before the KJV is ever enabled |
-| Whether Vercel's request logs keep the search question in `?q=`, and for how long ([privacy](privacy.md#open)) | P8.1 |
+| Whether Vercel keeps the search question in `?q=` anywhere: its runtime logs show `/search` without the query (checked 2026-12-05 with `vercel logs --json`); other Vercel records not checked ([privacy](privacy.md#open)) | Owner's privacy notice |
 | The app's own code has no license, though the repository is public | Owner's decision |
 | How to use the cross-reference `score`: it appears to be an older snapshot of OpenBible.info's votes (-85 to 1,321 in its file); stored as given, never shown, not used to rank or filter. P6.2 keeps the dataset's order (`rank`) instead | Before anything orders or filters by it |
 | The cross-reference list, its button and the "Linked by cross-reference" group are new wording and layout that the approved design does not show; the credit's "between [date] and [date]" form is not part of the approved wording | Next UI review |
 | Cross-chapter cross-reference ranges: the API keeps only the end verse. It shows 559 of 655 as ending before they start (quarantined); 96 look like ordinary ranges, and some would be stored with the wrong end (Leviticus 1:1–5:6 as 1:1–6). OpenBible.info's own file gives all of them in full ([ADR 0010](decisions/0010-cross-references.md#quarantine-reasons)) | Owner's decision: API or OpenBible.info's file, before a full import |
 | Cross-references may need about 280 MB with indexes (estimate), about all of the Free plan's remaining space | Before a full cross-reference import |
+| Production's scripture (about 225 MB with indexes) and development's data (about 280 MB) together reach the Free plan's 0.5 GB (measured 2026-12-05) | Before importing on production |
 | No combined verse or alternate canon seen in either full translation; the owner's review of the unmatched-verse report is pending | Before #26 is closed |
 | Four numbers that are footnote-only in WEB have no text in either translation: the reader skips them, and a link to one says the chapter has no such verse | Undecided |
 | The approved design does not cover a heading inside a verse; it is drawn like a section heading | Next UI review |
