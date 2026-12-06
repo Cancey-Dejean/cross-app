@@ -20,8 +20,13 @@ const entries = [
     decision: "approved",
     /** ADR 0005: the approval does not cover embedding this dataset. */
     embeddings: false,
-    // No credit wording is approved yet (checklist, unresolved issues), so
-    // there is no `attribution`. Nothing may show these links until there is.
+    /**
+     * The credit wording the owner approved on 2026-12-04 (ADR 0005). Pages
+     * follow it with "Retrieved through the Free Use Bible API on [date]."
+     * Without it, nothing may show these links.
+     */
+    attribution:
+      "Cross-references: Bible Cross References by OpenBible.info, CC BY 4.0. Changes were made to the data to fit the Free Use Bible API format.",
   },
 ] as const;
 
@@ -39,3 +44,37 @@ export function requireApprovedDataset(id: string): ApprovedDataset {
   }
   return entry;
 }
+
+/** What a page needs to credit a dataset, and to link its name and license. */
+export type DatasetCredit = {
+  /** The approved wording, shown exactly. */
+  text: string;
+  /** Linked to `website` where it appears in `text`. */
+  name: string;
+  website: string;
+  /** Linked to `licenseUrl` where it appears in `text`. */
+  license: string;
+  licenseUrl: string;
+};
+
+/**
+ * The approved credit for a dataset, or `null` when none is approved: then
+ * none of its links may be shown.
+ */
+export function datasetCredit(id: string): DatasetCredit | null {
+  const entry: ApprovedDataset & { attribution?: string } = requireApprovedDataset(id);
+  if (!entry.attribution) return null;
+  return {
+    text: entry.attribution,
+    name: entry.name,
+    website: entry.website,
+    license: entry.license,
+    licenseUrl: entry.licenseUrl,
+  };
+}
+
+/**
+ * Whether cross-reference links may be shown at all. Light enough for the
+ * browser to import.
+ */
+export const mayShowCrossReferences = () => datasetCredit(CROSS_REFERENCE_DATASET) !== null;

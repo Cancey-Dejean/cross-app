@@ -6,7 +6,9 @@ import type { FunctionReturnType } from "convex/server";
 
 import type { api } from "../../../convex/_generated/api";
 import { joinParts, type Segment } from "../../../convex/lib/ingest/parse";
-import { chapterHref, compareHref } from "../../../convex/lib/links";
+import { books } from "../../../convex/lib/ingest/books";
+import { mayShowCrossReferences } from "../../../convex/lib/ingest/datasets";
+import { chapterHref, compareHref, exploreHref } from "../../../convex/lib/links";
 
 export { chapterHref };
 
@@ -224,4 +226,18 @@ export function compareHrefFor(
   return canonical
     ? compareHref(canonical.book, canonical.chapter, { from: canonical.verse })
     : compareHref(page.book, page.chapter);
+}
+
+/**
+ * The cross-reference graph from the targeted verse's canonical verse, or
+ * `null` when it has none or no cross-reference may be shown.
+ */
+export function exploreHrefFor(
+  counterparts: ChapterData["counterparts"],
+  target: number | null,
+) {
+  const canonical = counterparts.find((c) => c.anchor === target)?.canonical;
+  const book = canonical && books.find((b) => b.slug === canonical.book);
+  if (!canonical || !book || !mayShowCrossReferences()) return null;
+  return exploreHref(`${book.key}.${canonical.chapter}.${canonical.verse}`);
 }
