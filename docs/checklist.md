@@ -83,7 +83,7 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] Only allowlisted model configurations can be registered, store vectors or be searched; the routing key comes from the allowlist
 - [x] A model can be activated only when `ready`; the model it replaces is kept for rollback
 - [x] Vectors from different models cannot mix in a search: every search names one model and filters on it, and results from another model are dropped when passages are read (tested; the test fails if the filter is removed)
-- [x] A way to mark a model `ready`, gated on coverage (`embeddingCoverage:markReady`, P3.4)
+- [x] A way to mark a model `ready`, gated on coverage (`embeddingCoverage:markReady`, P3.4; replaced by `embeddingMigration:validate` in P7.2)
 
 ### P3.3 Passage chunking (#30)
 - [x] Same input gives same chunks and IDs: keys come from the translation's references, and the hash from the text alone ([ADR 0004](decisions/0004-embeddings.md))
@@ -240,10 +240,22 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] Storage plan for two sets of vectors, after the first model's ([capacity risk](sources-and-limits.md))
 - [ ] Full backfill on the dev deployment while the first model serves search (owner's approval; needs the first model active)
 
+### P7.2 Validate coverage and quality (#46)
+- [x] Owner's tolerances (2026-12-04): Recall@10, MRR and nDCG@10 each at most 0.02 below what search serves now, the duplicate rate at most 0.02 above, p95 latency at most 1.5 times an active model's ([ADR 0013](decisions/0013-embedding-migration.md#validation-p72))
+- [x] `embeddingMigration:validate` marks a model `ready` only when every gate passes: complete coverage of everything search reads, no query embedding errors, every reference query resolved first, and quality, duplicates and latency within the tolerances (tested; the tests fail when the quality gate always passes, or when evaluation ignores the pinned model)
+- [x] The target is compared with what search serves now, query by query: the active model, or keyword search alone before one is active (latency then reported, not gated)
+- [x] Coverage is checked first: the set is not run, and nothing is sent to OpenAI, on an incomplete model (tested)
+- [x] Catch-up: a passage changed since the backfill blocks `ready` until `startBackfill` runs again and embeds only what changed (tested)
+- [x] Reports keep the query set's status: gates may pass on the draft set (owner's choice, 2026-12-04), and the report says so
+- [x] Cost: the backfill's tokens and each side's query tokens are in the report
+- [x] `embeddingCoverage:markReady` removed, so no path marks a model `ready` without the gates
+- [ ] Validation of the target on the dev deployment (`scripts/validate-model.mjs`; owner's approval: about 60 OpenAI requests, and it needs the full backfill)
+- [ ] Owner's review of the query set before the tolerances guard a production switch
+
 ## Later phases
 
 - [ ] **6 Relationships:** cross-reference import, related passages, graph
-- [ ] **7 Migration:** validation (P7.2), activation and rollback (P7.3)
+- [ ] **7 Migration:** activation and rollback (P7.3)
 - [ ] **8 Production:** deployment, rate limits, monitoring, privacy and licensing documents, runbook
 - [ ] **9 Optional:** accounts, highlights, notes, bookmarks, reading plans
 

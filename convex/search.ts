@@ -118,6 +118,11 @@ type TextQuery = {
   limit?: number;
   /** Count query embeddings against the shared limit: the public search does. */
   metered?: boolean;
+  /**
+   * Evaluation only: the model to search with in place of the active one, or
+   * `null` for keyword search alone. The public search never sets it.
+   */
+  model?: Doc<"embeddingModels"> | null;
 };
 
 /**
@@ -133,10 +138,10 @@ async function findCandidates(ctx: ActionCtx, args: TextQuery): Promise<Candidat
   }
   const scope = scopeOf(args.filters);
   // Read once: the whole request stays on this model.
-  const model: Doc<"embeddingModels"> | null = await ctx.runQuery(
-    internal.embeddingSearch.activeModel,
-    {},
-  );
+  const model: Doc<"embeddingModels"> | null =
+    args.model !== undefined
+      ? args.model
+      : await ctx.runQuery(internal.embeddingSearch.activeModel, {});
   const [keyword, vector] = await Promise.all([
     scope
       ? ctx.runQuery(internal.search.keyword, { text: check.text, scope, limit })
@@ -175,6 +180,8 @@ export type RankedSearch = {
   mode: "hybrid" | "keyword";
   degradedReason?: Extract<VectorChannel, { status: "unavailable" }>["reason"];
   rankingVersion: string;
+  /** Tokens billed for the query vector, for cost; 0 without one. */
+  queryTokens: number;
   results: RankedResult[];
 };
 
@@ -247,6 +254,7 @@ async function rankText(ctx: ActionCtx, args: TextQuery): Promise<RankedSearch> 
     mode: vector.status === "ok" ? "hybrid" : "keyword",
     ...(vector.status === "unavailable" && { degradedReason: vector.reason }),
     rankingVersion: RANKING.version,
+    queryTokens: vector.status === "ok" ? vector.tokens : 0,
     results,
   };
 }
@@ -336,16 +344,24 @@ export const search = action({
 
 /**
  * What the public search answers, after its limits: the reference, or ranked
- * text results. Evaluation (`searchEvaluation.ts`) runs the same path.
+ * text results. Evaluation (`lib/search/evaluate.ts`) runs the same path.
  */
 export async function answer(
   ctx: ActionCtx,
   args: Omit<TextQuery, "limit">,
 ): Promise<SearchResponse> {
+  return (await answerWithUsage(ctx, args)).response;
+}
+
+/** The answer, and the tokens its query vector cost: for evaluation. */
+export async function answerWithUsage(
+  ctx: ActionCtx,
+  args: Omit<TextQuery, "limit">,
+): Promise<{ response: SearchResponse; queryTokens: number }> {
   const asReference: SearchResponse | null = await ctx.runQuery(api.search.reference, {
     query: args.query,
   });
-  if (asReference) return asReference;
+  if (asReference) return { response: asReference, queryTokens: 0 };
   const ranked = await rankText(ctx, args);
   const results: SearchHit[] = await ctx.runQuery(internal.search.hits, {
     items: ranked.results.map(({ passageId, matchType }) => ({ passageId, matchType })),
@@ -360,10 +376,13 @@ export async function answer(
         })
       : { hits: [], credit: null };
   return {
-    kind: "results",
-    mode: ranked.mode,
-    results,
-    linked: linked.hits,
-    linkedCredit: linked.credit,
+    response: {
+      kind: "results",
+      mode: ranked.mode,
+      results,
+      linked: linked.hits,
+      linkedCredit: linked.credit,
+    },
+    queryTokens: ranked.queryTokens,
   };
 }
