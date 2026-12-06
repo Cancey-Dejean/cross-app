@@ -43,6 +43,8 @@ node scripts/evaluate-search.mjs --label baseline
 
 Before a model is marked `ready`, `node scripts/validate-model.mjs --model <id>` runs the same set on it and on what search serves now, query by query, and applies the gates in [ADR 0013](decisions/0013-embedding-migration.md#validation-p72). It needs the owner's approval: about 60 OpenAI requests a run once coverage is complete. `searchEvaluation:run` reads the active model once per run, so a whole run stays on one model.
 
+After `embeddingCutover:activate` switches search to the new model, run `scripts/evaluate-search.mjs` again and compare it with the validation report. If it falls short, `embeddingCutover:rollback` switches back.
+
 ## Baselines
 
 | Date (UTC) | Dataset | Mode | Recall@10 | MRR | nDCG@10 | Duplicates | p50 | p95 |

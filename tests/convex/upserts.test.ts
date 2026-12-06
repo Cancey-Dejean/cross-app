@@ -233,6 +233,7 @@ test("every function outside reader.ts and search.ts is internal", async () => {
     import("../../convex/embeddingJobs"),
     import("../../convex/embeddingCoverage"),
     import("../../convex/embeddingMigration"),
+    import("../../convex/embeddingCutover"),
     import("../../convex/passages"),
     import("../../convex/rights"),
     import("../../convex/ingestion"),

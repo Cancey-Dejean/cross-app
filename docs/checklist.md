@@ -252,10 +252,20 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] Validation of the target on the dev deployment (`scripts/validate-model.mjs`; owner's approval: about 60 OpenAI requests, and it needs the full backfill)
 - [ ] Owner's review of the query set before the tolerances guard a production switch
 
+### P7.3 Activation, rollback and cleanup (#47)
+- [x] `embeddingCutover:activate` checks the model's coverage again, then switches search to it in one transaction and keeps the replaced model as the rollback target; it refuses a model that is not `ready`, already active, or has a job running, and the switch refuses if search changed models meanwhile (tested; the tests fail without the coverage check)
+- [x] `embeddingAdmin:activateModel` replaced by `embeddingCutover:switchModel`, the step `activate` and `rollback` make after their checks
+- [x] Each request keeps the model it started with; there is no query cache to invalidate ([ADR 0013](decisions/0013-embedding-migration.md#activation-rollback-and-cleanup-p73))
+- [x] `embeddingCutover:rollback` restores the replaced model and can itself be undone; it refuses an incomplete model unless `allowIncomplete` is passed (owner's choice, 2026-12-04) (tested)
+- [x] Cleanup in two deliberate steps (owner's choice, 2026-12-04): `retire`, which refuses the active model and the rollback target unless `endRollback` is passed, then `cleanup`, which deletes a retired model's vectors in batches and leaves other models' alone (tested)
+- [x] `by_model` indexes on `embeddings_1536` and `embeddingRecords`, for the cleanup
+- [ ] Cutover and rollback on the dev deployment (owner's approval; needs the target validated)
+- [ ] Cleanup of the old model on the dev deployment, once rollback is no longer needed (owner's approval; cannot be undone)
+
 ## Later phases
 
 - [ ] **6 Relationships:** cross-reference import, related passages, graph
-- [ ] **7 Migration:** activation and rollback (P7.3)
+- [ ] **7 Migration:** optional protected `/admin/embeddings` dashboard
 - [ ] **8 Production:** deployment, rate limits, monitoring, privacy and licensing documents, runbook
 - [ ] **9 Optional:** accounts, highlights, notes, bookmarks, reading plans
 

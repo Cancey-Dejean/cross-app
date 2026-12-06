@@ -107,7 +107,10 @@ async function serving() {
   }
   await t.run((ctx) => ctx.db.patch(activeId, { status: "ready" }));
   await t.mutation(admin.ensureSearchConfig, { rankingConfigVersion: "test" });
-  await t.mutation(admin.activateModel, { modelConfigId: activeId });
+  await t.mutation(internal.embeddingCutover.switchModel, {
+    modelConfigId: activeId,
+    expectedActiveModelConfigId: null,
+  });
   return { t, activeId };
 }
 
