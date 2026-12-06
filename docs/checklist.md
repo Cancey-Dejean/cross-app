@@ -174,6 +174,12 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] Whether search results keep Open chapter beside Compare (owner)
 - [ ] Real Safari and VoiceOver
 
+### P5.3 Surrounding context and result links (#40)
+- [x] Context view: the reading pane (from 1024px) and bottom panel show the result's whole chapter with only its verses marked, scrolled to the first one (built in P4.4, [the approved design](design/search.md))
+- [x] Each search result has Read in context and Compare (Compare from P5.2), and Open chapter until the owner decides on it
+- [x] Search, context and compare flow end to end in `tests/e2e/flow.spec.ts`: search, Read in context, Compare, Open chapter, then Back to the same question and open result; a verse the BSB lacks explained from search to comparison; the same path by keyboard (Chromium, 375 px and WebKit)
+- [ ] Real Safari and VoiceOver
+
 ## Phase 6: Relationships
 
 ### P6.1 Import cross-references (#41)
@@ -187,7 +193,41 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] Owner's decision on cross-chapter ranges: the API hides 96 of 655, so some may be stored with the wrong end; OpenBible.info's own file gives them in full ([ADR 0010](decisions/0010-cross-references.md#quarantine-reasons))
 - [ ] Storage plan before a full import: edges alone are estimated at about 120 MB as JSON, possibly about 280 MB with indexes ([cost](decisions/0010-cross-references.md#cost))
 - [ ] Full import on the dev deployment, after scripture (owner's approval)
-- [ ] Credit wording approved, before P6.2 shows any link
+- [x] Credit wording approved, before P6.2 shows any link (2026-12-04, [ADR 0005](decisions/0005-source-allowlist.md#credit-wording))
+
+### P6.2 Related passages (#42)
+- [x] Owner's decisions (2026-12-04): credit wording approved; the dataset's own order (`rank`), never the score; a list under each search result and a separate search group ([ADR 0011](decisions/0011-related-passages.md))
+- [x] Each search result's **Cross-references** list, loaded when opened: 5, then up to 10, with the total, the reference, translation and exact text, linked to the reader (tested)
+- [x] Search's one-hop expansion: the first 3 results, at most 2 references each, 6 in all, under **Linked by cross-reference**, each naming the result that lists it; inside the search's filters; none for an exact reference (tested)
+- [x] Fan-out bounded and deduplicated: no target shares a verse with the passage, a result or a target kept before it; passages over 10 verses are not expanded (tested)
+- [x] Credit and retrieval date wherever a link is shown; with no approved wording, nothing is listed and the button is not drawn (tested)
+- [x] Keyboard, 375 px, axe and console checks in `tests/e2e/related.spec.ts`; the browser tests' backend now loads the cross-reference fixtures after scripture, twice, and checks the second load changes nothing
+- [ ] New wording and layout (the button, the list and the search group) reviewed as design
+- [ ] Shown on the dev deployment, after the full cross-reference import (P6.1)
+- [ ] Real Safari and VoiceOver
+
+### P6.3 Graph explorer (#43)
+- [x] `/explore/[verseKey]` from [the approved design](design/graph.md), with React Flow: graph from 1024px, list below, view in the address ([ADR 0012](decisions/0012-graph-explorer.md))
+- [x] Bounded: 12 at first, 6 more at a time up to 36, one hop of up to 4 from at most 8 references, 69 nodes at most; deduplicated and in the dataset's order, never by score (tested)
+- [x] Published and computed links drawn apart (solid and labeled "Published"; dashed and labeled "computed similarity"), stated in a legend; no computed similarity exists, so none is shown (tested)
+- [x] Each link's direction and source, the chosen passage's exact text, and the credit with retrieval dates; nothing without approved wording (tested)
+- [x] Reached from each search result's cross-reference list and from the reader's selected-verse bar
+- [x] Keyboard, 375 px, axe and console checks in `tests/e2e/explore.spec.ts`
+- [ ] Owner's decisions: computed similarity, the entry points, and whether the graph's size belongs in the address ([ADR 0012](decisions/0012-graph-explorer.md#open-questions-owner))
+- [ ] New wording (entry links, expansion messages, legend note, empty state) reviewed as design
+- [ ] Shown on the dev deployment, after the full cross-reference import (P6.1)
+- [ ] Real Safari and VoiceOver
+
+### P6.4 Graph accessibility (#44)
+- [x] The graph is one Tab stop; arrow keys, Home and End move between nodes in the list's order; Enter or Space shows one (tested) ([ADR 0012](decisions/0012-graph-explorer.md#keyboard-and-screen-readers-p64))
+- [x] A node focused off the canvas or under the zoom buttons is brought into view (tested)
+- [x] Focus moves on when "Show more", "Show its references" or "Reset" goes away, in the graph and the list (tested)
+- [x] Zoom buttons keep focus at the zoom limits, marked `aria-disabled` (tested)
+- [x] React Flow's descriptions of moving and deleting nodes removed; the keys are described on the canvas and on screen
+- [x] Keyboard-only workflow in `tests/e2e/explore.spec.ts`, in Chromium, at 375 px and in WebKit
+- [x] Owner's decision on phones: the list stays the default; no phone layout for the graph (2026-12-04, [ADR 0012](decisions/0012-graph-explorer.md#phones))
+- [ ] The keyboard line under the graph reviewed as design
+- [ ] Real Safari and VoiceOver
 
 ## Phase 7: Migration
 
@@ -249,7 +289,6 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 
 ## Later phases
 
-- [ ] **5 Comparison:** context
 - [ ] **6 Relationships:** cross-reference import, related passages, graph
 - [x] **7 Migration:** optional protected `/admin/embeddings` dashboard (read-only in P7.4, actions in P7.5)
 - [ ] **8 Production:** deployment, rate limits, monitoring, privacy and licensing documents, runbook
@@ -262,8 +301,8 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | KJV samples remain public in Git history (no longer on `main` since the Phase 1 merge; `design/phase-0` deleted on 2026-12-03) | Owner's decision |
 | KJV UK rights unverified; the KJV stays disabled | Before the KJV is ever enabled |
 | Which countries the app serves (affects KJV) | Before the KJV is ever enabled |
-| Cross-reference credit wording; the allowlist has none, so no link may be shown | Before P6.2 shows any link |
-| How to use the cross-reference `score`: it appears to be an older snapshot of OpenBible.info's votes (-85 to 1,321 in its file); stored as given, not used to rank or filter | Before P6.2 orders or filters by it |
+| How to use the cross-reference `score`: it appears to be an older snapshot of OpenBible.info's votes (-85 to 1,321 in its file); stored as given, never shown, not used to rank or filter. P6.2 keeps the dataset's order (`rank`) instead | Before anything orders or filters by it |
+| The cross-reference list, its button and the "Linked by cross-reference" group are new wording and layout that the approved design does not show; the credit's "between [date] and [date]" form is not part of the approved wording | Next UI review |
 | Cross-chapter cross-reference ranges: the API keeps only the end verse. It shows 559 of 655 as ending before they start (quarantined); 96 look like ordinary ranges, and some would be stored with the wrong end (Leviticus 1:1–5:6 as 1:1–6). OpenBible.info's own file gives all of them in full ([ADR 0010](decisions/0010-cross-references.md#quarantine-reasons)) | Owner's decision: API or OpenBible.info's file, before a full import |
 | Cross-references may need about 280 MB with indexes (estimate), about all of the Free plan's remaining space | Before a full cross-reference import |
 | No combined verse or alternate canon seen in either full translation; the owner's review of the unmatched-verse report is pending | Before #26 is closed |
@@ -280,6 +319,5 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | Real Safari not tested (not done in Phase 1) | Each UI phase |
 | Screen readers not tested (VoiceOver) | Each UI phase and Phase 8 |
 | Search panel focus on the first Tab cycle | Phase 4 |
-| Graph nodes are small on phones; no route from reader to graph | Phase 6 |
 | Accounts, study tools and dark mode not designed. The embeddings dashboard and its actions were built on the foundation, `sidebar-02` and `alert-dialog` without a reviewed design (`/designs/admin`) | With their phases, or later; the dashboard at the next UI review |
 | The comparison's wording for verses numbered differently ("Romans 16:25 in the BSB") or combined ("part of verse 15") is new and unreviewed; real data has neither case yet | Next UI review |

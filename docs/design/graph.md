@@ -40,11 +40,11 @@ Each published link shows its direction, the dataset name and ID, license, and t
 
 ## Known limits
 
-- **Graph on phones:** fitted to a 375px screen, nodes are about 22px tall, under the 24px minimum target. The list is the default there, and zoom buttons are 44px. A phone-specific graph layout is worth considering in P0.7.
+- **Graph on phones:** fitted to a 375px screen, nodes are about 22px tall, under the 24px minimum target, though spaced well apart. The list is the default there, and zoom buttons are 44px. The owner decided against a phone layout for the graph (2026-12-04, [ADR 0012](../decisions/0012-graph-explorer.md#phones)).
 - With many references, nodes get small until zoomed, and crowded rings may overlap lines.
 - References are outgoing only, from the first verse of a range. Incoming references are not shown.
 - Verse text exists only for the five sample chapters. Unresolved-reference quarantine belongs to the importer.
-- Not tested in Safari, with a screen reader or in a full keyboard-only pass (P0.7).
+- Not tested in Safari or with a screen reader. The keyboard-only pass is in the browser tests (P6.4): the built graph is one Tab stop with arrow keys between nodes, which this prototype is not.
 
 ## Mobbin basis
 

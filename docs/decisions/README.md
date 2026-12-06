@@ -12,6 +12,8 @@
 | [0008](0008-ingestion-and-reader.md) | Ingestion, the chapter reader, the translation switch and the comparison | Accepted (P5.1, P5.2 added) |
 | [0009](0009-search.md) | Search | Accepted (P4.1 to P4.6) |
 | [0010](0010-cross-references.md) | Cross-reference import | Proposed (P6.1) |
+| [0011](0011-related-passages.md) | Related passages | Proposed (P6.2) |
+| [0012](0012-graph-explorer.md) | Cross-reference graph explorer | Proposed (P6.3) |
 | [0013](0013-embedding-migration.md) | Embedding model migration | Proposed (P7.1 to P7.3) |
 | [0014](0014-admin-access.md) | Admin access and the embeddings dashboard | Proposed (P7.4, P7.5) |
 
