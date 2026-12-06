@@ -29,6 +29,7 @@ import {
 } from "./lib/search/filters";
 import type { CrossReferenceCredit } from "./lib/related";
 import { passageHit, referenceHit, type SearchHit } from "./lib/search/hits";
+import { checkGateway } from "./lib/search/gateway";
 import { checkQuery } from "./lib/search/query";
 import { type Fused, fuse, RANKING } from "./lib/search/rankFusion";
 import { parseReference } from "./lib/search/reference";
@@ -330,14 +331,24 @@ export const hits = internalQuery({
 
 /**
  * Search: a reference is looked up directly and ignores filters; anything else
- * is ranked text search. Each call is counted against the visitor's limit and
- * the shared one first, and throws `rate-limited` past either. `visitor` is
- * the random id the browser keeps for the tab (`src/lib/visitor.ts`).
+ * is ranked text search. Only the web app's server may call it, with the
+ * gateway secret (`lib/search/gateway.ts`); browsers ask `/api/search`. Each
+ * call is counted against the visitor's limit, the address's and the shared
+ * one first, and throws `rate-limited` past any. `visitor` is the random id
+ * the browser keeps for the tab (`src/lib/visitor.ts`); `address` is a keyed
+ * hash of the caller's IP address, when the server knows it.
  */
 export const search = action({
-  args: { query: v.string(), filters: searchFilters, visitor: v.string() },
-  handler: async (ctx, { query, filters, visitor }): Promise<SearchResponse> => {
-    await ctx.runMutation(internal.searchLimits.admitSearch, { visitor });
+  args: {
+    query: v.string(),
+    filters: searchFilters,
+    visitor: v.string(),
+    address: v.optional(v.string()),
+    gateway: v.string(),
+  },
+  handler: async (ctx, { query, filters, visitor, address, gateway }): Promise<SearchResponse> => {
+    checkGateway(gateway);
+    await ctx.runMutation(internal.searchLimits.admitSearch, { visitor, address });
     return answer(ctx, { query, filters, metered: true });
   },
 });

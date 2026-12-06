@@ -11,6 +11,7 @@
  * Set CONVEX_TEST_HOME to keep the downloaded backend between runs.
  */
 import { execFileSync, spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import {
   cpSync,
   mkdirSync,
@@ -178,6 +179,10 @@ if (options.includes("--sync-generated")) {
   console.log("Copied generated Convex files into the project");
 }
 
+// Search answers only the web app's server, which must know this (ADR 0015).
+const gatewaySecret = randomBytes(32).toString("hex");
+convex("env", "set", "SEARCH_GATEWAY_SECRET", gatewaySecret);
+
 for (const code of ["BSB", "ENGWEBP"]) {
   convex("run", "rights:approve", JSON.stringify({ code, reviewedBy: "local test backend" }));
 }
@@ -202,7 +207,12 @@ if (report.some((row) => !row.identical || !row.records) || Object.keys(second).
 if (command.length) {
   const child = spawn(command[0], command.slice(1), {
     cwd: project,
-    env: { ...env, E2E_CONVEX_URL: url, NEXT_PUBLIC_CONVEX_URL: url },
+    env: {
+      ...env,
+      E2E_CONVEX_URL: url,
+      NEXT_PUBLIC_CONVEX_URL: url,
+      SEARCH_GATEWAY_SECRET: gatewaySecret,
+    },
     stdio: "inherit",
   });
   process.exitCode = await new Promise((done) => child.on("exit", (code) => done(code ?? 1)));

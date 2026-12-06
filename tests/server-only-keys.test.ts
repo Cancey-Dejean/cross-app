@@ -41,3 +41,19 @@ test("only the server-side proxy reads Clerk's secret key", () => {
   );
   expect(offenders.map((path) => relative(root, path))).toEqual(["src/proxy.ts"]);
 });
+
+test("only the search route reads the search gateway secret", () => {
+  // ADR 0015: the browser asks `/api/search`, which adds the secret.
+  const offenders = files(join(root, "src")).filter((path) =>
+    /SEARCH_GATEWAY_SECRET/.test(readFileSync(path, "utf8")),
+  );
+  expect(offenders.map((path) => relative(root, path))).toEqual(["src/app/api/search/route.ts"]);
+});
+
+test("no browser code imports the server's search gateway", () => {
+  const offenders = files(join(root, "src")).filter((path) => {
+    const text = readFileSync(path, "utf8");
+    return /^["']use client["']/m.test(text) && /search-gateway|api\/search\/route/.test(text);
+  });
+  expect(offenders.map((path) => relative(root, path))).toEqual([]);
+});

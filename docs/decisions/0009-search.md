@@ -42,24 +42,25 @@ Status: Accepted for P4.1 to P4.6, following plan sections 8, 11 and 12. Later P
 - The address holds the whole state: `q`, testament `t`, book `b`, open passage `p`, `read` for the narrow-screen panel, and `all` after Show more. Back and forward move through it. A new search clears the rest, and choosing a filter closes the open passage.
 - Searches run from the browser, not while the page renders, and `/search` is not indexed. A narrow screen opens a passage in a bottom panel; from 1024px the chapter shows beside the results, with the matched verses marked.
 - Announcements: one status line gives the count and mode (“2 passages, keyword only”), the results region is `aria-busy` while searching, and errors are alerts.
-- A rate-limited search shows the wait from a `ConvexError` with `{ code: "rate-limited", retryAfterSeconds }` (`convex/lib/search/errors.ts`).
+- A rate-limited search shows the wait from a `ConvexError` with `{ code: "rate-limited", retryAfterSeconds }` (`convex/lib/search/errors.ts`), which `/api/search` passes on as a 429 since P8.2 ([ADR 0015](0015-security-and-cost-controls.md)).
 - Each result has **Compare** (P5.2), which opens [the comparison](0008-ingestion-and-reader.md#comparison-phase-5-p52) at its marked verses. Cross-references wait for the graph (Phase 6); **Open chapter** stays until then.
 - The landing page says questions and topics are sent to OpenAI. In the code, only a text query that is not a reference is embedded, and only while a model is active.
 
 ## Protecting the search (P4.5)
 
-- Limits use the Convex rate limiter component (`@convex-dev/rate-limiter`, installed in `convex/convex.config.ts`), configured in `convex/lib/search/limits.ts`. Each public search first runs `searchLimits:admitSearch`, which takes one search from two token buckets:
+- Limits use the Convex rate limiter component (`@convex-dev/rate-limiter`, installed in `convex/convex.config.ts`), configured in `convex/lib/search/limits.ts`. Each public search first runs `searchLimits:admitSearch`, which takes one search from each token bucket:
   - **Each visitor:** 10 at once, then 20 a minute (one every 3 seconds).
+  - **Each IP address** (P8.2, [ADR 0015](0015-security-and-cost-controls.md)): 30 at once, then 60 a minute, when the web app knows the address.
   - **Everyone together:** 600 a minute, in 10 shards so busy minutes don't conflict.
-  Past either, it throws `rate-limited` with the wait in whole seconds, at least 1, and the page says how long. A refused search is undone in full, so it costs the visitor nothing.
-- A visitor is a random id the browser keeps in session storage for one tab (`src/lib/visitor.ts`). It ends with the tab and says nothing about the person. It is not a security boundary: a caller can send a new id each time. The shared limits are what bound cost. Limits by IP address need a server in front of Convex and wait for P8.2.
+  Past any, it throws `rate-limited` with the wait in whole seconds, at least 1, and the page says how long. A refused search is undone in full, so it costs the visitor nothing.
+- A visitor is a random id the browser keeps in session storage for one tab (`src/lib/visitor.ts`). It ends with the tab and says nothing about the person. It is not a security boundary: a caller can send a new id each time. The shared limits are what bound cost. Since P8.2, browsers search through `/api/search`, which adds a keyed hash of the IP address, and Convex answers only that server ([ADR 0015](0015-security-and-cost-controls.md)).
 - Query embeddings, the only part that costs money per search, have their own shared limit: 300 a minute, in 5 shards. Past it, search goes on with keyword results and says so, as when the provider fails (`degradedReason: "embedding-limit"`). References never embed. The internal `search:candidates` and `search:ranked`, used for evaluation, are not counted.
 - A query embedding gets 5 seconds and a 200 KB response; past either, search goes on with keyword results. Batch embedding keeps its 60 seconds.
 - Input bounds: a raw query over 2,000 characters is refused before it is normalized. Then the 2 to 200 character rule applies. Filters are checked as before, and the visitor id must be a UUID.
 - Keys stay on the server. Only Convex functions read `OPENAI_API_KEY`, from their environment. A test checks that the web app's code never names it and that no `NEXT_PUBLIC_` variable holds a key, secret or token.
-- No query is stored or logged. Limit rows hold only the limit's name, the visitor id, a value and a time. Tests check that a search adds no rows to the app's tables and logs nothing of the query, even when embedding fails. A daily cron deletes limit rows created more than a day ago (`convex/crons.ts`). Every limit refills within a minute, so this only clears old visitor ids.
+- No query is stored or logged. Limit rows hold only the limit's name, the visitor id or the address's keyed hash, a value and a time. Tests check that a search adds no rows to the app's tables and logs nothing of the query, even when embedding fails. A daily cron deletes limit rows created more than a day ago (`convex/crons.ts`). Every limit refills within a minute, so this only clears old visitor ids.
 - `search:reference` is a query, so it cannot count against limits. It reads a few rows and calls no provider.
-- Not yet: budget alerts, usage monitoring and per-IP limits (P8.2, P8.3).
+- Per-IP limits, timeouts and the cost ceiling are in [ADR 0015](0015-security-and-cost-controls.md) (P8.2). Budget alerts are set in each provider's dashboard with production (P8.1); usage monitoring is P8.3.
 
 ## Evaluation (P4.6)
 

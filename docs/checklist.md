@@ -143,7 +143,8 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] Raw queries over 2,000 characters refused before normalizing; visitor ids must be UUIDs (tested)
 - [x] The OpenAI key is read only by Convex functions; no web app code names it (tested)
 - [x] No query stored or logged; limit rows older than a day deleted daily (tested)
-- [ ] Limits by IP address, budget alerts and usage monitoring (P8.2, P8.3)
+- [x] Limits by IP address (P8.2, [ADR 0015](decisions/0015-security-and-cost-controls.md))
+- [ ] Budget alerts (owner, with P8.1) and usage monitoring (P8.3)
 
 ### P4.6 Search evaluation baseline (#37)
 - [x] Query set of 34 graded queries: references, keywords, questions, topics, ambiguous words and queries meant to find nothing, with every seed from plan section 12 ([search evaluation](search-evaluation.md))
@@ -287,11 +288,23 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] Second factor on the administrator's Clerk account
 - [ ] Buttons and confirmations reviewed as design
 
+## Phase 8: Production
+
+### P8.2 Security and cost controls (#50)
+- [x] Search goes through `/api/search`, which adds a keyed hash of the caller's IP address; Convex's search answers only with the gateway secret, so it cannot be called around the limit ([ADR 0015](decisions/0015-security-and-cost-controls.md)) (tested; the tests fail without the check)
+- [x] Each IP address: 30 searches at once, then 60 a minute, beside the visitor and shared limits; the address is read only on Vercel and never reaches Convex (tested)
+- [x] `/api/search` accepts at most 16 KB, rebuilds the request so a browser cannot add a secret or address, waits 15 seconds for Convex and logs nothing of the query (tested)
+- [x] Timeouts, size limits and concurrency caps reviewed; the most the limits can cost in query embeddings estimated ([ADR 0015](decisions/0015-security-and-cost-controls.md#what-the-limits-cost-at-most))
+- [x] Secrets reviewed: each read only where it is needed (tested); no keys found in any branch's history; `SEARCH_GATEWAY_SECRET` added to `.env.example`
+- [x] `pnpm test:e2e` gives its throwaway backend and the app a fresh gateway secret; the browser tests search through the route
+- [ ] `SEARCH_GATEWAY_SECRET` set in `.env.local` and on the dev deployment before these functions are pushed there (owner's approval: search there refuses calls until then)
+- [ ] Budget alerts in the OpenAI, Convex and Vercel dashboards, with separate production keys (owner, with P8.1)
+
 ## Later phases
 
 - [ ] **6 Relationships:** cross-reference import, related passages, graph
 - [x] **7 Migration:** optional protected `/admin/embeddings` dashboard (read-only in P7.4, actions in P7.5)
-- [ ] **8 Production:** deployment, rate limits, monitoring, privacy and licensing documents, runbook
+- [ ] **8 Production:** deployment, monitoring, privacy and licensing documents, runbook (rate limits and security controls in P8.2)
 - [ ] **9 Optional:** accounts, highlights, notes, bookmarks, reading plans
 
 ## Unresolved issues

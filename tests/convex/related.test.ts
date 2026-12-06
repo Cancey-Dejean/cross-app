@@ -1,7 +1,7 @@
 // Related passages from the committed cross-reference fixtures (Leviticus 11,
 // Deuteronomy 14 and Mark 7), over the six scripture fixtures in both
 // translations. No embedding model is active, so text search is keyword only.
-import { describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { api, internal } from "../../convex/_generated/api";
 import { canonicalOrder, findBook } from "../../convex/lib/ingest/books";
@@ -16,6 +16,16 @@ import {
 import type { Backend } from "./seed";
 
 const VISITOR = "00000000-0000-4000-8000-000000000002";
+
+/** Search answers only with the gateway secret `/api/search` sends (ADR 0015). */
+const GATEWAY = "test-gateway-secret-0123456789abcdef";
+
+beforeEach(() => {
+  vi.stubEnv("SEARCH_GATEWAY_SECRET", GATEWAY);
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 const APPROVED_CREDIT =
   "Cross-references: Bible Cross References by OpenBible.info, CC BY 4.0. Changes were made to the data to fit the Free Use Bible API format.";
@@ -32,7 +42,12 @@ const forPassage = (t: Backend, start: string, end = start) =>
   t.query(api.related.forPassage, { span: { start, end } });
 
 async function search(t: Backend, query: string, filters = {}) {
-  const result = await t.action(api.search.search, { query, filters, visitor: VISITOR });
+  const result = await t.action(api.search.search, {
+    query,
+    filters,
+    visitor: VISITOR,
+    gateway: GATEWAY,
+  });
   if (result.kind !== "results") throw new Error(`No results for ${query}`);
   return result;
 }
