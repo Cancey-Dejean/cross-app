@@ -222,7 +222,23 @@ test("search.ts makes public only the search and the reference lookup", async ()
   expect(publicNames.sort()).toEqual(["reference", "search"]);
 });
 
-test("every function outside reader.ts and search.ts is internal", async () => {
+test("adminEmbeddings.ts makes public only the dashboard's two reads", async () => {
+  const admin = await import("../../convex/adminEmbeddings");
+  const isPublic = (value: unknown) => {
+    const fn = value as Record<string, unknown>;
+    return Boolean(fn.isQuery || fn.isMutation || fn.isAction) && !fn.isInternal;
+  };
+  const publicNames = Object.entries(admin)
+    .filter(([, value]) => isPublic(value))
+    .map(([name]) => name);
+  // No mutation: the dashboard is read-only, and each read checks for an
+  // administrator (tests/convex/adminEmbeddings.test.ts).
+  expect(publicNames.sort()).toEqual(["coverage", "overview"]);
+  expect((admin.overview as unknown as Record<string, unknown>).isQuery).toBe(true);
+  expect((admin.coverage as unknown as Record<string, unknown>).isAction).toBe(true);
+});
+
+test("every function outside reader.ts, search.ts and adminEmbeddings.ts is internal", async () => {
   const modules = await Promise.all([
     import("../../convex/searchFilters"),
     import("../../convex/searchLimits"),

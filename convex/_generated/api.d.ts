@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as adminEmbeddings from "../adminEmbeddings.js";
 import type * as compare from "../compare.js";
 import type * as crons from "../crons.js";
 import type * as crossReferences from "../crossReferences.js";
@@ -20,6 +21,7 @@ import type * as embeddingSearch from "../embeddingSearch.js";
 import type * as explore from "../explore.js";
 import type * as fullImport from "../fullImport.js";
 import type * as ingestion from "../ingestion.js";
+import type * as lib_admin from "../lib/admin.js";
 import type * as lib_chapters from "../lib/chapters.js";
 import type * as lib_counterparts from "../lib/counterparts.js";
 import type * as lib_embeddings_corpus from "../lib/embeddings/corpus.js";
@@ -88,6 +90,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  adminEmbeddings: typeof adminEmbeddings;
   compare: typeof compare;
   crons: typeof crons;
   crossReferences: typeof crossReferences;
@@ -100,6 +103,7 @@ declare const fullApi: ApiFromModules<{
   explore: typeof explore;
   fullImport: typeof fullImport;
   ingestion: typeof ingestion;
+  "lib/admin": typeof lib_admin;
   "lib/chapters": typeof lib_chapters;
   "lib/counterparts": typeof lib_counterparts;
   "lib/embeddings/corpus": typeof lib_embeddings_corpus;

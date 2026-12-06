@@ -59,6 +59,8 @@ export default function DesignsIndex() {
         <Link href="/designs/compare/mark/7?verses=14-18&translations=bsb,web" className="font-semibold underline underline-offset-4">Comparison (P0.5)</Link>
         {" · "}
         <Link href="/designs/explore/MRK.7.19" className="font-semibold underline underline-offset-4">Cross-reference graph (P0.6)</Link>
+        {" · "}
+        <Link href="/designs/admin" className="font-semibold underline underline-offset-4">Embeddings dashboard (P7.4)</Link>
       </p>
       <ul className="flex flex-col divide-y divide-border border-y border-border">
         {examples.map((example) => (

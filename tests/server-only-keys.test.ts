@@ -27,5 +27,17 @@ test("no public environment variable holds a key or secret", () => {
   const names = sources.flatMap((path) =>
     [...readFileSync(path, "utf8").matchAll(/NEXT_PUBLIC_\w+/g)].map((match) => match[0]),
   );
-  expect(names.filter((name) => /KEY|SECRET|TOKEN/.test(name))).toEqual([]);
+  // Clerk's publishable key is public by design: it names the Clerk
+  // application to the browser and grants nothing (ADR 0014).
+  const publicByDesign = new Set(["NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"]);
+  expect(
+    names.filter((name) => /KEY|SECRET|TOKEN/.test(name) && !publicByDesign.has(name)),
+  ).toEqual([]);
+});
+
+test("only the server-side proxy reads Clerk's secret key", () => {
+  const offenders = files(join(root, "src")).filter((path) =>
+    /CLERK_SECRET_KEY/.test(readFileSync(path, "utf8")),
+  );
+  expect(offenders.map((path) => relative(root, path))).toEqual(["src/proxy.ts"]);
 });

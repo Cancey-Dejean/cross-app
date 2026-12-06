@@ -262,10 +262,23 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] Cutover and rollback on the dev deployment (owner's approval; needs the target validated)
 - [ ] Cleanup of the old model on the dev deployment, once rollback is no longer needed (owner's approval; cannot be undone)
 
+### P7.4 Embeddings dashboard (#48)
+- [x] Owner's choices (2026-12-05): Clerk with an allowlist of administrators, read-only first, built on the foundation with shadcn's `sidebar-02` ([ADR 0014](decisions/0014-admin-access.md))
+- [x] Convex checks every admin call: `ADMIN_USER_IDS` on the deployment holds the Clerk user IDs allowed in; signed-out and other users get no data (tested)
+- [x] `/admin/embeddings`: failed jobs, the model serving search, the rollback target, last successful indexing, the models and jobs tables, and a coverage check per model that sends nothing to OpenAI
+- [x] Clerk loads under `/admin` only, never in keyless mode; without keys the page says sign-in is not set up
+- [x] Sign-in and sign-up at `/admin/sign-in` and `/admin/sign-up`, inside `Suspense`; `clerk init`'s site-wide `ClerkProvider` and root `/sign-in` and `/sign-up` undone (owner's choice, 2026-12-05)
+- [x] `/designs/admin`: the dashboard with sample data, in development
+- [x] Clerk application "Cross Ref" linked and its development keys pulled into `.env.local` (2026-12-05)
+- [x] Convex issuer (`CLERK_JWT_ISSUER_DOMAIN`) and allowlist (`ADMIN_USER_IDS`, the owner's account) on the dev deployment, and the functions pushed (owner's approval, 2026-12-05)
+- [x] The dashboard checked signed in on the dev deployment (2026-12-05): real models and jobs; the coverage check gave 500 of 36,519 passages current for `text-embedding-3-small`, in about 37 seconds, with only "Checking…" meanwhile
+- [ ] Production: a Clerk production instance, its keys on the host, and the production deployment's issuer and allowlist (Phase 8)
+- [ ] Dashboard actions (start, resume, validate, activate, roll back, retire, clean up), each with a confirmation: later, if wanted
+
 ## Later phases
 
 - [ ] **6 Relationships:** cross-reference import, related passages, graph
-- [ ] **7 Migration:** optional protected `/admin/embeddings` dashboard
+- [x] **7 Migration:** optional protected `/admin/embeddings` dashboard (read-only, P7.4)
 - [ ] **8 Production:** deployment, rate limits, monitoring, privacy and licensing documents, runbook
 - [ ] **9 Optional:** accounts, highlights, notes, bookmarks, reading plans
 
@@ -294,5 +307,5 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | Real Safari not tested (not done in Phase 1) | Each UI phase |
 | Screen readers not tested (VoiceOver) | Each UI phase and Phase 8 |
 | Search panel focus on the first Tab cycle | Phase 4 |
-| Embeddings dashboard, accounts, study tools and dark mode not designed | With their phases, or later |
+| Accounts, study tools and dark mode not designed. The embeddings dashboard was built on the foundation and `sidebar-02` without a reviewed design (`/designs/admin`) | With their phases, or later; the dashboard at the next UI review |
 | The comparison's wording for verses numbered differently ("Romans 16:25 in the BSB") or combined ("part of verse 15") is new and unreviewed; real data has neither case yet | Next UI review |
