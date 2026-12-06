@@ -38,6 +38,9 @@ jobs:
       # Starts a throwaway local Convex backend (downloaded, no account), loads
       # the fixture twice, builds for production, then runs browser and axe checks.
       - run: pnpm test:e2e
+      # Exports a throwaway backend, empties two tables, restores the export
+      # and checks every row came back with the same ids (ADR 0015).
+      - run: pnpm test:recovery
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

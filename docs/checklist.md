@@ -144,7 +144,7 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] The OpenAI key is read only by Convex functions; no web app code names it (tested)
 - [x] No query stored or logged; limit rows older than a day deleted daily (tested)
 - [x] Limits by IP address (P8.2, [ADR 0015](decisions/0015-security-and-cost-controls.md))
-- [ ] Budget alerts (owner, with P8.1) and usage monitoring (P8.3)
+- [ ] Budget alerts (owner, with P8.1); search counts in P8.3
 
 ### P4.6 Search evaluation baseline (#37)
 - [x] Query set of 34 graded queries: references, keywords, questions, topics, ambiguous words and queries meant to find nothing, with every seed from plan section 12 ([search evaluation](search-evaluation.md))
@@ -259,6 +259,17 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] `pnpm test:e2e` gives its throwaway backend and the app a fresh gateway secret; the browser tests search through the route
 - [ ] `SEARCH_GATEWAY_SECRET` set in `.env.local` and on the dev deployment before these functions are pushed there (owner's approval: search there refuses calls until then)
 - [ ] Budget alerts in the OpenAI, Convex and Vercel dashboards, with separate production keys (owner, with P8.1)
+
+### P8.3 Monitoring and backups (#51)
+- [x] Search counts by UTC hour: searches, references, hybrid, keyword-only by reason, empty, refused queries, failures, query tokens and latency buckets; no query, visitor, address or result stored or logged (tested; [ADR 0015](decisions/0015-security-and-cost-controls.md#monitoring-p83))
+- [x] Refusals by the limits or the gateway write nothing; evaluation is not counted; a failed write never fails the search (tested)
+- [x] `searchMetrics:summary` gives totals and day by day, with p50 and p95 upper bounds, for up to 31 days (tested)
+- [x] Counts kept 90 days, then deleted daily (tested)
+- [x] Backup and restore written up: `convex export`, `convex import --replace-all`, and what can be rebuilt from sources instead ([ADR 0015](decisions/0015-security-and-cost-controls.md#backups-and-recovery-p83))
+- [x] Recovery tested: `pnpm test:recovery` (also in CI) exports a local backend, empties two tables, restores it and finds every row as it was
+- [ ] A restore tested on a cloud deployment the owner can overwrite (with P8.1)
+- [ ] Periodic backups on production (owner: they need the Convex Pro plan; otherwise exports on a schedule the owner keeps)
+- [ ] A dashboard card and alerts for the search counts (with production)
 
 ## Later phases
 

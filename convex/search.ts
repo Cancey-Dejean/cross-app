@@ -29,6 +29,7 @@ import {
 } from "./lib/search/filters";
 import { passageHit, referenceHit, type SearchHit } from "./lib/search/hits";
 import { checkGateway } from "./lib/search/gateway";
+import type { SearchOutcome } from "./lib/search/metrics";
 import { checkQuery } from "./lib/search/query";
 import { type Fused, fuse, RANKING } from "./lib/search/rankFusion";
 import { parseReference } from "./lib/search/reference";
@@ -340,7 +341,18 @@ export const search = action({
   handler: async (ctx, { query, filters, visitor, address, gateway }): Promise<SearchResponse> => {
     checkGateway(gateway);
     await ctx.runMutation(internal.searchLimits.admitSearch, { visitor, address });
-    return answer(ctx, { query, filters, metered: true });
+    // Counted once admitted: refusals by the limits write nothing, so a flood
+    // of them cannot fill the table.
+    const started = Date.now();
+    let answered: Awaited<ReturnType<typeof answerWithUsage>>;
+    try {
+      answered = await answerWithUsage(ctx, { query, filters, metered: true });
+    } catch (error) {
+      await recordMetric(ctx, { kind: "failed" }, started);
+      throw error;
+    }
+    await recordMetric(ctx, outcomeOf(answered), started);
+    return answered.response;
   },
 });
 
@@ -355,11 +367,18 @@ export async function answer(
   return (await answerWithUsage(ctx, args)).response;
 }
 
-/** The answer, and the tokens its query vector cost: for evaluation. */
+/**
+ * The answer, the tokens its query vector cost, and why vectors were
+ * unavailable if they were: for evaluation and metrics.
+ */
 export async function answerWithUsage(
   ctx: ActionCtx,
   args: Omit<TextQuery, "limit">,
-): Promise<{ response: SearchResponse; queryTokens: number }> {
+): Promise<{
+  response: SearchResponse;
+  queryTokens: number;
+  degradedReason?: RankedSearch["degradedReason"];
+}> {
   const asReference: SearchResponse | null = await ctx.runQuery(api.search.reference, {
     query: args.query,
   });
@@ -371,5 +390,32 @@ export async function answerWithUsage(
   return {
     response: { kind: "results", mode: ranked.mode, results },
     queryTokens: ranked.queryTokens,
+    ...(ranked.degradedReason && { degradedReason: ranked.degradedReason }),
   };
+}
+
+/** How an answered search went, for metrics: nothing of the query or results. */
+function outcomeOf(answered: Awaited<ReturnType<typeof answerWithUsage>>): SearchOutcome {
+  const { response, queryTokens, degradedReason } = answered;
+  if (response.kind !== "results") return { kind: "refused-query" };
+  if (response.mode === "reference") return { kind: "reference" };
+  return {
+    kind: "ranked",
+    mode: response.mode,
+    ...(degradedReason && { degradedReason }),
+    empty: response.results.length === 0,
+    queryTokens,
+  };
+}
+
+/** Adds the search to the hourly counts; a failure here never fails the search. */
+async function recordMetric(ctx: ActionCtx, outcome: SearchOutcome, started: number) {
+  try {
+    await ctx.runMutation(internal.searchMetrics.record, {
+      outcome,
+      latencyMs: Date.now() - started,
+    });
+  } catch {
+    console.warn("Could not record search metrics");
+  }
 }
