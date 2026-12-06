@@ -206,6 +206,18 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] Shown on the dev deployment, after the full cross-reference import (P6.1)
 - [ ] Real Safari and VoiceOver
 
+### P6.3 Graph explorer (#43)
+- [x] `/explore/[verseKey]` from [the approved design](design/graph.md), with React Flow: graph from 1024px, list below, view in the address ([ADR 0012](decisions/0012-graph-explorer.md))
+- [x] Bounded: 12 at first, 6 more at a time up to 36, one hop of up to 4 from at most 8 references, 69 nodes at most; deduplicated and in the dataset's order, never by score (tested)
+- [x] Published and computed links drawn apart (solid and labeled "Published"; dashed and labeled "computed similarity"), stated in a legend; no computed similarity exists, so none is shown (tested)
+- [x] Each link's direction and source, the chosen passage's exact text, and the credit with retrieval dates; nothing without approved wording (tested)
+- [x] Reached from each search result's cross-reference list and from the reader's selected-verse bar
+- [x] Keyboard, 375 px, axe and console checks in `tests/e2e/explore.spec.ts`
+- [ ] Owner's decisions: computed similarity, the entry points, and whether the graph's size belongs in the address ([ADR 0012](decisions/0012-graph-explorer.md#open-questions-owner))
+- [ ] New wording (entry links, expansion messages, legend note, empty state) reviewed as design
+- [ ] Shown on the dev deployment, after the full cross-reference import (P6.1)
+- [ ] Real Safari and VoiceOver
+
 ## Later phases
 
 - [ ] **6 Relationships:** cross-reference import, related passages, graph
@@ -238,6 +250,6 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | Real Safari not tested (not done in Phase 1) | Each UI phase |
 | Screen readers not tested (VoiceOver) | Each UI phase and Phase 8 |
 | Search panel focus on the first Tab cycle | Phase 4 |
-| Graph nodes are small on phones; no route from reader to graph | Phase 6 |
+| Graph nodes are small on phones (the list is the default there); the reader and search now link to the graph, pending the owner's decision ([ADR 0012](decisions/0012-graph-explorer.md)) | P6.4 |
 | Embeddings dashboard, accounts, study tools and dark mode not designed | With their phases, or later |
 | The comparison's wording for verses numbered differently ("Romans 16:25 in the BSB") or combined ("part of verse 15") is new and unreviewed; real data has neither case yet | Next UI review |

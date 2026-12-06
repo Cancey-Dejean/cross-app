@@ -89,3 +89,16 @@
     transition: none !important;
   }
 }
+
+/* The cross-reference graph has no dark theme yet. */
+.react-flow {
+  color-scheme: light;
+}
+
+/* Full-size zoom buttons on narrow screens. */
+@media (width < 64rem) {
+  .react-flow__controls-button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
