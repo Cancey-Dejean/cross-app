@@ -1,6 +1,7 @@
 /**
- * Starts a throwaway local Convex backend, loads the scripture fixtures twice,
- * checks that the second load changes nothing, then runs a command against it.
+ * Starts a throwaway local Convex backend, loads the scripture fixtures and
+ * then the cross-reference fixtures twice, checks that the second load changes
+ * nothing, then runs a command against it.
  *
  *   node scripts/with-local-backend.mjs [--sync-generated] [--recovery] -- <command...>
  *
@@ -116,6 +117,9 @@ const TABLES = [
   "verseMappings",
   "chapterContents",
   "translationBooks",
+  "crossReferences",
+  "crossReferenceChapters",
+  "crossReferenceQuarantine",
 ];
 const snapshot = () =>
   Object.fromEntries(
@@ -147,6 +151,24 @@ function loadFixtures() {
       const { status } = JSON.parse(result);
       statuses[status] = (statuses[status] ?? 0) + 1;
     }
+  }
+  // After scripture: references resolve only to verses that already exist.
+  const datasetId = "open-cross-ref";
+  const xrefRoot = join(project, "tests/fixtures/cross-references", datasetId);
+  for (const file of readdirSync(xrefRoot).sort()) {
+    if (!file.endsWith(".json")) continue;
+    const result = convex(
+      "run",
+      "crossReferences:chapter",
+      JSON.stringify({
+        datasetId,
+        payload: readFileSync(join(xrefRoot, file), "utf8"),
+        sourceUrl: `https://bible.helloao.org/api/d/${datasetId}/${file.replace("-", "/")}`,
+        retrievedAt: Date.UTC(2026, 10, 29),
+      }),
+    );
+    const { status } = JSON.parse(result);
+    statuses[status] = (statuses[status] ?? 0) + 1;
   }
   return statuses;
 }
