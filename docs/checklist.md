@@ -193,7 +193,18 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] Owner's decision on cross-chapter ranges: the API hides 96 of 655, so some may be stored with the wrong end; OpenBible.info's own file gives them in full ([ADR 0010](decisions/0010-cross-references.md#quarantine-reasons))
 - [ ] Storage plan before a full import: edges alone are estimated at about 120 MB as JSON, possibly about 280 MB with indexes ([cost](decisions/0010-cross-references.md#cost))
 - [ ] Full import on the dev deployment, after scripture (owner's approval)
-- [ ] Credit wording approved, before P6.2 shows any link
+- [x] Credit wording approved, before P6.2 shows any link (2026-12-04, [ADR 0005](decisions/0005-source-allowlist.md#credit-wording))
+
+### P6.2 Related passages (#42)
+- [x] Owner's decisions (2026-12-04): credit wording approved; the dataset's own order (`rank`), never the score; a list under each search result and a separate search group ([ADR 0011](decisions/0011-related-passages.md))
+- [x] Each search result's **Cross-references** list, loaded when opened: 5, then up to 10, with the total, the reference, translation and exact text, linked to the reader (tested)
+- [x] Search's one-hop expansion: the first 3 results, at most 2 references each, 6 in all, under **Linked by cross-reference**, each naming the result that lists it; inside the search's filters; none for an exact reference (tested)
+- [x] Fan-out bounded and deduplicated: no target shares a verse with the passage, a result or a target kept before it; passages over 10 verses are not expanded (tested)
+- [x] Credit and retrieval date wherever a link is shown; with no approved wording, nothing is listed and the button is not drawn (tested)
+- [x] Keyboard, 375 px, axe and console checks in `tests/e2e/related.spec.ts`; the browser tests' backend now loads the cross-reference fixtures after scripture, twice, and checks the second load changes nothing
+- [ ] New wording and layout (the button, the list and the search group) reviewed as design
+- [ ] Shown on the dev deployment, after the full cross-reference import (P6.1)
+- [ ] Real Safari and VoiceOver
 
 ## Later phases
 
@@ -209,8 +220,8 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | KJV samples remain public in Git history (no longer on `main` since the Phase 1 merge; `design/phase-0` deleted on 2026-12-03) | Owner's decision |
 | KJV UK rights unverified; the KJV stays disabled | Before the KJV is ever enabled |
 | Which countries the app serves (affects KJV) | Before the KJV is ever enabled |
-| Cross-reference credit wording; the allowlist has none, so no link may be shown | Before P6.2 shows any link |
-| How to use the cross-reference `score`: it appears to be an older snapshot of OpenBible.info's votes (-85 to 1,321 in its file); stored as given, not used to rank or filter | Before P6.2 orders or filters by it |
+| How to use the cross-reference `score`: it appears to be an older snapshot of OpenBible.info's votes (-85 to 1,321 in its file); stored as given, never shown, not used to rank or filter. P6.2 keeps the dataset's order (`rank`) instead | Before anything orders or filters by it |
+| The cross-reference list, its button and the "Linked by cross-reference" group are new wording and layout that the approved design does not show; the credit's "between [date] and [date]" form is not part of the approved wording | Next UI review |
 | Cross-chapter cross-reference ranges: the API keeps only the end verse. It shows 559 of 655 as ending before they start (quarantined); 96 look like ordinary ranges, and some would be stored with the wrong end (Leviticus 1:1–5:6 as 1:1–6). OpenBible.info's own file gives all of them in full ([ADR 0010](decisions/0010-cross-references.md#quarantine-reasons)) | Owner's decision: API or OpenBible.info's file, before a full import |
 | Cross-references may need about 280 MB with indexes (estimate), about all of the Free plan's remaining space | Before a full cross-reference import |
 | No combined verse or alternate canon seen in either full translation; the owner's review of the unmatched-verse report is pending | Before #26 is closed |

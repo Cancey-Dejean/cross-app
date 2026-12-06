@@ -27,11 +27,13 @@ import {
   searchFilters,
   searchScope,
 } from "./lib/search/filters";
+import type { CrossReferenceCredit } from "./lib/related";
 import { passageHit, referenceHit, type SearchHit } from "./lib/search/hits";
 import { checkQuery } from "./lib/search/query";
 import { type Fused, fuse, RANKING } from "./lib/search/rankFusion";
 import { parseReference } from "./lib/search/reference";
 import { resolveReference } from "./lib/search/resolve";
+import type { LinkedPassages } from "./related";
 import { requireRecordedApproval } from "./lib/translations";
 
 /** Candidates per channel. Plan section 8 suggests starting with 30 to 50. */
@@ -263,6 +265,13 @@ export type SearchResponse =
       /** `keyword` means vectors were unavailable: say so on the page. */
       mode: "hybrid" | "keyword" | "reference";
       results: SearchHit[];
+      /**
+       * Published cross-references of the first results, labeled apart from
+       * them (`related:linked`). None for a reference.
+       */
+      linked: SearchHit[];
+      /** The credit for `linked`; `null` when it is empty. */
+      linkedCredit: CrossReferenceCredit | null;
     };
 
 /**
@@ -289,7 +298,7 @@ export const reference = query({
       const message = `No translation here has ${resolved.label}`;
       return { kind: "reference-not-found", label: resolved.label, message };
     }
-    return { kind: "results", mode: "reference", results: [hit] };
+    return { kind: "results", mode: "reference", results: [hit], linked: [], linkedCredit: null };
   },
 });
 
@@ -341,5 +350,20 @@ export async function answer(
   const results: SearchHit[] = await ctx.runQuery(internal.search.hits, {
     items: ranked.results.map(({ passageId, matchType }) => ({ passageId, matchType })),
   });
-  return { kind: "results", mode: ranked.mode, results };
+  const scope = scopeOf(args.filters);
+  const linked: LinkedPassages =
+    results.length && scope
+      ? await ctx.runQuery(internal.related.linked, {
+          seeds: results.map((hit) => ({ span: hit.span, label: hit.label })),
+          exclude: results.map((hit) => hit.span),
+          scope,
+        })
+      : { hits: [], credit: null };
+  return {
+    kind: "results",
+    mode: ranked.mode,
+    results,
+    linked: linked.hits,
+    linkedCredit: linked.credit,
+  };
 }
