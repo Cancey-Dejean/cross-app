@@ -1,9 +1,12 @@
 "use client";
 
 import { cva } from "class-variance-authority";
+import { useId, useState } from "react";
 
 import { compareHref } from "../../../convex/lib/links";
+import { mayShowCrossReferences } from "../../../convex/lib/ingest/datasets";
 import type { SearchHit } from "../../../convex/lib/search/hits";
+import { CrossReferences, CrossReferencesToggle } from "./cross-references";
 import { StateLink } from "./state-link";
 
 // The open result gets a bar on its left and the card background.
@@ -30,6 +33,10 @@ export function ResultRow({
   /** How it matched, in words, never by color alone. */
   matchLabel?: string;
 }) {
+  const listId = useId();
+  const [open, setOpen] = useState(false);
+  // One hop only: a cross-reference's own references are not offered here.
+  const canList = mayShowCrossReferences() && hit.matchType !== "crossReference";
   return (
     <li className={rowVariants({ selected })}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -64,7 +71,16 @@ export function ResultRow({
         >
           Compare
         </a>
+        {canList && (
+          <CrossReferencesToggle
+            label={hit.label}
+            open={open}
+            controls={listId}
+            onToggle={() => setOpen((value) => !value)}
+          />
+        )}
       </div>
+      {open && <CrossReferences hit={hit} id={listId} />}
     </li>
   );
 }
