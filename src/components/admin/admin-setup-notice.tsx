@@ -11,7 +11,8 @@ export function adminSignInConfigured(): boolean {
 /** What an admin page shows in place of itself until sign-in is set up. */
 export function AdminSetupNotice() {
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center p-6">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-4 p-6">
+      <h1 className="text-2xl font-bold">Cross App admin</h1>
       <Alert>
         <AlertTitle>Sign-in is not set up</AlertTitle>
         <AlertDescription>
