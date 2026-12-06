@@ -324,11 +324,22 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] VoiceOver with real Safari, by the owner (automated checks cover names, roles and landmarks, not what is announced)
 - [ ] The new not-found and error pages reviewed as design (new wording)
 
+### P8.5 Documentation and runbook (#53)
+- [x] [Runbook](runbook.md): what runs where, every setting and secret and where it is set, first production setup in order, deploying and undoing a deployment, routine checks, what to do when search fails, falls back, is limited or a secret leaks, imports, embeddings, backups and restoring, administrators
+- [x] Found while writing it: a new deployment has no search settings, and `embeddingCutover:activate` refuses until `embeddingAdmin:ensureSearchConfig` runs; now step 8 of the production setup
+- [x] Found: rolling back on Vercel does not roll back Convex's functions or schema; the runbook says how to undo a Convex change
+- [x] [Privacy](privacy.md): what visitors and administrators send, to whom, and for how long, with where the code enforces it
+- [x] [Licensing](licensing.md): what each source allows and requires, where the credits appear, and what is still open
+- [x] README brought up to date (it still described Phase 2), with setup including the gateway secret; `.env.example`'s OpenAI note corrected
+- [x] The runbook's Convex commands checked against `convex-test` with their documented arguments; every link and anchor in the new documents checked
+- [ ] The production steps run and corrected in P8.1
+- [ ] Owner: whether to publish a privacy notice, and a license for the app's own code (the repository is public without one)
+
 ## Later phases
 
 - [ ] **6 Relationships:** cross-reference import, related passages, graph
 - [x] **7 Migration:** optional protected `/admin/embeddings` dashboard (read-only in P7.4, actions in P7.5)
-- [ ] **8 Production:** deployment, monitoring, privacy and licensing documents, runbook (rate limits and security controls in P8.2)
+- [ ] **8 Production:** deployment (P8.1); rate limits and security controls in P8.2, monitoring and backups in P8.3, the end-to-end pass in P8.4, privacy and licensing documents and the runbook in P8.5
 - [ ] **9 Optional:** accounts, highlights, notes, bookmarks, reading plans
 
 ## Unresolved issues
@@ -338,6 +349,8 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | KJV samples remain public in Git history (no longer on `main` since the Phase 1 merge; `design/phase-0` deleted on 2026-12-03) | Owner's decision |
 | KJV UK rights unverified; the KJV stays disabled | Before the KJV is ever enabled |
 | Which countries the app serves (affects KJV) | Before the KJV is ever enabled |
+| Whether Vercel's request logs keep the search question in `?q=`, and for how long ([privacy](privacy.md#open)) | P8.1 |
+| The app's own code has no license, though the repository is public | Owner's decision |
 | How to use the cross-reference `score`: it appears to be an older snapshot of OpenBible.info's votes (-85 to 1,321 in its file); stored as given, never shown, not used to rank or filter. P6.2 keeps the dataset's order (`rank`) instead | Before anything orders or filters by it |
 | The cross-reference list, its button and the "Linked by cross-reference" group are new wording and layout that the approved design does not show; the credit's "between [date] and [date]" form is not part of the approved wording | Next UI review |
 | Cross-chapter cross-reference ranges: the API keeps only the end verse. It shows 559 of 655 as ending before they start (quarantined); 96 look like ordinary ranges, and some would be stored with the wrong end (Leviticus 1:1–5:6 as 1:1–6). OpenBible.info's own file gives all of them in full ([ADR 0010](decisions/0010-cross-references.md#quarantine-reasons)) | Owner's decision: API or OpenBible.info's file, before a full import |
