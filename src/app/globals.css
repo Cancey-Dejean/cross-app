@@ -102,3 +102,9 @@
     height: 2.75rem;
   }
 }
+
+/* The graph's zoom buttons stay focusable at their limits, so they say so instead of being disabled. */
+.react-flow__controls-button[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.4;
+}

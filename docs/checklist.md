@@ -218,6 +218,17 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] Shown on the dev deployment, after the full cross-reference import (P6.1)
 - [ ] Real Safari and VoiceOver
 
+### P6.4 Graph accessibility (#44)
+- [x] The graph is one Tab stop; arrow keys, Home and End move between nodes in the list's order; Enter or Space shows one (tested) ([ADR 0012](decisions/0012-graph-explorer.md#keyboard-and-screen-readers-p64))
+- [x] A node focused off the canvas or under the zoom buttons is brought into view (tested)
+- [x] Focus moves on when "Show more", "Show its references" or "Reset" goes away, in the graph and the list (tested)
+- [x] Zoom buttons keep focus at the zoom limits, marked `aria-disabled` (tested)
+- [x] React Flow's descriptions of moving and deleting nodes removed; the keys are described on the canvas and on screen
+- [x] Keyboard-only workflow in `tests/e2e/explore.spec.ts`, in Chromium, at 375 px and in WebKit
+- [x] Owner's decision on phones: the list stays the default; no phone layout for the graph (2026-12-04, [ADR 0012](decisions/0012-graph-explorer.md#phones))
+- [ ] The keyboard line under the graph reviewed as design
+- [ ] Real Safari and VoiceOver
+
 ## Later phases
 
 - [ ] **6 Relationships:** cross-reference import, related passages, graph
@@ -250,6 +261,5 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | Real Safari not tested (not done in Phase 1) | Each UI phase |
 | Screen readers not tested (VoiceOver) | Each UI phase and Phase 8 |
 | Search panel focus on the first Tab cycle | Phase 4 |
-| Graph nodes are small on phones (the list is the default there); the reader and search now link to the graph, pending the owner's decision ([ADR 0012](decisions/0012-graph-explorer.md)) | P6.4 |
 | Embeddings dashboard, accounts, study tools and dark mode not designed | With their phases, or later |
 | The comparison's wording for verses numbered differently ("Romans 16:25 in the BSB") or combined ("part of verse 15") is new and unreviewed; real data has neither case yet | Next UI review |
