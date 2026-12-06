@@ -64,8 +64,10 @@ import type * as lib_search_errors from "../lib/search/errors.js";
 import type * as lib_search_evaluate from "../lib/search/evaluate.js";
 import type * as lib_search_evaluation from "../lib/search/evaluation.js";
 import type * as lib_search_filters from "../lib/search/filters.js";
+import type * as lib_search_gateway from "../lib/search/gateway.js";
 import type * as lib_search_hits from "../lib/search/hits.js";
 import type * as lib_search_limits from "../lib/search/limits.js";
+import type * as lib_search_metrics from "../lib/search/metrics.js";
 import type * as lib_search_query from "../lib/search/query.js";
 import type * as lib_search_querySet from "../lib/search/querySet.js";
 import type * as lib_search_rankFusion from "../lib/search/rankFusion.js";
@@ -84,6 +86,7 @@ import type * as search from "../search.js";
 import type * as searchEvaluation from "../searchEvaluation.js";
 import type * as searchFilters from "../searchFilters.js";
 import type * as searchLimits from "../searchLimits.js";
+import type * as searchMetrics from "../searchMetrics.js";
 
 import type {
   ApiFromModules,
@@ -148,8 +151,10 @@ declare const fullApi: ApiFromModules<{
   "lib/search/evaluate": typeof lib_search_evaluate;
   "lib/search/evaluation": typeof lib_search_evaluation;
   "lib/search/filters": typeof lib_search_filters;
+  "lib/search/gateway": typeof lib_search_gateway;
   "lib/search/hits": typeof lib_search_hits;
   "lib/search/limits": typeof lib_search_limits;
+  "lib/search/metrics": typeof lib_search_metrics;
   "lib/search/query": typeof lib_search_query;
   "lib/search/querySet": typeof lib_search_querySet;
   "lib/search/rankFusion": typeof lib_search_rankFusion;
@@ -168,6 +173,7 @@ declare const fullApi: ApiFromModules<{
   searchEvaluation: typeof searchEvaluation;
   searchFilters: typeof searchFilters;
   searchLimits: typeof searchLimits;
+  searchMetrics: typeof searchMetrics;
 }>;
 
 /**

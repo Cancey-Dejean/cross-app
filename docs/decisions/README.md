@@ -16,6 +16,6 @@
 | [0012](0012-graph-explorer.md) | Cross-reference graph explorer | Proposed (P6.3) |
 | [0013](0013-embedding-migration.md) | Embedding model migration | Proposed (P7.1 to P7.3) |
 | [0014](0014-admin-access.md) | Admin access and the embeddings dashboard | Proposed (P7.4, P7.5) |
-| [0015](0015-security-and-cost-controls.md) | Security and cost controls before production | Proposed (P8.2) |
+| [0015](0015-security-and-cost-controls.md) | Security, cost, monitoring and backups before production | Proposed (P8.2, P8.3) |
 
 "Accepted" records a choice made in the implementation plan, the approved design or the approved Phase 1 plan. Open questions are in the [checklist](../checklist.md).

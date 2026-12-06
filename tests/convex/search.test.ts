@@ -10,6 +10,7 @@ import { OPENAI_EMBEDDINGS_URL } from "../../convex/lib/embeddings/providers/ope
 import { keywordText } from "../../convex/lib/search/corpus";
 import { isRateLimited } from "../../convex/lib/search/errors";
 import { SEARCH_LIMITS, searchLimiter } from "../../convex/lib/search/limits";
+import { emptyCounts, hourOf, METRIC_SHARDS } from "../../convex/lib/search/metrics";
 import schema from "../../convex/schema";
 import { scopeOf } from "../../convex/lib/search/filters";
 import { fixture } from "./fixtures";
@@ -642,7 +643,13 @@ describe("limits", () => {
     await search(t, "lord private question");
     vi.stubEnv("OPENAI_API_KEY", "");
     await search(t, "lord private question");
-    expect(await count()).toEqual(before);
+    // Only the hourly counts grow, and they hold nothing of the query.
+    const after = await count();
+    expect(after.searchMetrics).toBeGreaterThan(0);
+    expect({ ...after, searchMetrics: 0 }).toEqual({ ...before, searchMetrics: 0 });
+    const metrics = JSON.stringify(await rows(t, "searchMetrics"));
+    expect(metrics).not.toMatch(/private|question|lord/);
+    expect(metrics).not.toContain(VISITOR);
     for (const spy of logged) {
       expect(JSON.stringify(spy.mock.calls)).not.toContain("private question");
     }
@@ -653,5 +660,84 @@ describe("limits", () => {
     for (let i = 0; i < 10; i++) await search(t, "Mk 7:6");
     await t.mutation(internal.searchLimits.clearOld, {});
     await refusal(search(t, "Mk 7:6"));
+  });
+});
+
+describe("metrics", () => {
+  async function totals(t: Backend) {
+    return (await t.query(internal.searchMetrics.summary, { days: 1 })).total;
+  }
+
+  test("count how each admitted search went, and nothing else", async () => {
+    const t = await corpus();
+    // No model yet: keyword only, and "zebra" finds nothing.
+    await search(t, "zebra");
+    await activeModel(t, { "PSA.3.1": 0 });
+    await search(t, "Mk 7:6");
+    await search(t, "lord");
+    await search(t, "x");
+    await expect(search(t, "lord", { bookKey: "XYZ" })).rejects.toThrow();
+    vi.stubEnv("OPENAI_API_KEY", "");
+    await search(t, "lord");
+
+    expect(await totals(t)).toMatchObject({
+      searches: 6,
+      references: 1,
+      hybrid: 1,
+      keywordOnly: { noActiveModel: 1, embeddingFailed: 1, embeddingLimit: 0 },
+      empty: 1,
+      refusedQueries: 1,
+      failures: 1,
+      queryTokens: 3,
+    });
+    const latency = (await totals(t)).latency;
+    expect(latency.reduce((sum, n) => sum + n, 0)).toBe(6);
+  });
+
+  test("count keyword-only searches once the embedding limit is spent", async () => {
+    const t = await corpus();
+    await activeModel(t, { "PSA.3.1": 0 });
+    // Spend every shard's tokens, as `useUp` does above.
+    await t.run(async (ctx) => {
+      let spent = 0;
+      for (let tries = 0; spent < SEARCH_LIMITS.queryEmbeddings.rate && tries < 10_000; tries++) {
+        if ((await searchLimiter.limit(ctx, "queryEmbeddings")).ok) spent++;
+      }
+    });
+    await search(t, "lord");
+    expect((await totals(t)).keywordOnly.embeddingLimit).toBe(1);
+  });
+
+  test("refusals by the limits or the gateway write nothing", async () => {
+    const t = await corpus();
+    await t.run(async (ctx) => {
+      const { capacity } = SEARCH_LIMITS.visitorSearches;
+      await searchLimiter.limit(ctx, "visitorSearches", { key: VISITOR, count: capacity });
+    });
+    await expect(search(t, "Mk 7:6")).rejects.toThrow();
+    await expect(search(t, "Mk 7:6", {}, VISITOR, { gateway: "guess" })).rejects.toThrow();
+    expect(await rows(t, "searchMetrics")).toEqual([]);
+  });
+
+  test("a search still answers when its counts cannot be written", async () => {
+    const t = await corpus();
+    // Two rows for every shard of this hour make the write throw.
+    await t.run(async (ctx) => {
+      const counts = emptyCounts();
+      for (let shard = 0; shard < METRIC_SHARDS; shard++) {
+        for (let copy = 0; copy < 2; copy++) {
+          await ctx.db.insert("searchMetrics", { hour: hourOf(Date.now()), shard, ...counts });
+        }
+      }
+    });
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(await search(t, "Mk 7:6")).toMatchObject({ kind: "results", mode: "reference" });
+    expect(warned).toHaveBeenCalledWith("Could not record search metrics");
+  });
+
+  test("evaluation and internal ranking are not counted", async () => {
+    const t = await corpus();
+    await t.action(internal.search.ranked, { query: "lord", filters: {} });
+    expect(await rows(t, "searchMetrics")).toEqual([]);
   });
 });

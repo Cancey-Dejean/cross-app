@@ -1,8 +1,8 @@
 # 0015: Security and cost controls before production
 
-Status: Proposed (P8.2)
+Status: Proposed (P8.2, P8.3)
 
-Plan section 11 asks for limits per user or IP address where appropriate, concurrency caps, request timeouts, budget alerts, server-only keys and separate development and production credentials. This records what P8.2 added and what it found already in place. Production itself is P8.1; usage monitoring is P8.3.
+Plan section 11 asks for limits per user or IP address where appropriate, concurrency caps, request timeouts, budget alerts, server-only keys and separate development and production credentials. This records what P8.2 added and what it found already in place, and the monitoring and backups P8.3 added. Production itself is P8.1.
 
 ## Limits by IP address
 
@@ -50,8 +50,29 @@ These live in each provider's dashboard, not in the code:
 - Development and production get different values for every secret. The gateway secret is made with `openssl rand -hex 32` and set with `npx convex env set`.
 - The embedding provider's address is fixed in code; administrators choose a model from an allowlist, never a network address (plan section 11, SSRF).
 
+## Monitoring (P8.3)
+
+Plan section 11 asks to track embedding tokens, search latency, failure rate, corpus coverage, job retries and how often search falls back, without private query content.
+
+- **Search** (`convex/searchMetrics.ts`): each search the limits admit adds to counts for its UTC hour, in one of 8 rows chosen at random so busy hours don't conflict. The counts are: searches; references; hybrid; keyword-only, by reason (no active model, embedding failed, embedding limit); empty answers; queries refused with a reason; failures; query tokens; and latency in buckets up to 10 seconds. No query, visitor, address or result is stored, and nothing is logged. A test checks this with a query it then looks for.
+- Refusals by the limits or the gateway write nothing, so a flood of them cannot fill the table; Convex's own logs show them. Evaluation and internal ranking are not counted. If writing the counts fails, the search still answers.
+- Each search writes one more row update: one more Convex function call per search.
+- Read them with `npx convex run searchMetrics:summary '{"days": 7}'`: totals and day by day, with upper bounds for p50 and p95. Up to 31 days at a time.
+- **Embeddings:** jobs already record attempts, retries, tokens and errors, and the dashboard (ADR 0014) shows coverage and failures. P8.3 adds nothing there.
+- **Retention:** search counts are kept 90 days, then deleted by a daily cron. Limit rows are deleted after a day (P4.5). Convex keeps function logs for as long as its plan says.
+- Not yet: a dashboard card for the search counts, and alerts on them. Both can come with production.
+
+## Backups and recovery (P8.3)
+
+- **Making a backup:** `npx convex export --path backups/<date>.zip` (add `--prod` for production) writes every table to a ZIP. It works on any plan. Convex's scheduled daily or weekly backups (kept 7 and 14 days) need the Pro plan ([backup and restore](https://docs.convex.dev/database/backup-restore), read 2026-12-05). `backups/` is ignored by Git: an export holds everything, so keep it private.
+- **Restoring:** `npx convex import --replace-all <backup>.zip` replaces every table with the export's. Documents keep their `_id` and `_creationTime`, so references between tables still hold. It deletes whatever was written since the export, so make a fresh export first if there is anything to keep. This is an owner's step, never automatic.
+- **Tested:** `pnpm test:recovery`, also run in CI, loads the scripture fixtures into a throwaway local backend, exports it, empties `books` and `verseTexts`, restores the export and checks that every row of the 8 scripture tables came back with the same ids and creation times.
+- **Rebuilding instead:** everything but the owner's decisions can be rebuilt from sources. Scripture and cross-references are imported again from their sources (`importRuns` and `crossReferenceRuns` record each run). Passages are rebuilt from scripture (`passages:rebuild`), and vectors by a backfill of the registered model (`embeddingModels` keeps its configuration), at the OpenAI cost in [sources and limits](../sources-and-limits.md). Translation approvals and the active model are decisions: restore them from a backup or make them again.
+- Not yet: a restore tested on a cloud deployment. That needs one the owner can afford to overwrite, with P8.1.
+
 ## Consequences
 
 - `.env.local` and the Convex development deployment need `SEARCH_GATEWAY_SECRET` before search works against them. `pnpm test:e2e` makes a fresh secret for its throwaway backend.
 - The address limit is tested with keyed hashes in `tests/convex/search.test.ts` and through the route in `tests/search-gateway.test.ts`. It runs for real only on Vercel.
 - The browser no longer opens a Convex connection to search; the reading pane still reads chapters from Convex directly.
+- Each search adds one Convex function call for its counts. The `searchMetrics` table grows by at most 8 rows an hour and loses rows after 90 days: about 17,000 rows at most.

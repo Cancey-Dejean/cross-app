@@ -3,7 +3,7 @@
  *
  * Convex indexes are not unique constraints. Write each table only through its
  * upsert in `lib/writers.ts`, `ingestion.ts`, `fullImport.ts`,
- * `crossReferences.ts` or `embeddingAdmin.ts`.
+ * `crossReferences.ts`, `embeddingAdmin.ts` or `searchMetrics.ts`.
  */
 import { defineSchema, defineTable } from "convex/server";
 
@@ -119,4 +119,9 @@ export default defineSchema({
     .index("by_status", ["status"]),
 
   searchConfig: defineTable(fields.searchConfig).index("by_key", ["key"]),
+
+  searchMetrics: defineTable(fields.searchMetric).index("by_hour_and_shard", [
+    "hour",
+    "shard",
+  ]),
 });

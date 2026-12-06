@@ -376,3 +376,35 @@ export const searchConfig = {
   previousModelConfigId: v.optional(v.id("embeddingModels")),
   rankingConfigVersion: v.string(),
 };
+
+/**
+ * One shard's search counts for one UTC hour (ADR 0015, P8.3). Counts only:
+ * no query, visitor, address or result is kept.
+ */
+export const searchMetric = {
+  /** Start of the UTC hour, in milliseconds. */
+  hour: v.number(),
+  /** Spreads one hour's writes over several rows, so searches don't conflict. */
+  shard: v.number(),
+  searches: v.number(),
+  /** Answered as a reference, with no ranking. */
+  references: v.number(),
+  /** Ranked with keyword and vector results. */
+  hybrid: v.number(),
+  /** Ranked with keyword results only, and why vectors were unavailable. */
+  keywordOnly: v.object({
+    noActiveModel: v.number(),
+    embeddingFailed: v.number(),
+    embeddingLimit: v.number(),
+  }),
+  /** Answered, with nothing found. */
+  empty: v.number(),
+  /** Queries or references refused with a reason, as too long or not found. */
+  refusedQueries: v.number(),
+  /** Searches that threw after their limits, so the page said it failed. */
+  failures: v.number(),
+  /** Tokens billed for query vectors. */
+  queryTokens: v.number(),
+  /** Searches per latency bucket (`lib/search/metrics.ts`). */
+  latency: v.array(v.number()),
+};

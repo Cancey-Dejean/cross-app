@@ -3,7 +3,10 @@
  * then the cross-reference fixtures twice, checks that the second load changes
  * nothing, then runs a command against it.
  *
- *   node scripts/with-local-backend.mjs [--sync-generated] -- <command...>
+ *   node scripts/with-local-backend.mjs [--sync-generated] [--recovery] -- <command...>
+ *
+ * `--recovery` also tests a restore (ADR 0015): it exports the backend, loses
+ * two tables, imports the export and checks every row came back as it was.
  *
  * It must never touch a cloud deployment. It works in a temporary copy of the
  * Convex code with no `.env.local`, uses an empty home folder (so no Convex
@@ -19,7 +22,9 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   symlinkSync,
+  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -202,6 +207,40 @@ const report = TABLES.map((table) => ({
 console.table(report);
 if (report.some((row) => !row.identical || !row.records) || Object.keys(second).join() !== "unchanged") {
   throw new Error("The second load changed the data, or nothing was loaded");
+}
+
+if (options.includes("--recovery")) testRecovery(afterSecond);
+
+/**
+ * Restores the backend from its own export after losing data, as the runbook
+ * says to after a bad import or a deleted table, then compares every row,
+ * with its `_id` and `_creationTime`, against the snapshot taken before.
+ */
+function testRecovery(before) {
+  const backup = join(work, "backup.zip");
+  convex("export", "--path", backup);
+  console.log(`Exported ${statSync(backup).size} bytes`);
+
+  const empty = join(work, "empty.jsonl");
+  writeFileSync(empty, "");
+  const lost = ["books", "verseTexts"];
+  for (const table of lost) convex("import", "--table", table, "--replace", "-y", empty);
+  const damaged = snapshot();
+  if (lost.some((table) => damaged[table].length)) {
+    throw new Error("Recovery test: emptying the tables did not work");
+  }
+
+  convex("import", "--replace-all", "-y", backup);
+  const restored = snapshot();
+  const differing = TABLES.filter(
+    (table) => restored[table].join("\n") !== before[table].join("\n"),
+  );
+  if (differing.length) {
+    throw new Error(`Recovery test: not restored as they were: ${differing.join(", ")}`);
+  }
+  console.log(
+    `Recovery test passed: ${lost.join(" and ")} emptied, then every row of ${TABLES.length} tables restored with the same ids`,
+  );
 }
 
 if (command.length) {
