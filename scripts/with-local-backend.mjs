@@ -31,7 +31,7 @@ const command = split === -1 ? [] : process.argv.slice(split + 1);
 const work = mkdtempSync(join(tmpdir(), "cross-app-convex-"));
 const home = process.env.CONVEX_TEST_HOME ?? join(work, "home");
 mkdirSync(home, { recursive: true });
-for (const name of ["convex", "convex.json", "package.json"]) {
+for (const name of ["convex", "convex.json", "package.json", "evaluation/search-queries.json"]) {
   cpSync(join(project, name), join(work, name), { recursive: true });
 }
 symlinkSync(join(project, "node_modules"), join(work, "node_modules"), "dir");

@@ -1,9 +1,8 @@
 /**
  * The embeddings dashboard's reads (plan section 10; ADR 0014): models, search
  * settings, jobs and coverage. Public so that the signed-in page can call them,
- * but every one checks that the caller is an administrator first. Read-only:
- * starting jobs, validating, activating, rolling back and cleaning up stay on
- * the command line (ADR 0013).
+ * but every one checks that the caller is an administrator first. The
+ * dashboard's actions are in `adminEmbeddingActions.ts`.
  */
 import { v } from "convex/values";
 
@@ -11,8 +10,10 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { action, query } from "./_generated/server";
 import { adminAccess, requireAdmin } from "./lib/admin";
 import { type Coverage, measureCoverage, searchCorpus } from "./lib/embeddings/coverage";
-import { findAllowedModel } from "./lib/embeddings/factory";
+import { ALLOWED_MODELS, findAllowedModel } from "./lib/embeddings/factory";
 import { getSearchConfig } from "./lib/embeddings/models";
+import type { ModelIdentity } from "./lib/embeddings/types";
+import { committedQuerySet } from "./lib/search/querySet";
 
 /** Enough for every model this project registers. */
 const MAX_MODELS = 50;
@@ -46,6 +47,8 @@ export type JobSummary = Pick<
   | "updatedAt"
 > & {
   translationCode: string | null;
+  /** The job pauses once it has written this many vectors; `null` for no limit. */
+  maxVectors: number | null;
   startedAt: number | null;
   completedAt: number | null;
   errorSummary: string | null;
@@ -64,6 +67,10 @@ export type Overview =
       models: ModelSummary[];
       /** Newest first. */
       jobs: JobSummary[];
+      /** Allowlisted models with no record yet, which a backfill would register. */
+      unregistered: ModelIdentity[];
+      /** The query set validation runs on. */
+      querySet: { version: string; status: string; queries: number };
     };
 
 /**
@@ -78,6 +85,7 @@ export const overview = query({
     if (access !== "admin") return { access };
 
     const config = await getSearchConfig(ctx);
+    const querySet = committedQuerySet();
     const models = await ctx.db.query("embeddingModels").take(MAX_MODELS);
     const jobs = await ctx.db.query("embeddingJobs").order("desc").take(MAX_JOBS);
     const translationCodes = new Map<Id<"translations">, string | null>();
@@ -131,10 +139,25 @@ export const overview = query({
         tokens: job.tokens,
         updatedAt: job.updatedAt,
         translationCode: translationCodes.get(job.translationId) ?? null,
+        maxVectors: job.maxVectors ?? null,
         startedAt: job.startedAt ?? null,
         completedAt: job.completedAt ?? null,
         errorSummary: job.errorSummary ?? null,
       })),
+      unregistered: ALLOWED_MODELS.filter(
+        (allowed) => !models.some((model) => findAllowedModel(model) === allowed),
+      ).map(({ provider, model, dimensions, revision, preprocessingVersion }) => ({
+        provider,
+        model,
+        dimensions,
+        revision,
+        preprocessingVersion,
+      })),
+      querySet: {
+        version: querySet.dataset.version,
+        status: querySet.dataset.status,
+        queries: querySet.queries.length,
+      },
     };
   },
 });

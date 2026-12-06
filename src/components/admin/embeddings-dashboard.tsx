@@ -11,6 +11,13 @@ import type { JobSummary, ModelSummary, Overview } from "../../../convex/adminEm
 import type { Coverage } from "../../../convex/lib/embeddings/coverage";
 import { isAdminRefused } from "../../../convex/lib/admin";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
+import {
+  JobActions,
+  ModelActions,
+  modelName,
+  RollBack,
+  StartBackfill,
+} from "@/components/admin/embedding-actions";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -47,10 +54,8 @@ export type AdminOverview = Extract<Overview, { access: "admin" }>;
 const numbers = new Intl.NumberFormat("en");
 const times = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
 const time = (value: number | null) => (value === null ? "Never" : times.format(value));
-const modelName = (model: Pick<ModelSummary, "provider" | "model">) =>
-  `${model.provider} ${model.model}`;
 
-/** The read-only embeddings dashboard (ADR 0014). */
+/** The embeddings dashboard (ADR 0014). */
 export function EmbeddingsDashboard() {
   return (
     <AdminShell account={<UserButton />}>
@@ -210,10 +215,11 @@ export function EmbeddingsSections({ overview }: { overview: AdminOverview }) {
               <CardDescription>Rollback target</CardDescription>
               <CardTitle>{rollback ? modelName(rollback) : "None"}</CardTitle>
             </CardHeader>
-            <CardContent className="text-sm text-muted-foreground">
+            <CardContent className="flex flex-col items-start gap-3 text-sm text-muted-foreground">
               {rollback
                 ? `Revision ${rollback.revision}; its vectors are kept.`
                 : "Nothing to roll back to."}
+              {rollback && active && <RollBack target={rollback} active={active} />}
             </CardContent>
           </Card>
           <Card>
@@ -239,7 +245,7 @@ export function EmbeddingsSections({ overview }: { overview: AdminOverview }) {
           Models
         </h2>
         {overview.models.length ? (
-          <ModelsTable models={overview.models} />
+          <ModelsTable models={overview.models} active={active} querySet={overview.querySet} />
         ) : (
           <Empty>
             <EmptyHeader>
@@ -247,6 +253,36 @@ export function EmbeddingsSections({ overview }: { overview: AdminOverview }) {
               <EmptyDescription>Search uses keywords alone until a model is built.</EmptyDescription>
             </EmptyHeader>
           </Empty>
+        )}
+        {overview.unregistered.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Allowlisted, not built yet</CardTitle>
+              <CardDescription>
+                A backfill registers the model as building and gives it vectors, while search
+                keeps its current model.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ul className="flex flex-col gap-3">
+                {overview.unregistered.map((model) => (
+                  <li
+                    key={`${model.model}@${model.revision}`}
+                    className="flex flex-wrap items-center justify-between gap-2"
+                  >
+                    <span>
+                      <span className="font-medium">{modelName(model)}</span>
+                      <span className="text-muted-foreground">
+                        {" "}
+                        · {numbers.format(model.dimensions)} dimensions, revision {model.revision}
+                      </span>
+                    </span>
+                    <StartBackfill model={model} label="Start backfill" />
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
         )}
       </section>
 
@@ -297,7 +333,15 @@ function StatusBadge({ status }: { status: keyof typeof STATUS_VARIANT }) {
   );
 }
 
-function ModelsTable({ models }: { models: ModelSummary[] }) {
+function ModelsTable({
+  models,
+  active,
+  querySet,
+}: {
+  models: ModelSummary[];
+  active: ModelSummary | undefined;
+  querySet: AdminOverview["querySet"];
+}) {
   return (
     <Table>
       <TableHeader>
@@ -309,6 +353,7 @@ function ModelsTable({ models }: { models: ModelSummary[] }) {
           <TableHead>Revision</TableHead>
           <TableHead>Last indexed</TableHead>
           <TableHead>Coverage</TableHead>
+          <TableHead>Actions</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -342,6 +387,9 @@ function ModelsTable({ models }: { models: ModelSummary[] }) {
             <TableCell>{time(model.lastIndexedAt)}</TableCell>
             <TableCell>
               <CoverageCheck model={model} />
+            </TableCell>
+            <TableCell>
+              <ModelActions model={model} active={active} querySet={querySet} />
             </TableCell>
           </TableRow>
         ))}
@@ -428,6 +476,7 @@ function JobsTable({
           <TableHead className="text-right">Tokens</TableHead>
           <TableHead>Updated</TableHead>
           <TableHead>Error</TableHead>
+          <TableHead>Actions</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -457,6 +506,9 @@ function JobsTable({
               <TableCell>{time(job.updatedAt)}</TableCell>
               <TableCell className="max-w-64 truncate" title={job.errorSummary ?? undefined}>
                 {job.errorSummary ?? <span className="text-muted-foreground">None</span>}
+              </TableCell>
+              <TableCell>
+                <JobActions job={job} name={modelLabel(byId, job.modelConfigId)} />
               </TableCell>
             </TableRow>
           );

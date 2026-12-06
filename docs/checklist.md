@@ -273,12 +273,24 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] Convex issuer (`CLERK_JWT_ISSUER_DOMAIN`) and allowlist (`ADMIN_USER_IDS`, the owner's account) on the dev deployment, and the functions pushed (owner's approval, 2026-12-05)
 - [x] The dashboard checked signed in on the dev deployment (2026-12-05): real models and jobs; the coverage check gave 500 of 36,519 passages current for `text-embedding-3-small`, in about 37 seconds, with only "Checking…" meanwhile
 - [ ] Production: a Clerk production instance, its keys on the host, and the production deployment's issuer and allowlist (Phase 8)
-- [ ] Dashboard actions (start, resume, validate, activate, roll back, retire, clean up), each with a confirmation: later, if wanted
+- [x] Dashboard actions: done in P7.5
+
+### P7.5 Dashboard actions (#48)
+- [x] Owner's choice (2026-12-05): add the actions, each behind a confirmation ([ADR 0014](decisions/0014-admin-access.md#actions-p75))
+- [x] `adminEmbeddingActions`: start a backfill, pause and resume a job, validate, activate, roll back, retire and clean up; each checks for an administrator, then calls the internal step the command line uses, with its checks (tested; the refusal test fails without the check)
+- [x] A step's refusal reaches the page with its reason (`{ code: "failed", message }`), not the deployment's hidden "Server Error" (tested)
+- [x] Validation runs on the committed query set, bundled with the functions; the page cannot send another (tested)
+- [x] Confirmations: optional limit on vectors for a backfill or resume; requests counted before a validation; `allowIncomplete` for a rollback; `endRollback` for retiring the rollback target; the model's name typed before deleting vectors
+- [x] `/designs/admin` shows the buttons and opens the confirmations
+- [x] Functions pushed to the dev deployment (owner's approval, 2026-12-05): all eight listed as public by `convex function-spec`
+- [ ] One action tried there signed in, by the owner
+- [ ] Second factor on the administrator's Clerk account
+- [ ] Buttons and confirmations reviewed as design
 
 ## Later phases
 
 - [ ] **6 Relationships:** cross-reference import, related passages, graph
-- [x] **7 Migration:** optional protected `/admin/embeddings` dashboard (read-only, P7.4)
+- [x] **7 Migration:** optional protected `/admin/embeddings` dashboard (read-only in P7.4, actions in P7.5)
 - [ ] **8 Production:** deployment, rate limits, monitoring, privacy and licensing documents, runbook
 - [ ] **9 Optional:** accounts, highlights, notes, bookmarks, reading plans
 
@@ -307,5 +319,5 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | Real Safari not tested (not done in Phase 1) | Each UI phase |
 | Screen readers not tested (VoiceOver) | Each UI phase and Phase 8 |
 | Search panel focus on the first Tab cycle | Phase 4 |
-| Accounts, study tools and dark mode not designed. The embeddings dashboard was built on the foundation and `sidebar-02` without a reviewed design (`/designs/admin`) | With their phases, or later; the dashboard at the next UI review |
+| Accounts, study tools and dark mode not designed. The embeddings dashboard and its actions were built on the foundation, `sidebar-02` and `alert-dialog` without a reviewed design (`/designs/admin`) | With their phases, or later; the dashboard at the next UI review |
 | The comparison's wording for verses numbered differently ("Romans 16:25 in the BSB") or combined ("part of verse 15") is new and unreviewed; real data has neither case yet | Next UI review |

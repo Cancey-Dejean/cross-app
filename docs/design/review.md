@@ -77,7 +77,7 @@ Screens were designed and checked at 1280px and 375px in their own tasks. Widths
 | Rate-limit wait and “direct” label | `[wait time]` placeholder; “direct” only means the sample text names pigs | Define in Phase 4 |
 | `skills/` instructions | Some assumed TanStack routes, a component registry and Vite+ | Resolved in Phase 1: 7 folders removed and 5 skills updated |
 | Not designed | Accounts and study tools, dark mode | Designed with their phases, or later |
-| Built without a design | Embeddings admin dashboard (P7.4): the foundation's tokens and shadcn's `sidebar-02`, previewed at `/designs/admin` ([ADR 0014](../decisions/0014-admin-access.md)) | Next UI review |
+| Built without a design | Embeddings admin dashboard (P7.4) and its action buttons and confirmations (P7.5): the foundation's tokens, shadcn's `sidebar-02` and `alert-dialog`, previewed at `/designs/admin` ([ADR 0014](../decisions/0014-admin-access.md)) | Next UI review |
 
 ## Approval
 

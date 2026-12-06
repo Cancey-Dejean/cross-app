@@ -40,3 +40,33 @@ export async function requireAdmin(ctx: Pick<QueryCtx | ActionCtx, "auth">) {
   const access = await adminAccess(ctx);
   if (access !== "admin") throw new ConvexError<AdminRefused>({ code: access });
 }
+
+/**
+ * What an administrator's action carries when the step it calls refuses, for
+ * example a model that is not `ready`. A deployment hides the message of a
+ * plain `Error` from the browser; the dashboard needs it to say why.
+ */
+export type AdminFailed = { code: "failed"; message: string };
+
+export function isAdminFailed(data: unknown): data is AdminFailed {
+  const found = data as { code?: unknown; message?: unknown } | null;
+  return found?.code === "failed" && typeof found.message === "string";
+}
+
+/**
+ * Checks for an administrator, then runs `step`. A refusal from the step
+ * comes back as `AdminFailed`, with its message.
+ */
+export async function asAdmin<T>(
+  ctx: Pick<QueryCtx | ActionCtx, "auth">,
+  step: () => Promise<T>,
+): Promise<T> {
+  await requireAdmin(ctx);
+  try {
+    return await step();
+  } catch (error) {
+    if (error instanceof ConvexError) throw error;
+    const message = error instanceof Error ? error.message : String(error);
+    throw new ConvexError<AdminFailed>({ code: "failed", message });
+  }
+}
