@@ -237,7 +237,7 @@ Sources: [guide](https://developers.openai.com/api/docs/guides/embeddings), [API
 | Dimensions | 1,536 by default; `dimensions` can reduce it |
 | Input limits | 8,192 tokens per input; 2,048 inputs and 300,000 total tokens per request; no empty strings |
 | Similarity | The guide says vectors are normalized to length 1 and recommends cosine similarity |
-| Price | US$0.02 per million tokens. No batch price for this model is listed |
+| Price | US$0.02 per million tokens. No batch price for this model is listed. Phase 7's target, `text-embedding-3-large`, is about US$0.13 (the guide's 9,615 pages per dollar at about 800 tokens a page; read 2026-12-04) |
 | Rate limits | Depend on the account tier; check the account's own limits before backfilling |
 | Deprecation | No notice found. Part of the deprecations page was read only as a summary |
 | Data use | Not used for training by default; abuse-monitoring logs kept up to 30 days |

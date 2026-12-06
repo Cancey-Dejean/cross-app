@@ -6,7 +6,9 @@ import { v, type ObjectType } from "convex/values";
 
 import { internal } from "../../_generated/api";
 import type { ActionCtx } from "../../_generated/server";
+import type { Id } from "../../_generated/dataModel";
 import * as fields from "../fields";
+import { SEARCH_KINDS, SEARCH_TRANSLATION } from "../search/corpus";
 
 /** Passages per query. Each also reads one small record. */
 export const PAGE_SIZE = 256;
@@ -20,6 +22,11 @@ export const scope = {
   kinds: v.array(fields.passageKind),
 };
 export type Scope = ObjectType<typeof scope>;
+
+/** What a model must cover to serve search: every passage search reads. */
+export function searchCorpus(modelConfigId: Id<"embeddingModels">): Scope {
+  return { modelConfigId, translationCode: SEARCH_TRANSLATION, kinds: [...SEARCH_KINDS] };
+}
 
 export type Coverage = {
   passages: number;

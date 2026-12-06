@@ -14,5 +14,6 @@
 | [0010](0010-cross-references.md) | Cross-reference import | Proposed (P6.1) |
 | [0011](0011-related-passages.md) | Related passages | Proposed (P6.2) |
 | [0012](0012-graph-explorer.md) | Cross-reference graph explorer | Proposed (P6.3) |
+| [0013](0013-embedding-migration.md) | Embedding model migration | Proposed (P7.1) |
 
 "Accepted" records a choice made in the implementation plan, the approved design or the approved Phase 1 plan. Open questions are in the [checklist](../checklist.md).
