@@ -2,7 +2,7 @@
 
 Scripture-first Bible research: find passages, compare translations and follow cross-references. No generated answers.
 
-**Status:** Phases 1 to 5 and 7 are built, Phase 6 is built but not yet imported in full, and Phase 8 (production) is under way. The search, the reader, the comparison, related passages, the graph explorer and the admin dashboard work on the development deployment. There is no production deployment yet (P8.1). Search runs keyword only until an embedding model is activated. See the [checklist](docs/checklist.md) and the [plan](plan/bible-search-implementation-plan.md).
+**Status:** Phases 1 to 5 and 7 are built, Phase 6 is built but not yet imported in full, and Phase 8 (production) is under way. The search, the reader, the comparison, related passages, the graph explorer and the admin dashboard work on the development deployment. Production runs at <https://cross-app-tawny.vercel.app> without scripture yet: the import waits for the owner (storage, [runbook](docs/runbook.md#first-production-setup-p81) step 6). Search runs keyword only until an embedding model is activated. See the [checklist](docs/checklist.md) and the [plan](plan/bible-search-implementation-plan.md).
 
 | Page | Address |
 |---|---|
