@@ -311,6 +311,19 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [ ] Periodic backups on production (owner: they need the Convex Pro plan; otherwise exports on a schedule the owner keeps)
 - [ ] A dashboard card and alerts for the search counts (with production)
 
+### P8.4 End-to-end and accessibility pass (#52)
+- [x] A pass over every kind of page at 1280 and 320 pixels: title, language, landmarks, top heading, axe, sideways scrolling; and what each page does when the search route, the provider, a Convex query or Convex's live connection fails
+- [x] Found and fixed: focus fell to the page after "Try again" (a failed search, and the keyword-only note); it now goes to the question, above the status line (tested; focus was on `body` before)
+- [x] Found and fixed: unknown addresses and `notFound()` showed Next.js's own page, with no main landmark, a "404: …" title and two axe violations. `src/app/not-found.tsx` has the app's header, "Page not found" and a link to search (tested)
+- [x] Found and fixed: a failed Convex query showed Next.js's bare "This page couldn't load". `src/app/error.tsx` says the page didn't load, moves focus to its heading, and tries again (tested: it recovers)
+- [x] Found and fixed: the admin page without sign-in had no top heading
+- [x] `tests/e2e/resilience.spec.ts`: the search route failing in five ways (Convex, time limit, not set up, not JSON, unreachable), each with the question kept and no axe violations; trying again from the keyboard; the keyword-only note while the provider is down and gone once it is back; a failed query and its recovery; results while Convex's websocket is down
+- [x] `tests/e2e/accessibility.spec.ts`: every kind of page has its own title, `lang`, one main landmark and one `h1`; fits 320 pixels (WCAG 1.4.10); the not-found page; the admin pages without sign-in
+- [x] The browser tests blank Clerk's keys, so a local run matches CI instead of reading `.env.local`
+- [x] Keyboard, 375-pixel and WebKit coverage of the reader, search, compare, related passages and graph was already in their specs; all three projects run the new specs too
+- [ ] VoiceOver with real Safari, by the owner (automated checks cover names, roles and landmarks, not what is announced)
+- [ ] The new not-found and error pages reviewed as design (new wording)
+
 ## Later phases
 
 - [ ] **6 Relationships:** cross-reference import, related passages, graph
@@ -342,6 +355,9 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | The WEB's note for Romans 16:25–27 describes verse numbers only; a WEB footnote says some texts number Romans 14:24–26 that way. No mapping links them | Review of the verse list |
 | Real Safari not tested (not done in Phase 1) | Each UI phase |
 | Screen readers not tested (VoiceOver) | Each UI phase and Phase 8 |
+| With Convex's live connection down, the reading pane and cross-reference lists show their placeholders until it reconnects, with nothing said; search results still come | Undecided |
+| The not-found page ("Page not found") and the error page ("This page didn’t load") are new wording and layout that the approved design does not show | Next UI review |
+| With Clerk's development keys, axe finds a colour-contrast problem inside Clerk's sign-in form (`.cl-internal-*`); which element was not checked. The browser tests run without Clerk keys | Before production sign-in (P8.1) |
 | Search panel focus on the first Tab cycle | Phase 4 |
 | Accounts, study tools and dark mode not designed. The embeddings dashboard and its actions were built on the foundation, `sidebar-02` and `alert-dialog` without a reviewed design (`/designs/admin`) | With their phases, or later; the dashboard at the next UI review |
 | The comparison's wording for verses numbered differently ("Romans 16:25 in the BSB") or combined ("part of verse 15") is new and unreviewed; real data has neither case yet | Next UI review |

@@ -29,9 +29,14 @@ export default defineConfig({
     command: `pnpm build && pnpm start --port ${PORT}`,
     url: `http://localhost:${PORT}`,
     // The throwaway backend's gateway secret, for `/api/search` (ADR 0015).
+    // Clerk's keys are blanked, as in CI: Next.js keeps a variable that is
+    // already set, even empty, over `.env.local`, so the admin pages always
+    // show that sign-in is not set up.
     env: {
       NEXT_PUBLIC_CONVEX_URL: convexUrl,
       SEARCH_GATEWAY_SECRET: process.env.SEARCH_GATEWAY_SECRET ?? "",
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "",
+      CLERK_SECRET_KEY: "",
     },
     reuseExistingServer: false,
     timeout: 180_000,
