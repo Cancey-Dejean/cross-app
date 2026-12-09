@@ -12,9 +12,10 @@ import { ChapterText } from "@/components/reader/chapter-text";
 import { api } from "../../../../../../convex/_generated/api";
 
 // The chapter comes from the database on each request. With Cache Components the
-// response status is sent before this page runs, so an unknown address shows the
-// not-found page, marked `noindex`, with status 200 (see the Next.js `loading`
-// guide, "Status codes").
+// response status is sent before this page runs (see the Next.js `loading`
+// guide, "Status codes"). So `src/proxy.ts` answers an address that cannot exist
+// with a 404 first; a chapter of the canon that is not stored reaches this page,
+// which shows the not-found page, marked `noindex`, with status 200.
 export const instant = false;
 
 type Props = PageProps<"/bible/[translation]/[book]/[chapter]">;

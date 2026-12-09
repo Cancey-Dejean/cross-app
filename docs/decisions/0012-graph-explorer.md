@@ -4,7 +4,7 @@ Status: Proposed for P6.3 ([issue 43](https://github.com/Cancey-Dejean/cross-app
 
 ## Route
 
-- `/explore/MRK.7.19`: one canonical verse key. A key that is not a canonical verse, or any key while no credit wording is approved, shows the not-found page (status 200, as the reader's does).
+- `/explore/MRK.7.19`: one canonical verse key. A key that is not a canonical verse, or any key while no credit wording is approved, shows the not-found page (status 200, as the reader's does). Since P8.4, a key whose book or chapter is not in the canon, or whose verse is past 176, gets status 404 from `src/proxy.ts` instead.
 - The page renders the heading on the server (`explore:origin`); the graph is drawn in the browser, with Convex's client, as search is.
 - The view (`?view=graph` or `?view=list`) is in the address. Without it: the list below 1024px, the graph from 1024px. How many references are shown and which are expanded are not in the address, as in the design.
 

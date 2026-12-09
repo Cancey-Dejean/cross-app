@@ -155,15 +155,20 @@ test("has no console errors, sideways scrolling or axe violations", async ({ pag
   expect(errors).toEqual([]);
 });
 
-// The status stays 200 with Cache Components; see the comment in the page.
-for (const path of [
-  "/bible/kjv/mark/7",
-  "/bible/bsb/mark/99",
-  "/bible/bsb/mark/07",
-  "/bible/bsb/nothing/1",
-]) {
-  test(`shows the not-found page for ${path}`, async ({ page }) => {
-    await page.goto(path);
+// An address that cannot exist is refused by the proxy with a 404. A chapter of
+// the canon that is not stored reaches the page, whose status stays 200 with
+// Cache Components (see the comment in the page).
+for (const [path, status] of [
+  ["/bible/kjv/mark/7", 404],
+  ["/bible/bsb/mark/99", 404],
+  ["/bible/bsb/mark/07", 404],
+  ["/bible/bsb/nothing/1", 404],
+  ["/bible/bsb/mark/8", 200],
+] as const) {
+  test(`shows the not-found page for ${path}, with status ${status}`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(status);
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(page.getByText("This page could not be found.")).toBeVisible();
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).not.toHaveCount(0);
     await expect(page.locator("[id^=verse-]")).toHaveCount(0);

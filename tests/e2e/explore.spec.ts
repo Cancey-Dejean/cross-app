@@ -189,6 +189,12 @@ test("says so when no reference is stored, and refuses an unknown verse", async 
   await expect(page.getByRole("main")).toContainText("Mark 7:21");
   await page.goto("/explore/MRK.7.99");
   await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(/Cross-references/);
+  // A book or chapter that cannot exist is refused by the proxy with a 404.
+  for (const path of ["/explore/XYZ.1.1", "/explore/MRK.17.1", "/explore/model"]) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
+  }
 });
 
 test("is reached from a search result's list and from the reader", async ({ page }) => {

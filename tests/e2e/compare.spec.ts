@@ -138,9 +138,17 @@ test("names columns once on wide screens and in each cell on narrow ones", async
   }
 });
 
-for (const path of ["/compare/mark/99", "/compare/mark/07", "/compare/nothing/1", "/compare/mark/8"]) {
-  test(`shows the not-found page for ${path}`, async ({ page }) => {
-    await page.goto(path);
+// The proxy refuses what cannot exist with a 404; Mark 8 is in the canon but not
+// stored here, so its page says so with status 200 (see the reader's page).
+for (const [path, status] of [
+  ["/compare/mark/99", 404],
+  ["/compare/mark/07", 404],
+  ["/compare/nothing/1", 404],
+  ["/compare/mark/8", 200],
+] as const) {
+  test(`shows the not-found page for ${path}, with status ${status}`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(status);
     await expect(page.getByText("This page could not be found.")).toBeVisible();
     await expect(page.locator("[id^=verse-]")).toHaveCount(0);
   });

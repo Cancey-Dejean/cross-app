@@ -332,6 +332,7 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] Found and fixed: unknown addresses and `notFound()` showed Next.js's own page, with no main landmark, a "404: …" title and two axe violations. `src/app/not-found.tsx` has the app's header, "Page not found" and a link to search (tested)
 - [x] Found and fixed: a failed Convex query showed Next.js's bare "This page couldn't load". `src/app/error.tsx` says the page didn't load, moves focus to its heading, and tries again (tested: it recovers)
 - [x] Found and fixed: the admin page without sign-in had no top heading
+- [x] Fixed (2026-12-09): reader, compare and explore addresses that cannot exist answered 200 (checked on production: `/bible/xyz/genesis/1`, `/bible/bsb/genesis/999`, `/compare/notabook/1`, `/explore/zzz`). `src/proxy.ts` now answers them 404 with the app's not-found page, before the page streams, by checking the translation against the allowlist and the book, chapter and verse against the canon; nothing is fetched (`src/lib/known-address.ts`). A chapter of the canon that is not stored still shows the not-found page with 200 and `noindex` (tested: the browser tests check each status)
 - [x] `tests/e2e/resilience.spec.ts`: the search route failing in five ways (Convex, time limit, not set up, not JSON, unreachable), each with the question kept and no axe violations; trying again from the keyboard; the keyword-only note while the provider is down and gone once it is back; a failed query and its recovery; results while Convex's websocket is down
 - [x] `tests/e2e/accessibility.spec.ts`: every kind of page has its own title, `lang`, one main landmark and one `h1`; fits 320 pixels (WCAG 1.4.10); the not-found page; the admin pages without sign-in
 - [x] The browser tests blank Clerk's keys, so a local run matches CI instead of reading `.env.local`
@@ -375,7 +376,6 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 | Four numbers that are footnote-only in WEB have no text in either translation: the reader skips them, and a link to one says the chapter has no such verse | Undecided |
 | The approved design does not cover a heading inside a verse; it is drawn like a section heading | Next UI review |
 | The verse bar's numbering notes ("not in the BSB", "Mark 7:15 in the BSB") are new wording that the approved design does not show | Next UI review |
-| Unknown reader addresses answer 200 with the not-found page | Phase 8 |
 | Footnotes are stored but not shown (not designed) | Undecided |
 | Reader database reads may use up the free monthly allowance | Phase 8 |
 | Scripture is estimated at 165–300 MB of the free 0.5 GB, before any embeddings | Phase 3 |
