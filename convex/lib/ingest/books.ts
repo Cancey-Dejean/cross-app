@@ -41,6 +41,23 @@ export function findBook(key: string) {
   return books.find((book) => book.key === key);
 }
 
+/**
+ * How many chapters each book has, in canonical order, as both approved
+ * translations number them (checked against the dev deployment's BSB and WEB
+ * on 2026-12-09: 1,189 chapters, none missing). Kept apart from `books`, whose
+ * entries are stored. Used to refuse impossible addresses (`src/proxy.ts`).
+ */
+const CHAPTERS = [
+  50, 40, 27, 36, 34, 24, 21, 4, 31, 24, 22, 25, 29, 36, 10, 13, 10, 42, 150, 31,
+  12, 8, 66, 52, 5, 48, 12, 14, 3, 9, 1, 4, 7, 3, 3, 3, 2, 14, 4, 28, 16, 24, 21,
+  28, 16, 16, 13, 6, 6, 4, 4, 5, 3, 6, 4, 3, 1, 13, 5, 5, 3, 5, 1, 1, 1, 22,
+];
+
+/** The number of chapters in a book of the canon, by its position (`order`). */
+export function chapterCount(order: number): number | undefined {
+  return CHAPTERS[order - 1];
+}
+
 /** Sorts verses across the whole canon. */
 export function canonicalOrder(bookOrder: number, chapter: number, verse: number) {
   return bookOrder * 1_000_000 + chapter * 1_000 + verse;
