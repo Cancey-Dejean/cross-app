@@ -271,5 +271,4 @@ None of them reach a cloud deployment, OpenAI or the Free Use Bible API. Set `CO
 
 - Production steps 5 to 7 and 9 to 12, and the checks in [After each deployment](#after-each-deployment) that need scripture.
 - A restore on a cloud deployment.
-- That a push to a branch other than `main` builds nothing on Vercel: set up on 2026-12-05, not yet seen happen.
 - How long a full backfill, cleanup or cross-reference import takes on a cloud deployment.
