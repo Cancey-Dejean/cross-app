@@ -303,7 +303,7 @@ From the [implementation plan](../plan/bible-search-implementation-plan.md). Che
 - [x] Storage measured before importing: development holds 101 MB of documents, about 280 MB counted with indexes; production's scripture would add about 225 MB, about all of the Free plan's 0.5 GB. Not imported
 - [ ] Owner: free space or change plan, then approve and import BSB and WEB on production (runbook step 6)
 - [ ] Owner: a production OpenAI project, key and budget; Clerk production with a domain the owner holds (runbook steps 5 and 9)
-- [ ] A push to a branch other than `main` seen to build nothing on Vercel
+- [x] A push to a branch other than `main` seen to build nothing on Vercel: `phase-8/deploy` (`82810ef`) was pushed 2026-12-06 at 04:54 UTC, after the first production deployment at 04:37, and Vercel made no deployment for it; its only deployments are the four from `main` (checked 2026-12-09)
 
 ### P8.2 Security and cost controls (#50)
 - [x] Search goes through `/api/search`, which adds a keyed hash of the caller's IP address; Convex's search answers only with the gateway secret, so it cannot be called around the limit ([ADR 0015](decisions/0015-security-and-cost-controls.md)) (tested; the tests fail without the check)
